@@ -47,21 +47,31 @@ For trains whose schedule terminus is reached on day 2 or later:
 
 So a multi-day run is identified by (`date`, `train_no`).
 
-### delay: unit, and arrival or departure
-Neither is documented in the files; both are inferred.
+### delay: unit, and arrival or departure (both inferred)
+**Neither is documented by the source.** The files do not say whether `delay` is measured on arrival or departure. What follows is this project's inference.
 
 - **Unit: minutes.** Integers, median 16. The largest value is 525,592, close to the 525,600 minutes in a year, which looks like a date-rollover error in the source.
-- **Departure delay before the last stop, arrival delay at the last stop.**
+- **Reading used: departure delay before the last stop, arrival delay at the last stop.**
 
-| Position (delay file numbering) | Negative share | Median (min) |
-|---|---|---|
-| origin | 0.007% | 1 |
-| intermediate | 0.055% | 18 |
-| last stop | 41.6% | 1 |
+Evidence (`reports/route_profile.json`, `by_position` and `intermediate_by_scheduled_halt`):
 
-Trains almost never leave early but often arrive early, which matches this reading. It cannot be ruled out that the source shows a floored arrival delay at intermediate stops.
+| Position (delay file numbering) | Negative share | Zero share | Median (min) |
+|---|---|---|---|
+| origin | 0.007% | 42.7% | 1 |
+| intermediate | 0.055% | 12.1% | 18 |
+| last stop | 41.6% | 7.3% | 1 |
 
-**Consequence:** the change over a run's final section mixes departure and arrival delay and includes timetable slack. Sections carry `into_last_stop` so that models can separate or exclude them.
+| Scheduled halt at an intermediate stop | Negative share |
+|---|---|
+| up to 2 min | 0.012% |
+| 3 to 5 min | 0.062% |
+| 6 to 15 min | 0.17% |
+| over 15 min | 0.47% |
+
+- A train should not leave before its booked time but may arrive early. At the last stop, where only arrival exists, 41.6% of values are negative; at intermediate stops almost none are. That fits departure delay.
+- The last step is the weak one. The source might show arrival delay at intermediate stops with early arrivals floored to 0; the data cannot rule that out. The small rise in negative values with longer halts does not settle it.
+
+**Consequences:** the change over a run's final section mixes departure and arrival delay and includes timetable slack. Sections carry `into_last_stop` so that models can separate or exclude them. A section's "added delay" is departure to departure, so it includes any extra time spent in the halt at its second station.
 
 ### Out-of-range values
 - Minimum is exactly -120 (4 rows at -120, none below), so the source appears to cut off there.
