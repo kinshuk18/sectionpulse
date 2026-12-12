@@ -4,7 +4,10 @@
 
 The models predict the change in delay from the current stop; adding the current delay gives
 the forecast (quantiles are unchanged by that shift). Early stopping uses December 2025 only;
-January-February 2026 is scored once, at the end.
+January-February 2026 is only scored, never used to choose anything.
+
+P90 is then shifted by one constant, the split-conformal quantile of the December residuals
+(ml/calibration.py). December also did the early stopping, so it is not a fully held-out set.
 """
 import json
 import time
@@ -14,6 +17,7 @@ import numpy as np
 import pyarrow.parquet as pq
 
 from etl.session import ROOT
+from ml.calibration import conformal_shift
 from ml.features import FEATURES, RAW, feature_matrix
 
 DATA = ROOT / "data" / "processed" / "ml"
@@ -73,7 +77,8 @@ def main():
               "features": FEATURES,
               "note": "sampled examples: one k-ahead and one destination pair per run"}
     gm = meta["global_median_train"]
-    for split in ("val", "test"):
+    shift, calibration = None, {}
+    for split in ("val", "test"):  # val first: the shift is fitted there
         x, y, c = (x_va, y_va, c_va) if split == "val" else load("test")
         carry = x[:, 0].astype("float64")
         med, hp90 = c["med_tgt"].astype("float64"), c["p90_tgt"].astype("float64")
@@ -82,6 +87,17 @@ def main():
         hp90 = np.where(np.isnan(hp90), gm, hp90)
         p50 = carry + models["p50"].predict(x)
         p90 = np.maximum(carry + models["p90"].predict(x), p50)
+        if shift is None:
+            shift = conformal_shift(y, p90, QUANTILES["p90"])
+        p90_cal = np.maximum(p90 + shift, p50)
+        calibration[split] = {
+            "p90_coverage_before": round(float(np.mean(y <= p90)), 4),
+            "p90_coverage_after": round(float(np.mean(y <= p90_cal)), 4),
+            "pinball90_before": round(pinball(y.astype("float64"), p90, 0.9), 3),
+            "pinball90_after": round(pinball(y.astype("float64"), p90_cal, 0.9), 3),
+            "p90_coverage_after_destination": round(float(np.mean((y <= p90_cal)[c["kind"] == "destination"])), 4),
+            "p90_coverage_after_ahead": round(float(np.mean((y <= p90_cal)[c["kind"] == "ahead"])), 4),
+        }
         args = (y.astype("float64"), carry, med, hp90, p50, p90)
         k = c["seq_tgt"] - c["seq_cur"]
         ahead = c["kind"] == "ahead"
@@ -93,6 +109,9 @@ def main():
         if split == "test":
             report["rows"]["test"] = len(y)
         report[split] = block
+    report["calibration"] = {"method": "split conformal, one constant added to P90", "fitted_on": "val",
+                             "target_coverage": QUANTILES["p90"], "shift_min": round(shift, 3),
+                             "note": "the val/test blocks above are the uncalibrated model"} | calibration
     gain = dict(zip(FEATURES, models["p50"].feature_importance("gain").tolist()))
     total = sum(gain.values())
     report["p50_gain_share"] = {n: round(v / total, 4) for n, v in sorted(gain.items(), key=lambda kv: -kv[1])}
@@ -101,8 +120,9 @@ def main():
 
     # everything the service needs sits next to the models
     pq.write_table(pq.read_table(DATA / "serving_history"), MODELS / "history.parquet")
-    (MODELS / "meta.json").write_text(json.dumps({"global_median_train": gm}) + "\n")
-    print(json.dumps(report["test"], indent=1))
+    (MODELS / "meta.json").write_text(json.dumps({"global_median_train": gm, "p90_shift_min": shift}) + "\n")
+    print(json.dumps(report["test"]["overall"], indent=1))
+    print(json.dumps(report["calibration"], indent=1))
 
 
 if __name__ == "__main__":

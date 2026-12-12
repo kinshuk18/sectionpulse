@@ -206,6 +206,29 @@
   },
   "share_without_history": 0.007
  },
+ "calibration": {
+  "method": "split conformal, one constant added to P90",
+  "fitted_on": "val",
+  "target_coverage": 0.9,
+  "shift_min": 3.074,
+  "note": "the val/test blocks above are the uncalibrated model",
+  "val": {
+   "p90_coverage_before": 0.8676,
+   "p90_coverage_after": 0.9,
+   "pinball90_before": 6.317,
+   "pinball90_after": 6.273,
+   "p90_coverage_after_destination": 0.8913,
+   "p90_coverage_after_ahead": 0.9091
+  },
+  "test": {
+   "p90_coverage_before": 0.8619,
+   "p90_coverage_after": 0.8968,
+   "pinball90_before": 5.941,
+   "pinball90_after": 5.884,
+   "p90_coverage_after_destination": 0.8924,
+   "p90_coverage_after_ahead": 0.9014
+  }
+ },
  "p50_gain_share": {
   "med_diff": 0.2867,
   "stops_after_tgt": 0.1994,
@@ -228,5 +251,5 @@
   "trend1": 0.0036,
   "dow": 0.0003
  },
- "train_seconds": 431.9
+ "train_seconds": 516.1
 }

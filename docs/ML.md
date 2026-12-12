@@ -23,9 +23,19 @@ Given the delays at the stops a run has passed, predict the delay k stops ahead 
 | 10 stops ahead | 28,929 | 19.58 | 27.31 | 28.50 | 85.6% |
 
 ### Limits
-- **P90 under-covers:** 86.2% on test (86.8% on validation) against a 90% target.
+- **P90 still under-covers slightly** after calibration (below).
 - The P50 model was still improving when it reached the 1,500-round cap.
 - One test period of about five weeks in winter. Other seasons are untested.
+
+## P90 calibration
+The table above is the uncalibrated model. A split-conformal shift of +3.07 min, the quantile of the December residuals, is then added to P90. One global constant, chosen before looking at test.
+
+| P90 coverage | validation (Dec 2025) | test (Jan-Feb 2026) |
+|---|---|---|
+| before | 86.8% | 86.2% |
+| after | 90.0% (by construction) | **89.7%** |
+
+Test coverage is still under 90% (destination forecasts 89.2%, k-stops-ahead 90.1%). The shift was not retuned to close the gap, since that would use test data. December also did the early stopping, so it is not a fully held-out calibration set, and the conformal guarantee assumes December and Jan-Feb behave alike, which they need not.
 
 ## Bottleneck sections
 - persistence = share of days on which the section's mean added delay is above zero.

@@ -24,7 +24,9 @@ class Predictor:
     def __init__(self, model_dir: Path):
         self.p50 = lgb.Booster(model_file=str(model_dir / "p50.txt"))
         self.p90 = lgb.Booster(model_file=str(model_dir / "p90.txt"))
-        self.global_median = json.loads((model_dir / "meta.json").read_text())["global_median_train"]
+        meta = json.loads((model_dir / "meta.json").read_text())
+        self.global_median = meta["global_median_train"]
+        self.p90_shift = meta.get("p90_shift_min", 0.0)  # fitted on the validation month
         self.routes: dict = {}
         for r in pq.read_table(model_dir / "history.parquet").to_pylist():
             self.routes.setdefault(r["train_no"], {})[r["station_no"]] = r
@@ -46,7 +48,7 @@ class Predictor:
         }
         x = feature_matrix(row)
         p50 = d + float(self.p50.predict(x)[0])
-        p90 = max(d + float(self.p90.predict(x)[0]), p50)
+        p90 = max(d + float(self.p90.predict(x)[0]) + self.p90_shift, p50)
         med = there.get("med")
         return {
             "p50": round(p50, 1), "p90": round(p90, 1),

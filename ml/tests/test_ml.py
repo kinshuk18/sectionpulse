@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from etl.session import get_spark  # noqa: E402
 from ml import artefacts, serve  # noqa: E402
 from ml.bottlenecks import section_stats  # noqa: E402
+from ml.calibration import conformal_shift  # noqa: E402
 from ml.build_dataset import add_context, history_by_month, make_pairs  # noqa: E402
 from ml.features import FEATURES, RAW, feature_matrix  # noqa: E402
 
@@ -151,3 +152,20 @@ def test_artefact_reasons():
     assert artefacts.reason(60, 30, 0.1) is None
     assert artefacts.reason(2, 0.1, 0.9) is None
     assert artefacts.reason(60, None, 0.0) is None
+
+
+def test_conformal_shift_covers_the_requested_share():
+    y = np.arange(1, 101, dtype=float)
+    shift = conformal_shift(y, np.zeros(100), 0.9)
+    assert shift == 91 and np.mean(y <= shift) >= 0.9
+    assert conformal_shift(y, y + 5, 0.9) == -5  # an over-wide forecast is pulled in
+    with pytest.raises(ValueError):
+        conformal_shift(y[:5], y[:5], 0.9)
+
+
+def test_service_applies_the_fitted_shift(client, tmp_path):
+    predictor = serve.app.dependency_overrides[serve.get_predictor]()
+    before = predictor.predict("00961", date(2026, 1, 5), {2: 12}, 4)
+    predictor.p90_shift = 30.0
+    after = predictor.predict("00961", date(2026, 1, 5), {2: 12}, 4)
+    assert after["p50"] == before["p50"] and after["p90"] == 12 - 5 + 30

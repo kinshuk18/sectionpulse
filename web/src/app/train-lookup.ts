@@ -64,7 +64,7 @@ import { Api, Forecast, TrainDetail, TrainSummary } from './api';
               Model service unavailable. This is a fallback: the current delay carried forward, with P90 from history.
             </p>
           } @else {
-            <p class="note">From the model. P90 covered 86% of test cases, below its 90% target.</p>
+            <p class="note">From the model. Calibrated P90 covered 89.7% of test cases, just under its 90% target.</p>
           }
           <p class="note">
             Carry-forward baseline {{ f.carryForward }} min · historical median

@@ -21,7 +21,7 @@ Built: data checks, PySpark ETL, delay forecasting and bottleneck ranking with a
 - API: [docs/API.md](docs/API.md)
 - Web UI: [web/README.md](web/README.md)
 
-On the Jan-Feb 2026 test sample the P50 forecast has a mean absolute error of 15.90 min, against 22.93 min for "current delay carries forward" and 28.07 min for the historical median. P90 coverage is 86.2%, below its 90% target (`reports/ml_metrics.json`).
+On the Jan-Feb 2026 test sample the P50 forecast has a mean absolute error of 15.90 min, against 22.93 min for "current delay carries forward" and 28.07 min for the historical median. P90 coverage is 86.2% uncalibrated and 89.7% after a shift fitted on December only, still just under its 90% target (`reports/ml_metrics.json`).
 
 ## Screenshots
 
