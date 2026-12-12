@@ -127,7 +127,7 @@ The first ranking was topped by sections adding about 55 to 68 minutes on nearly
 | Timetable change during the year? | Not testable directly: the schedule file is one snapshot. Monthly means move a lot and are in the report. |
 | Same value on every run of a train? | No. The per-train standard deviation is 5 to 40 minutes, and the commonest single value covers at most 28% of runs. Only the daily averages look steady. |
 
-**What produces the jump.** Some stations report a delay near zero between neighbours that are an hour or more late. At the section's first station, 22% to 71% of readings are exactly 0. The next section then appears to "add" the whole delay back.
+**What produces the jump.** Some stations report a delay near zero between neighbours that are far later, often by about an hour. At the section's first station, 22% to 71% of readings are exactly 0. The next section then appears to "add" the whole delay back.
 
 **Clock test.** Scheduled time plus reported delay should never go backwards from one stop to the next. It does on 731,221 of 33,415,693 hops that can be judged. In each of the 18 sections at least 89% of the added minutes are within three stops of such a hop. So at least one reading or timetable entry nearby is wrong. The test cannot say which.
 

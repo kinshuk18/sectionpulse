@@ -1,27 +1,28 @@
-# STATUS (Phases 0-5 done; Phase 6 not started)
+# STATUS (Phases 0-6 done; 2026-12-13 overnight run, parts A-F)
 
-## Done (details in docs/DATA, ML, DB, API .md; numbers in reports/)
-- ETL: 38,428,703 rows in, 36,539,359 kept. ML: test MAE 15.90 min vs 22.93 carry-forward.
-- Oracle 23.26.4 (26ai Free) + PL/SQL; Spring Boot 3.5.16 JWT API; Angular 22 map, table, forecast.
-- Passing: pytest 16, PL/SQL 5 blocks, JUnit 2 + REST Assured 11, web 5, UI smoke (scripts/screenshots).
+## Done
+- A: nothing from data/, models/, .env, target/, dist/, node_modules/ is tracked or in history. Public repo.
+  Derived data WAS pushed: aggregate reports (station codes, delay statistics), query plans, UI screenshots. No raw rows, Parquet, models or secrets.
+- B: 18 of the raw top 20 sections are source artefacts; 1,066 flagged and ranked separately. No ETL bug. docs/DATA.md.
+- C: P90 test coverage 86.2% -> 89.7% (shift fitted on December only). Still under 90%.
+- D: arrival/departure stated as inferred, with evidence. E: 5 failed logins/min, 15-min JWT, tests.
+- F: `docker compose up -d --build`, Prometheus, Grafana, k6, CI (green on GitHub).
 
 ## Broken / limits
-- P90 covers 86.2% on test (target 90%). P50 training hit its 1,500-round cap.
-- Arrival vs departure delay is inferred. Top bottlenecks may be source timetable artefacts.
-- 870 stations without coordinates; the old coordinate file is not independently checked.
-- No login rate limit, token revocation or TLS.
+- Load: 50 users, p95 2,821 ms at 21.6 req/s, 0 failed. Slow; likely Oracle Free's 2-CPU limit. Not fixed.
+- Forecast trains on the same suspect readings (near-zero between late neighbours).
+- No TLS or token revocation. 870 stations without coordinates.
 
-## Decisions (overnight run)
-- Sections the schedule file contradicts are excluded; unjudgeable pairs kept.
-- 2 sampled forecast examples per run; history for a month uses earlier months only.
-- Spring Boot 3 kept (SPEC), API tests use a throwaway Oracle schema, fallback = carry forward.
-- UI check uses Playwright with system Chrome (scripts/requirements.txt, not an app dependency).
+## Decisions
+- "Very low variance" (std <= 0.25 x mean) caught only 40 sections, so added a clock rule: time going backwards.
+- Source values are flagged, never edited. CPK-NHLG and JAJ-PNBE pass both rules; not proven real.
+- One conformal shift, not per horizon. Login limit is per IP, in memory. API and metrics ports not published.
+- Added a random GRAFANA_PASSWORD to local .env.
 
-## Resume
-- Oracle (stopped now): docker compose --env-file .env -f db/docker-compose.yml up -d
-- Never run Spark (etl, ml.build_dataset, pytest etl/ml) while Oracle is up.
-- Run: uvicorn ml.serve:app; cd api && ./mvnw spring-boot:run; cd web && npm start
-- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, db.setup
+## Run
+- Stack is stopped: docker compose up -d (UI :4200, Grafana :3000). Never run Spark while it is up.
+- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, then FORCE_RELOAD (README).
 
 ## Next
-- Phase 6 compose, monitoring, k6, CI. Phase 7 review (leakage, security, claims) and README.
+- Phase 7 review (leakage, security, claims); README diagram, CRIS link and "with RTIS data" section.
+- Cache the ranking and re-run the load test. Resume bullets from reports/.
