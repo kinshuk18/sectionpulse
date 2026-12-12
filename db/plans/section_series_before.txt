@@ -1,0 +1,21 @@
+-- before tuning
+SELECT run_date, n_obs, sum_delay_added FROM fact_section_day
+WHERE section_id = :sid AND run_date >= :d_from AND run_date < :d_to ORDER BY run_date
+
+Plan hash value: 2325378149
+ 
+---------------------------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name             | Rows  | Bytes | Cost (%CPU)| Time     | Pstart| Pstop |
+---------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |                  |     1 |    20 | 13189   (1)| 00:00:01 |       |       |
+|   1 |  SORT ORDER BY             |                  |     1 |    20 | 13189   (1)| 00:00:01 |       |       |
+|*  2 |   FILTER                   |                  |       |       |            |          |       |       |
+|   3 |    PARTITION RANGE ITERATOR|                  |     1 |    20 | 13188   (1)| 00:00:01 |   KEY |   KEY |
+|*  4 |     TABLE ACCESS FULL      | FACT_SECTION_DAY |     1 |    20 | 13188   (1)| 00:00:01 |   KEY |   KEY |
+---------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - filter(:D_TO>:D_FROM)
+   4 - filter("SECTION_ID"=:SID AND "RUN_DATE">=:D_FROM AND "RUN_DATE"<:D_TO)

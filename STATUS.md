@@ -1,8 +1,9 @@
-# STATUS (Phase 2 done)
+# STATUS (Phase 3 done)
 
 ## Done
 - Phase 1: data checks (docs/DATA.md), PySpark ETL, 38,428,703 rows in, 36,539,359 kept.
 - Phase 2 (docs/ML.md): P50/P90 LightGBM, bottleneck ranking, FastAPI service, tests pass.
+- Phase 3 (docs/DB.md): Oracle 23.26.4 (26ai Free), 9,779,378 fact rows, PL/SQL tests pass.
 - Test MAE 15.90 min vs 22.93 carry-forward and 28.07 historical median (n=363,351).
 
 ## Broken / limits
@@ -15,5 +16,6 @@
 - Spring Boot 3.5.16 (SPEC says 3; Initializr offers only 4.x now).
 
 ## Next
-- Phase 3 Oracle (db/), Phase 4 API (api/), Phase 5 Angular (web/). Do not start Phase 6.
+- Phase 4 API (api/), Phase 5 Angular (web/). Do not start Phase 6.
+- Oracle: docker compose --env-file .env -f db/docker-compose.yml up -d (never alongside Spark).
 - Rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks (all `.venv/bin/python -m`).

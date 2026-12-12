@@ -1,0 +1,31 @@
+-- after tuning
+SELECT section_id, SUM(adding_days) / SUM(n_days) AS persistence,
+  SUM(sum_added) / SUM(n_obs) AS mean_added
+FROM mv_section_month
+WHERE month_start >= :d_from AND month_start < :d_to
+GROUP BY section_id HAVING SUM(n_days) >= 30
+ORDER BY persistence DESC, mean_added DESC, section_id FETCH FIRST 25 ROWS ONLY
+
+Plan hash value: 4221949044
+ 
+-----------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name             | Rows  | Bytes | Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |                  |     1 |    31 |   436   (2)| 00:00:01 |
+|*  1 |  COUNT STOPKEY             |                  |       |       |            |          |
+|   2 |   VIEW                     |                  |     1 |    31 |   436   (2)| 00:00:01 |
+|*  3 |    SORT ORDER BY STOPKEY   |                  |     1 |    27 |   436   (2)| 00:00:01 |
+|*  4 |     FILTER                 |                  |       |       |            |          |
+|   5 |      HASH GROUP BY         |                  |     1 |    27 |   436   (2)| 00:00:01 |
+|*  6 |       FILTER               |                  |       |       |            |          |
+|*  7 |        MAT_VIEW ACCESS FULL| MV_SECTION_MONTH | 27907 |   735K|   432   (1)| 00:00:01 |
+-----------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   1 - filter(ROWNUM<=25)
+   3 - filter(ROWNUM<=25)
+   4 - filter(SUM("N_DAYS")>=30)
+   6 - filter(:D_TO>:D_FROM)
+   7 - filter("MONTH_START">=:D_FROM AND "MONTH_START"<:D_TO)

@@ -1,0 +1,33 @@
+-- before tuning
+SELECT section_id,
+  SUM(CASE WHEN sum_delay_added - sum_added_last_stop > 0 THEN 1 ELSE 0 END) / COUNT(*) AS persistence,
+  SUM(sum_delay_added - sum_added_last_stop) / SUM(n_obs - n_into_last_stop) AS mean_added
+FROM fact_section_day
+WHERE run_date >= :d_from AND run_date < :d_to AND n_obs > n_into_last_stop
+GROUP BY section_id HAVING COUNT(*) >= 30
+ORDER BY persistence DESC, mean_added DESC, section_id FETCH FIRST 25 ROWS ONLY
+
+Plan hash value: 2882267401
+ 
+-------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                      | Name             | Rows  | Bytes | Cost (%CPU)| Time     | Pstart| Pstop |
+-------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT               |                  |    25 |   775 | 13228   (1)| 00:00:01 |       |       |
+|*  1 |  COUNT STOPKEY                 |                  |       |       |            |          |       |       |
+|   2 |   VIEW                         |                  |   602 | 18662 | 13228   (1)| 00:00:01 |       |       |
+|*  3 |    SORT ORDER BY STOPKEY       |                  |   602 | 15652 | 13228   (1)| 00:00:01 |       |       |
+|*  4 |     FILTER                     |                  |       |       |            |          |       |       |
+|   5 |      HASH GROUP BY             |                  |   602 | 15652 | 13228   (1)| 00:00:01 |       |       |
+|*  6 |       FILTER                   |                  |       |       |            |          |       |       |
+|   7 |        PARTITION RANGE ITERATOR|                  | 15344 |   389K| 13224   (1)| 00:00:01 |   KEY |   KEY |
+|*  8 |         TABLE ACCESS FULL      | FACT_SECTION_DAY | 15344 |   389K| 13224   (1)| 00:00:01 |   KEY |   KEY |
+-------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   1 - filter(ROWNUM<=25)
+   3 - filter(ROWNUM<=25)
+   4 - filter(COUNT(*)>=30)
+   6 - filter(:D_TO>:D_FROM)
+   8 - filter("RUN_DATE">=:D_FROM AND "RUN_DATE"<:D_TO AND "N_OBS">"N_INTO_LAST_STOP")

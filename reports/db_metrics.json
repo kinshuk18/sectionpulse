@@ -1,0 +1,43 @@
+{
+ "oracle_product": "Oracle AI Database 26ai Free",
+ "oracle_version": "23.26.4.0.0",
+ "rows_loaded": {
+  "dim_station": 8222,
+  "dim_train": 7032,
+  "dim_train_stop": 146703,
+  "dim_section": 29975,
+  "fact_section_day": 9779378,
+  "mv_section_month": 362774
+ },
+ "fact_partitions": 13,
+ "segment_mb": 683,
+ "load_seconds": 32.5,
+ "query_window": {
+  "d_from": "2025-06-01",
+  "d_to": "2025-09-01"
+ },
+ "before_tuning": {
+  "section_series": {
+   "median_ms": 59.45,
+   "rows": 92
+  },
+  "ranking": {
+   "median_ms": 354.52,
+   "rows": 25
+  }
+ },
+ "after_tuning": {
+  "section_series": {
+   "median_ms": 0.68,
+   "rows": 92
+  },
+  "ranking": {
+   "median_ms": 18.14,
+   "rows": 25
+  }
+ },
+ "same_results_before_and_after": {
+  "section_series": true,
+  "ranking": true
+ }
+}
