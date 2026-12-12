@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class ModelClientTimeoutTest {
 
     private static AppProperties props(int port) {
-        return new AppProperties(null, new AppProperties.Model("http://127.0.0.1:" + port, 200, 300), null);
+        return new AppProperties(null, new AppProperties.Model("http://127.0.0.1:" + port, 200, 300), null, null);
     }
 
     @Test

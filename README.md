@@ -27,6 +27,9 @@ On the Jan-Feb 2026 test sample the P50 forecast has a mean absolute error of 15
 - **Arrival or departure delay is inferred, not documented.** The source does not say which it records. This project reads it as departure delay before the last stop and arrival delay at it, because 41.6% of last-stop values are negative against 0.055% at intermediate stops. Arrival delay with early values floored to 0 cannot be ruled out ([evidence](docs/DATA.md#delay-unit-and-arrival-or-departure-both-inferred)).
 - **Some source readings are wrong.** Many sections that looked like the worst bottlenecks come from a station reporting near-zero delay between late neighbours. They are flagged `likely timetable artefact` and ranked separately ([evidence](docs/DATA.md#are-the-top-bottlenecks-real)). Unflagged does not mean proven. The forecast is trained and scored on the same readings.
 - P90 is slightly under its 90% target on test, and only one winter test period was used.
+- **Not done: TLS.** Everything runs over plain HTTP, for local use only.
+- **Not done: token revocation.** A JWT stays valid until it expires (15 minutes); signing out only discards it in the browser.
+- The login rate limit is per client address and in memory.
 - 870 stations have no coordinates and are not drawn; the coordinate file is old and not independently checked.
 
 ## Screenshots

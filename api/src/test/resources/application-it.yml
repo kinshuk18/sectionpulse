@@ -7,6 +7,9 @@ spring:
 sectionpulse:
   jwt:
     secret: integration-test-secret-0123456789abcdef
+    ttl-minutes: 15
+  login:
+    max-failures: 1000
   users:
     viewer-password: it-viewer-password
     controller-password: it-controller-password

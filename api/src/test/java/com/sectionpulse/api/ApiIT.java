@@ -1,6 +1,7 @@
 package com.sectionpulse.api;
 
 import static io.restassured.RestAssured.given;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -9,12 +10,22 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 
 import com.sun.net.httpserver.HttpServer;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,6 +93,28 @@ class ApiIT {
                 .post("/api/auth/login").then().statusCode(401);
         given().contentType(ContentType.JSON).body(Map.of("username", "nobody", "password", "nope-nope-nope"))
                 .post("/api/auth/login").then().statusCode(401);
+    }
+
+    /** A correctly signed token with the given expiry, using the test-only secret. */
+    private static String signed(Instant expires) throws JOSEException {
+        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder()
+                .issuer("sectionpulse").subject("viewer").claim("role", "VIEWER")
+                .issueTime(Date.from(expires.minusSeconds(900))).expirationTime(Date.from(expires)).build());
+        jwt.sign(new MACSigner("integration-test-secret-0123456789abcdef".getBytes(StandardCharsets.UTF_8)));
+        return jwt.serialize();
+    }
+
+    @Test
+    void tokensAreShortLivedAndExpire() throws JOSEException, ParseException {
+        String token = given().contentType(ContentType.JSON)
+                .body(Map.of("username", "viewer", "password", "it-viewer-password"))
+                .post("/api/auth/login").then().statusCode(200).extract().path("token");
+        JWTClaimsSet claims = SignedJWT.parse(token).getJWTClaimsSet();
+        assertEquals(Duration.ofMinutes(15), Duration.between(
+                claims.getIssueTime().toInstant(), claims.getExpirationTime().toInstant()));
+        given().auth().oauth2(signed(Instant.now().plusSeconds(300))).get("/api/zones").then().statusCode(200);
+        // past the 60 s clock skew that the decoder allows
+        given().auth().oauth2(signed(Instant.now().minusSeconds(120))).get("/api/zones").then().statusCode(401);
     }
 
     @Test

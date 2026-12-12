@@ -5,7 +5,7 @@ Data is scraped third-party public data, not official CRIS/NTES/RTIS data.
 
 | Endpoint | Role | Source |
 |---|---|---|
-| POST `/api/auth/login` | public | BCrypt check, returns a 60-minute HS256 JWT |
+| POST `/api/auth/login` | public | BCrypt check, returns a 15-minute HS256 JWT; 429 after 5 failures a minute |
 | GET `/api/bottlenecks?from=&to=&minDays=&zone=&limit=&flagged=` | VIEWER, CONTROLLER | `pkg_bottleneck.rank_sections`; `flagged=true` lists only likely artefacts |
 | GET `/api/zones` | VIEWER, CONTROLLER | JPA |
 | GET `/api/sections/{id}/series?from=&to=` | VIEWER, CONTROLLER | JPA |
@@ -17,7 +17,9 @@ Data is scraped third-party public data, not official CRIS/NTES/RTIS data.
 
 **Accounts:** `viewer` and `controller`, with passwords from `.env`.
 
-**Known gaps:** no login rate limiting, no token revocation, no TLS (local demo).
+**Login limit:** 5 failed attempts per client address per 60 s, then 429 with `Retry-After`. Successful logins do not count. The counter is in memory, per instance, and does not stop guessing spread over many addresses.
+
+**Known gaps:** no token revocation (a token stays valid until it expires, at most 15 minutes) and no TLS (local demo).
 
 ## Run
     .venv/bin/uvicorn ml.serve:app --port 8000      # from the repo root

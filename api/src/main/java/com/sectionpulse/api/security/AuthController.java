@@ -1,6 +1,7 @@
 package com.sectionpulse.api.security;
 
 import com.sectionpulse.api.config.AppProperties;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -30,16 +31,25 @@ public class AuthController {
     private final JwtEncoder encoder;
     private final AppProperties props;
 
-    AuthController(AuthenticationManager auth, JwtEncoder encoder, AppProperties props) {
+    private final LoginRateLimiter limiter;
+
+    AuthController(AuthenticationManager auth, JwtEncoder encoder, AppProperties props, LoginRateLimiter limiter) {
+        this.limiter = limiter;
         this.auth = auth;
         this.encoder = encoder;
         this.props = props;
     }
 
     @PostMapping("/login")
-    LoginResponse login(@Valid @RequestBody LoginRequest req) {
+    LoginResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
+        String client = http.getRemoteAddr();
+        long wait = limiter.acquire(client);
+        if (wait > 0) {
+            throw new TooManyLoginAttempts(wait);
+        }
         Authentication user = auth.authenticate(
                 new UsernamePasswordAuthenticationToken(req.username(), req.password()));
+        limiter.release(client);
         String role = user.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Instant expires = now.plus(props.jwt().ttlMinutes(), ChronoUnit.MINUTES);

@@ -24,7 +24,11 @@ management:
 sectionpulse:
   jwt:
     secret: ${JWT_SECRET}
-    ttl-minutes: 60
+    # short, because a token cannot be revoked before it expires
+    ttl-minutes: ${JWT_TTL_MINUTES:15}
+  login:
+    max-failures: ${LOGIN_MAX_FAILURES:5}
+    window-seconds: 60
   model:
     url: ${MODEL_URL:http://localhost:8000}
     connect-timeout-ms: 500
