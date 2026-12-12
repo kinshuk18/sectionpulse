@@ -1,0 +1,82 @@
+package com.sectionpulse.api.web;
+
+import com.sectionpulse.api.domain.BottleneckDao;
+import com.sectionpulse.api.domain.Repositories.SectionDays;
+import com.sectionpulse.api.domain.Repositories.Sections;
+import com.sectionpulse.api.domain.Repositories.Stations;
+import com.sectionpulse.api.domain.Section;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api")
+@SecurityRequirement(name = "bearer")
+public class SectionController {
+    public record DayPoint(LocalDate date, int observations, int observationsAdding, int sumDelayAdded,
+                           int medianDelayAdded) {}
+
+    public record Series(long sectionId, String fromCode, String toCode, List<DayPoint> days) {}
+
+    private final BottleneckDao bottlenecks;
+    private final Sections sections;
+    private final SectionDays sectionDays;
+    private final Stations stations;
+
+    SectionController(BottleneckDao bottlenecks, Sections sections, SectionDays sectionDays, Stations stations) {
+        this.bottlenecks = bottlenecks;
+        this.sections = sections;
+        this.sectionDays = sectionDays;
+        this.stations = stations;
+    }
+
+    @GetMapping("/bottlenecks")
+    List<BottleneckDao.Bottleneck> ranking(
+            @RequestParam(defaultValue = "2025-02") YearMonth from,
+            @RequestParam(defaultValue = "2026-02") YearMonth to,
+            @RequestParam(defaultValue = "30") @Min(1) @Max(400) int minDays,
+            @RequestParam(required = false) @Pattern(regexp = "[A-Z]{1,8}") String zone,
+            @RequestParam(defaultValue = "50") @Min(1) @Max(500) int limit) {
+        if (from.isAfter(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "from must not be after to");
+        }
+        return bottlenecks.rank(from.atDay(1), to.atDay(1), minDays, zone, limit);
+    }
+
+    @GetMapping("/zones")
+    List<String> zones() {
+        return stations.zones();
+    }
+
+    @GetMapping("/sections/{id}/series")
+    Series series(@PathVariable long id,
+                  @RequestParam(defaultValue = "2025-02-01") LocalDate from,
+                  @RequestParam(defaultValue = "2026-02-28") LocalDate to) {
+        Section s = sections.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "unknown section"));
+        List<DayPoint> days = sectionDays.series(id, from, to).stream()
+                .map(d -> new DayPoint(d.getId().runDate(), d.getObservations(), d.getObservationsAdding(),
+                        d.getSumDelayAdded(), d.getMedianDelayAdded()))
+                .toList();
+        return new Series(id, s.getFromCode(), s.getToCode(), days);
+    }
+
+    @PostMapping("/admin/refresh")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void refresh() {
+        bottlenecks.refresh();
+    }
+}

@@ -1,0 +1,14 @@
+# Integration tests run against the schema made by: .venv/bin/python -m db.test_schema
+# The values below exist only for tests.
+spring:
+  datasource:
+    username: ${APP_USER}_test
+    password: ${APP_USER_PASSWORD}
+sectionpulse:
+  jwt:
+    secret: integration-test-secret-0123456789abcdef
+  users:
+    viewer-password: it-viewer-password
+    controller-password: it-controller-password
+  model:
+    read-timeout-ms: 700
