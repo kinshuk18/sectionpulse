@@ -77,6 +77,7 @@ Trains almost never leave early but often arrive early, which matches this readi
 - 8,990 features, 8,697 with coordinates.
 - Matching: by code first; otherwise by normalised full name, only when exactly one located station has that name in the same zone. Coordinates are never estimated.
 - ETL result, over the 8,222 codes left after cleaning: 7,348 matched by code, 4 by name, 870 unmatched. Match rate **89.4%** of stations, **94.4%** of kept rows.
+- The coordinates have not been independently checked; some may be wrong.
 - The file is old. Renamed stations such as DDU, VGLJ, PRYJ, CSMT and RKMP are among the busiest codes without a code match.
 
 ## What a "section" means

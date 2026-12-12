@@ -13,14 +13,21 @@ Related use case: the CRIS Centre of Excellence "mid-section detention of trains
 
 ## Status
 
-Built: data checks, PySpark ETL, delay forecasting and bottleneck ranking with a FastAPI service, an Oracle schema with a PL/SQL package, and a JWT-secured Spring Boot API. Monitoring, load testing and CI are not built.
+Built: data checks, PySpark ETL, delay forecasting and bottleneck ranking with a FastAPI service, an Oracle schema with a PL/SQL package, a JWT-secured Spring Boot API and an Angular + Leaflet UI. Monitoring, load testing and CI are not built.
 
 - Data findings and ETL counts: [docs/DATA.md](docs/DATA.md)
 - Model results, baselines and limits: [docs/ML.md](docs/ML.md)
 - Oracle schema and tuning: [docs/DB.md](docs/DB.md)
 - API: [docs/API.md](docs/API.md)
+- Web UI: [web/README.md](web/README.md)
 
 On the Jan-Feb 2026 test sample the P50 forecast has a mean absolute error of 15.90 min, against 22.93 min for "current delay carries forward" and 28.07 min for the historical median. P90 coverage is 86.2%, below its 90% target (`reports/ml_metrics.json`).
+
+## Screenshots
+
+![Bottleneck map and ranked sections](docs/img/bottlenecks.png)
+
+![Train forecast with P50 and P90](docs/img/forecast.png)
 
 ## Run the ETL
 
