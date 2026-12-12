@@ -2,6 +2,11 @@ SPEC.md
 NOTES.md
 data/
 .env
+.env.*
+!.env.example
+*.parquet
+*.csv
+*.log
 *.pkl
 *.joblib
 *.lgb
