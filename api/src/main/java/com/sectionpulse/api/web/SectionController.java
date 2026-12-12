@@ -49,11 +49,12 @@ public class SectionController {
             @RequestParam(defaultValue = "2026-02") YearMonth to,
             @RequestParam(defaultValue = "30") @Min(1) @Max(400) int minDays,
             @RequestParam(required = false) @Pattern(regexp = "[A-Z]{1,8}") String zone,
-            @RequestParam(defaultValue = "50") @Min(1) @Max(500) int limit) {
+            @RequestParam(defaultValue = "50") @Min(1) @Max(500) int limit,
+            @RequestParam(defaultValue = "false") boolean flagged) {
         if (from.isAfter(to)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "from must not be after to");
         }
-        return bottlenecks.rank(from.atDay(1), to.atDay(1), minDays, zone, limit);
+        return bottlenecks.rank(from.atDay(1), to.atDay(1), minDays, zone, limit, flagged);
     }
 
     @GetMapping("/zones")

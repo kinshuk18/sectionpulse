@@ -102,6 +102,12 @@ class ApiIT {
     }
 
     @Test
+    void likelyArtefactsAreRankedSeparately() {
+        as("viewer").queryParam("flagged", true).get("/api/bottlenecks").then().statusCode(200)
+                .body("fromCode", contains("CCC")).body("[0].artefact", is("clock"));
+    }
+
+    @Test
     void rankingFiltersAndValidates() {
         as("viewer").queryParam("zone", "CR").get("/api/bottlenecks").then().statusCode(200).body("$", hasSize(0));
         as("viewer").queryParam("minDays", 41).get("/api/bottlenecks").then().statusCode(200).body("$", hasSize(0));

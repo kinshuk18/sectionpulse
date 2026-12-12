@@ -11,33 +11,37 @@
  },
  "fact_partitions": 13,
  "segment_mb": 683,
- "load_seconds": 32.5,
+ "load_seconds": 34.0,
  "query_window": {
   "d_from": "2025-06-01",
   "d_to": "2025-09-01"
  },
  "before_tuning": {
   "section_series": {
-   "median_ms": 59.45,
+   "median_ms": 81.35,
    "rows": 92
   },
   "ranking": {
-   "median_ms": 354.52,
+   "median_ms": 456.22,
    "rows": 25
   }
  },
  "after_tuning": {
   "section_series": {
-   "median_ms": 0.68,
+   "median_ms": 1.13,
    "rows": 92
   },
   "ranking": {
-   "median_ms": 18.14,
+   "median_ms": 79.96,
    "rows": 25
   }
  },
  "same_results_before_and_after": {
   "section_series": true,
   "ranking": true
+ },
+ "plsql_ranking_matches_python": {
+  "top_20": true,
+  "top_20_flagged": true
  }
 }

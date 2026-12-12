@@ -5,7 +5,11 @@
 persistence = share of days on which the section's mean added delay is above zero.
 Observations into a run's last stop are left out (see docs/DATA.md). This is a description
 of the full year of data, not a forecast, and says nothing about causes.
+
+Sections that look like timetable or source artefacts (ml/artefacts.py) are flagged and ranked
+separately.
 """
+import csv
 import json
 
 import numpy as np
@@ -16,6 +20,7 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 
 from etl.session import ROOT
+from ml import artefacts
 
 MIN_DAYS = 30
 
@@ -64,6 +69,15 @@ def main():
     ranked = stats.filter(pc.greater_equal(stats["n_days"], MIN_DAYS))
     labels, silhouettes, best = cluster(ranked)
     ranked = ranked.append_column("cluster", pa.array(labels.astype("int32")))
+    raw = ROOT / "data" / "raw"
+    with open(raw / "combined_schedule.csv", encoding="utf-8", newline="") as f:
+        schedule = list(csv.DictReader(f))
+    stops = pq.read_table(ROOT / "data" / "processed" / "stops",
+                          columns=["date", "train_no", "station_no", "station_code", "delay_min"])
+    hops: dict = {}
+    shares = artefacts.clock_shares(stops, artefacts.schedule_minutes(schedule), hops)
+    del stops
+    ranked = artefacts.add_flags(ranked, shares)
     ranked = ranked.sort_by([("persistence", "descending"), ("mean_added", "descending"),
                              ("from_code", "ascending"), ("to_code", "ascending")])
     out = ROOT / "data" / "processed" / "ml"
@@ -80,6 +94,17 @@ def main():
                          "median_mean_added": round(float(np.median(sub["mean_added"].to_numpy()[m])), 2),
                          "median_obs_per_day": round(float(np.median(
                              sub["n_obs"].to_numpy()[m] / sub["n_days"].to_numpy()[m])), 2)})
+    flagged = ranked.filter(pc.is_valid(ranked["artefact"]))
+    clean = ranked.filter(pc.is_null(ranked["artefact"]))
+    top = ranked.slice(0, 20).to_pylist()
+    pairs = [(r["from_code"], r["to_code"]) for r in top]
+    obs = pq.read_table(ROOT / "data" / "processed" / "sections",
+                        columns=["date", "train_no", "from_code", "to_code", "delay_from",
+                                 "section_delay_added", "into_last_stop"],
+                        filters=[("from_code", "in", sorted({f for f, _ in pairs})), ("into_last_stop", "=", False)])
+    check = [{**{k: r[k] for k in ("mean_added", "day_std", "contradicted_share", "artefact")}, **e}
+             for r, e in zip(top, artefacts.evidence(obs, schedule, pairs))]
+    reasons = flagged["artefact"].to_pylist()
     report = {
         "min_days": MIN_DAYS,
         "sections_with_observations": stats.num_rows,
@@ -87,10 +112,23 @@ def main():
         "sections_adding_delay_on_most_days": int((p > 0.5).sum()),
         "sections_adding_delay_on_80pct_of_days": int((p >= 0.8).sum()),
         "silhouette_by_k": silhouettes, "chosen_k": best, "clusters": clusters,
-        "top_20": ranked.slice(0, 20).to_pylist(),
+        "artefact_rules": {
+            "low_variance_max_std_over_mean": artefacts.LOW_VARIANCE_CV,
+            "low_variance_min_mean_added": artefacts.LOW_VARIANCE_MIN_MEAN,
+            "clock_min_contradicted_share": artefacts.CLOCK_SHARE,
+            "clock_min_mean_added": artefacts.CLOCK_MIN_MEAN,
+            "clock_window_hops": artefacts.WINDOW},
+        "clock_check": hops,
+        "sections_flagged": flagged.num_rows,
+        "sections_flagged_by_reason": {r: reasons.count(r) for r in sorted(set(reasons))},
+        "sections_not_flagged": clean.num_rows,
+        "top_20_of_all_sections_flagged": sum(r["artefact"] is not None for r in top),
+        "top_20": clean.slice(0, 20).to_pylist(),
+        "top_20_flagged": flagged.slice(0, 20).to_pylist(),
+        "top_20_check": check,
     }
     (ROOT / "reports" / "bottleneck_metrics.json").write_text(json.dumps(report, indent=1) + "\n")
-    print(json.dumps({k: v for k, v in report.items() if k != "top_20"}, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if not k.startswith("top_20")}, indent=1))
 
 
 if __name__ == "__main__":

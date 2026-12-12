@@ -34,7 +34,7 @@ Given the delays at the stops a run has passed, predict the delay k stops ahead 
 - KMeans on persistence, mean added minutes, day-to-day spread and observations per day. k = 5 has the best silhouette (0.297), which is weak structure: treat the clusters as a rough grouping.
 - Descriptive over the whole year. It is not a forecast and says nothing about causes.
 
-**Read the top of the ranking with care.** Several sections add about 55 to 68 minutes on essentially every day. That regularity could come from a timetable or station-list mismatch in the source as easily as from a real hold-up, and the data cannot tell them apart.
+**Artefacts.** 1,066 ranked sections are flagged `likely timetable artefact` and ranked separately, including 18 of the 20 that would otherwise top the list. See "Are the top bottlenecks real?" in [DATA.md](DATA.md). The clusters are still computed over all ranked sections.
 
 ## Service
     .venv/bin/uvicorn ml.serve:app --port 8000

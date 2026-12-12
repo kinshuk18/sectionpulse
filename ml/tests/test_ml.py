@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from etl.session import get_spark  # noqa: E402
-from ml import serve  # noqa: E402
+from ml import artefacts, serve  # noqa: E402
 from ml.bottlenecks import section_stats  # noqa: E402
 from ml.build_dataset import add_context, history_by_month, make_pairs  # noqa: E402
 from ml.features import FEATURES, RAW, feature_matrix  # noqa: E402
@@ -111,3 +111,43 @@ def test_predict_rejects_bad_input(client):
 
 def test_route_listing(client):
     assert [s["station_code"] for s in client.get("/trains/00961/stops").json()] == ["S1", "S2", "S3", "S4"]
+
+
+def stop_table(delays_by_day):
+    rows = [(date(2025, 3, day), "00961", i + 1, f"S{i + 1}", d)
+            for day, delays in delays_by_day for i, d in enumerate(delays)]
+    cols = list(zip(*rows))
+    return pa.table({"date": pa.array(cols[0], pa.date32()), "train_no": cols[1],
+                     "station_no": pa.array(cols[2], pa.int32()), "station_code": cols[3],
+                     "delay_min": pa.array(cols[4], pa.int32())})
+
+
+def sched_rows(times):
+    return [{"train_no": "961", "station_name": f"S{i + 1}", "arrival_time": t, "arrival_day": "1",
+             "departure_time": t, "departure_day": "1", "distance_from_origin": str(5 * i)}
+            for i, t in enumerate(times)]
+
+
+def test_clock_rule_catches_a_reading_that_runs_time_backwards():
+    sched = artefacts.schedule_minutes(sched_rows(["10:00", "10:05", "10:10", "10:15", "10:20"]))
+    shares = lambda delays: {r["from_code"]: r["contradicted_share"]
+                             for r in artefacts.clock_shares(stop_table([(1, delays)]), sched).to_pylist()}
+    dip = shares([60, 60, 0, 60, 60])  # S3 says on time between two hour-late readings
+    assert dip["S3"] == 1.0
+    assert "S4" not in dip              # the hop into the last stop is left out
+    assert shares([0, 0, 0, 60, 60])["S3"] == 0.0  # a sustained rise is not contradicted
+
+
+def test_contradiction_does_not_cross_runs():
+    linked = np.array([True, False, True, True, False])
+    backwards = np.array([True, False, False, False, False])
+    assert artefacts.near_contradiction(linked, backwards).tolist() == [False] * 5
+
+
+def test_artefact_reasons():
+    assert artefacts.reason(60, 30, 0.9) == "clock"
+    assert artefacts.reason(60, 5, 0.0) == "low_variance"
+    assert artefacts.reason(60, 5, 0.9) == "clock+low_variance"
+    assert artefacts.reason(60, 30, 0.1) is None
+    assert artefacts.reason(2, 0.1, 0.9) is None
+    assert artefacts.reason(60, None, 0.0) is None

@@ -3,12 +3,14 @@ CREATE OR REPLACE PACKAGE pkg_bottleneck AS
 
   -- Sections ranked by persistence (share of days that add delay), then mean added minutes,
   -- over whole months from p_from to p_to inclusive. p_zone filters on the starting station.
+  -- p_flagged = 0 leaves out likely artefacts; 1 lists only those.
   PROCEDURE rank_sections(
     p_from      IN  DATE,
     p_to        IN  DATE,
     p_min_days  IN  PLS_INTEGER,
     p_zone      IN  VARCHAR2,
     p_limit     IN  PLS_INTEGER,
+    p_flagged   IN  PLS_INTEGER,
     p_result    OUT SYS_REFCURSOR);
 
   PROCEDURE refresh_all;
@@ -22,6 +24,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_bottleneck AS
     p_min_days  IN  PLS_INTEGER,
     p_zone      IN  VARCHAR2,
     p_limit     IN  PLS_INTEGER,
+    p_flagged   IN  PLS_INTEGER,
     p_result    OUT SYS_REFCURSOR) IS
   BEGIN
     IF p_from IS NULL OR p_to IS NULL OR p_from > p_to THEN
@@ -32,6 +35,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_bottleneck AS
     END IF;
     IF p_limit IS NULL OR p_limit < 1 OR p_limit > c_max_limit THEN
       RAISE_APPLICATION_ERROR(-20003, 'p_limit must be between 1 and ' || c_max_limit);
+    END IF;
+    IF p_flagged IS NULL OR p_flagged NOT IN (0, 1) THEN
+      RAISE_APPLICATION_ERROR(-20004, 'p_flagged must be 0 or 1');
     END IF;
 
     OPEN p_result FOR
@@ -49,12 +55,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_bottleneck AS
       SELECT s.section_id, s.from_code, s.to_code,
              f.station_name AS from_name, t.station_name AS to_name, f.zone_code,
              f.lat AS from_lat, f.lon AS from_lon, t.lat AS to_lat, t.lon AS to_lon,
-             a.n_days, a.n_obs, a.persistence, a.mean_added, s.cluster_label
+             a.n_days, a.n_obs, a.persistence, a.mean_added, s.cluster_label, s.artefact
       FROM agg a
       JOIN dim_section s ON s.section_id = a.section_id
       LEFT JOIN dim_station f ON f.station_code = s.from_code
       LEFT JOIN dim_station t ON t.station_code = s.to_code
-      WHERE p_zone IS NULL OR f.zone_code = p_zone
+      WHERE (p_zone IS NULL OR f.zone_code = p_zone)
+        AND CASE WHEN s.artefact IS NULL THEN 0 ELSE 1 END = p_flagged
       ORDER BY a.persistence DESC, a.mean_added DESC, s.from_code, s.to_code
       FETCH FIRST p_limit ROWS ONLY;
   END rank_sections;

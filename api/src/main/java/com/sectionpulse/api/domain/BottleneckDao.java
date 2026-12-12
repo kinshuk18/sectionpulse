@@ -16,7 +16,7 @@ public class BottleneckDao {
     public record Bottleneck(long sectionId, String fromCode, String toCode, String fromName, String toName,
                              String zone, BigDecimal fromLat, BigDecimal fromLon, BigDecimal toLat,
                              BigDecimal toLon, int days, long observations, double persistence,
-                             double meanDelayAdded, Integer cluster) {}
+                             double meanDelayAdded, Integer cluster, String artefact) {}
 
     private final EntityManager em;
 
@@ -25,19 +25,21 @@ public class BottleneckDao {
     }
 
     @Transactional
-    public List<Bottleneck> rank(LocalDate from, LocalDate to, int minDays, String zone, int limit) {
+    public List<Bottleneck> rank(LocalDate from, LocalDate to, int minDays, String zone, int limit, boolean flagged) {
         StoredProcedureQuery q = em.createStoredProcedureQuery("pkg_bottleneck.rank_sections");
         q.registerStoredProcedureParameter(1, Date.class, ParameterMode.IN);
         q.registerStoredProcedureParameter(2, Date.class, ParameterMode.IN);
         q.registerStoredProcedureParameter(3, Integer.class, ParameterMode.IN);
         q.registerStoredProcedureParameter(4, String.class, ParameterMode.IN);
         q.registerStoredProcedureParameter(5, Integer.class, ParameterMode.IN);
-        q.registerStoredProcedureParameter(6, void.class, ParameterMode.REF_CURSOR);
+        q.registerStoredProcedureParameter(6, Integer.class, ParameterMode.IN);
+        q.registerStoredProcedureParameter(7, void.class, ParameterMode.REF_CURSOR);
         q.setParameter(1, Date.valueOf(from));
         q.setParameter(2, Date.valueOf(to));
         q.setParameter(3, minDays);
         q.setParameter(4, zone);
         q.setParameter(5, limit);
+        q.setParameter(6, flagged ? 1 : 0);
         @SuppressWarnings("unchecked")
         List<Object[]> rows = q.getResultList();
         return rows.stream().map(BottleneckDao::map).toList();
@@ -52,7 +54,7 @@ public class BottleneckDao {
         return new Bottleneck(num(r[0]).longValue(), (String) r[1], (String) r[2], (String) r[3], (String) r[4],
                 (String) r[5], (BigDecimal) r[6], (BigDecimal) r[7], (BigDecimal) r[8], (BigDecimal) r[9],
                 num(r[10]).intValue(), num(r[11]).longValue(), num(r[12]).doubleValue(),
-                num(r[13]).doubleValue(), r[14] == null ? null : num(r[14]).intValue());
+                num(r[13]).doubleValue(), r[14] == null ? null : num(r[14]).intValue(), (String) r[15]);
     }
 
     private static Number num(Object o) {

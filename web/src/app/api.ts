@@ -17,6 +17,7 @@ export interface Bottleneck {
   persistence: number;
   meanDelayAdded: number;
   cluster: number | null;
+  artefact: string | null;
 }
 
 export interface RankingFilter {
@@ -25,6 +26,7 @@ export interface RankingFilter {
   zone: string;
   minDays: number;
   limit: number;
+  flagged: boolean;
 }
 
 export interface DayPoint {
@@ -85,7 +87,8 @@ export class Api {
       .set('from', f.from)
       .set('to', f.to)
       .set('minDays', f.minDays)
-      .set('limit', f.limit);
+      .set('limit', f.limit)
+      .set('flagged', f.flagged);
     if (f.zone) params = params.set('zone', f.zone);
     return this.http.get<Bottleneck[]>('/api/bottlenecks', { params });
   }

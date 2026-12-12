@@ -103,3 +103,40 @@ A section is one train's stop-to-next-stop pair, identified by (from_code, to_co
 | section-day rows | 9,779,378 |
 
 Outputs: `stops/`, `sections/`, `section_day/` (partitioned by month) and `stations/`.
+
+## Are the top bottlenecks real?
+
+The first ranking was topped by sections adding about 55 to 68 minutes on nearly every day. `python -m ml.bottlenecks` now checks the top 20 of the unfiltered ranking and writes the evidence to `reports/bottleneck_metrics.json` (`top_20_check`: per train, per month, scheduled minutes and km).
+
+**18 of those 20 are not credible as real losses.** The other two (CPK→NHLG, JAJ→PNBE) are long sections of one train each, and the checks do not contradict them.
+
+| Question | What the data shows, for the 18 |
+|---|---|
+| Day-rollover or multi-day ETL bug? | No. The ETL subtracts two delay values of one run and uses no clock time. Runs are keyed by start date (see above). The low readings are in the source CSV itself. |
+| Missing scheduled halt or longer timetable run? | The timetable gives 5 to 30 minutes for hops of at most 8 km, and no station is listed between (such pairs are already excluded). |
+| Timetable change during the year? | Not testable directly: the schedule file is one snapshot. Monthly means move a lot and are in the report. |
+| Same value on every run of a train? | No. The per-train standard deviation is 5 to 40 minutes, and the commonest single value covers at most 28% of runs. Only the daily averages look steady. |
+
+**What produces the jump.** Some stations report a delay near zero between neighbours that are an hour or more late. At the section's first station, 22% to 71% of readings are exactly 0. The next section then appears to "add" the whole delay back.
+
+**Clock test.** Scheduled time plus reported delay should never go backwards from one stop to the next. It does on 731,221 of 33,415,693 hops that can be judged. In each of the 18 sections at least 89% of the added minutes are within three stops of such a hop. So at least one reading or timetable entry nearby is wrong. The test cannot say which.
+
+### Flags
+A ranked section is marked `likely timetable artefact` if either rule fires (`ml/artefacts.py`; thresholds are a judgement call and are recorded in the report):
+
+- `clock`: mean added ≥ 5 min and at least half of the added minutes are next to a backwards hop.
+- `low_variance`: mean added ≥ 10 min and day-to-day standard deviation ≤ 0.25 × mean.
+
+| | Sections |
+|---|---|
+| ranked (30+ days) | 28,497 |
+| flagged `clock` only | 1,026 |
+| flagged `low_variance` only | 10 |
+| flagged by both | 30 |
+| not flagged | 27,431 |
+
+The variance rule alone would have missed almost all of the problem, which is why the clock rule was added.
+
+Flagged sections are ranked separately (`top_20_flagged`, API `flagged=true`). No data is changed or removed. A section that passes both rules is not thereby proven real.
+
+**Effect on the forecast.** The models train and are scored on the same readings, including these low ones. The reported errors are errors against the source's figures, not against the true train position.

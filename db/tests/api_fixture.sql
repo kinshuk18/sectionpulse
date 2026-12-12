@@ -12,9 +12,14 @@ INSERT INTO dim_train_stop VALUES ('00961', 2, 'BBB', 10, 30, 40)
 /
 INSERT INTO dim_train_stop VALUES ('00961', 3, 'CCC', 4, 25, 40)
 /
-INSERT INTO dim_section VALUES (1, 'AAA', 'BBB', 0)
+INSERT INTO dim_section VALUES (1, 'AAA', 'BBB', 0, NULL)
 /
-INSERT INTO dim_section VALUES (2, 'BBB', 'CCC', NULL)
+INSERT INTO dim_section VALUES (2, 'BBB', 'CCC', NULL, NULL)
+/
+INSERT INTO dim_section VALUES (3, 'CCC', 'AAA', NULL, 'clock')
+/
+INSERT INTO fact_section_day
+SELECT 3, DATE '2025-05-01' + LEVEL - 1, 1, 1, 60, 60, 0, 0 FROM dual CONNECT BY LEVEL <= 40
 /
 -- section 1 adds 5 minutes every day; section 2 adds on odd days only (20 of 40)
 INSERT INTO fact_section_day

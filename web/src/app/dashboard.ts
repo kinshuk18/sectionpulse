@@ -33,6 +33,12 @@ export function monthly(days: DayPoint[]): { month: string; mean: number; observ
       </label>
       <label>Min days <input type="number" name="minDays" [(ngModel)]="filter.minDays" min="1" max="400" /></label>
       <label>Rows <input type="number" name="limit" [(ngModel)]="filter.limit" min="1" max="500" /></label>
+      <label>List
+        <select name="flagged" [(ngModel)]="filter.flagged">
+          <option [ngValue]="false">Sections not flagged</option>
+          <option [ngValue]="true">Likely artefacts only</option>
+        </select>
+      </label>
       <button type="submit" [disabled]="busy()">Apply</button>
       @if (auth.role() === 'CONTROLLER') {
         <button type="button" (click)="refresh()" [disabled]="busy()">Refresh ranking data</button>
@@ -47,6 +53,7 @@ export function monthly(days: DayPoint[]): { month: string; mean: number; observ
       Lines join the two stations directly; they are not track geometry.
       {{ missing() }} of {{ rows().length }} listed sections have no coordinates and are not drawn.
       Persistence is the share of days on which the section added delay. It says nothing about causes.
+      Sections whose figures look like timetable or source-data artefacts are listed separately.
     </p>
 
     @if (selected(); as s) {
@@ -67,7 +74,7 @@ export function monthly(days: DayPoint[]): { month: string; mean: number; observ
       <thead>
         <tr>
           <th>#</th><th>Section</th><th>Zone</th><th>Persistence</th><th>Mean added (min)</th>
-          <th>Days</th><th>Observations</th><th>Cluster</th>
+          <th>Days</th><th>Observations</th><th>Cluster</th><th>Flag</th>
         </tr>
       </thead>
       <tbody>
@@ -84,9 +91,10 @@ export function monthly(days: DayPoint[]): { month: string; mean: number; observ
             <td>{{ s.days }}</td>
             <td>{{ s.observations }}</td>
             <td>{{ s.cluster ?? '-' }}</td>
+            <td>{{ s.artefact ?? '-' }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="8">{{ busy() ? 'Loading…' : 'No sections match.' }}</td></tr>
+          <tr><td colspan="9">{{ busy() ? 'Loading…' : 'No sections match.' }}</td></tr>
         }
       </tbody>
     </table>
@@ -96,7 +104,7 @@ export class Dashboard {
   private readonly api = inject(Api);
   readonly auth = inject(Auth);
 
-  filter: RankingFilter = { from: '2025-02', to: '2026-02', zone: '', minDays: 30, limit: 50 };
+  filter: RankingFilter = { from: '2025-02', to: '2026-02', zone: '', minDays: 30, limit: 50, flagged: false };
   readonly zones = signal<string[]>([]);
   readonly rows = signal<Bottleneck[]>([]);
   readonly selected = signal<Bottleneck | null>(null);

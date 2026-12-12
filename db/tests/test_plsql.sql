@@ -6,14 +6,15 @@ DECLARE
   cur SYS_REFCURSOR;
   v_id NUMBER; v_from VARCHAR2(8); v_to VARCHAR2(8); v_fn VARCHAR2(80); v_tn VARCHAR2(80); v_zone VARCHAR2(8);
   v_a NUMBER; v_b NUMBER; v_c NUMBER; v_d NUMBER;
-  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER;
+  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER; v_art VARCHAR2(20);
   v_rows PLS_INTEGER := 0; v_prev NUMBER := 2;
 BEGIN
-  pkg_bottleneck.rank_sections(DATE '2025-02-01', DATE '2026-02-28', 30, NULL, 25, cur);
+  pkg_bottleneck.rank_sections(DATE '2025-02-01', DATE '2026-02-28', 30, NULL, 25, 0, cur);
   LOOP
-    FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster;
+    FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster, v_art;
     EXIT WHEN cur%NOTFOUND;
     v_rows := v_rows + 1;
+    IF v_art IS NOT NULL THEN RAISE_APPLICATION_ERROR(-20104, 'flagged section in the main ranking'); END IF;
     IF v_days < 30 THEN RAISE_APPLICATION_ERROR(-20100, 'min days not applied'); END IF;
     IF v_p > v_prev THEN RAISE_APPLICATION_ERROR(-20101, 'not sorted by persistence'); END IF;
     IF v_p < 0 OR v_p > 1 THEN RAISE_APPLICATION_ERROR(-20102, 'persistence out of range'); END IF;
@@ -29,11 +30,11 @@ DECLARE
   cur SYS_REFCURSOR;
   v_id NUMBER; v_from VARCHAR2(8); v_to VARCHAR2(8); v_fn VARCHAR2(80); v_tn VARCHAR2(80); v_zone VARCHAR2(8);
   v_a NUMBER; v_b NUMBER; v_c NUMBER; v_d NUMBER;
-  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER;
+  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER; v_art VARCHAR2(20);
   f_days NUMBER; f_p NUMBER; f_mean NUMBER;
 BEGIN
-  pkg_bottleneck.rank_sections(DATE '2025-06-01', DATE '2025-08-31', 30, NULL, 1, cur);
-  FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster;
+  pkg_bottleneck.rank_sections(DATE '2025-06-01', DATE '2025-08-31', 30, NULL, 1, 0, cur);
+  FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster, v_art;
   CLOSE cur;
   SELECT COUNT(*),
          AVG(CASE WHEN sum_delay_added - sum_added_last_stop > 0 THEN 1 ELSE 0 END),
@@ -53,12 +54,12 @@ DECLARE
   cur SYS_REFCURSOR;
   v_id NUMBER; v_from VARCHAR2(8); v_to VARCHAR2(8); v_fn VARCHAR2(80); v_tn VARCHAR2(80); v_zone VARCHAR2(8);
   v_a NUMBER; v_b NUMBER; v_c NUMBER; v_d NUMBER;
-  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER;
+  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER; v_art VARCHAR2(20);
   v_rows PLS_INTEGER := 0;
 BEGIN
-  pkg_bottleneck.rank_sections(DATE '2025-02-01', DATE '2026-02-28', 30, 'CR', 20, cur);
+  pkg_bottleneck.rank_sections(DATE '2025-02-01', DATE '2026-02-28', 30, 'CR', 20, 0, cur);
   LOOP
-    FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster;
+    FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster, v_art;
     EXIT WHEN cur%NOTFOUND;
     v_rows := v_rows + 1;
     IF v_zone <> 'CR' THEN RAISE_APPLICATION_ERROR(-20120, 'zone filter not applied'); END IF;
@@ -68,12 +69,32 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('PASS zone filter');
 END;
 /
+-- the flagged ranking holds only flagged sections
+DECLARE
+  cur SYS_REFCURSOR;
+  v_id NUMBER; v_from VARCHAR2(8); v_to VARCHAR2(8); v_fn VARCHAR2(80); v_tn VARCHAR2(80); v_zone VARCHAR2(8);
+  v_a NUMBER; v_b NUMBER; v_c NUMBER; v_d NUMBER;
+  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER; v_art VARCHAR2(20);
+  v_rows PLS_INTEGER := 0;
+BEGIN
+  pkg_bottleneck.rank_sections(DATE '2025-02-01', DATE '2026-02-28', 30, NULL, 20, 1, cur);
+  LOOP
+    FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster, v_art;
+    EXIT WHEN cur%NOTFOUND;
+    v_rows := v_rows + 1;
+    IF v_art IS NULL THEN RAISE_APPLICATION_ERROR(-20150, 'unflagged section in the flagged ranking'); END IF;
+  END LOOP;
+  CLOSE cur;
+  IF v_rows = 0 THEN RAISE_APPLICATION_ERROR(-20151, 'no flagged sections'); END IF;
+  DBMS_OUTPUT.PUT_LINE('PASS flagged ranking');
+END;
+/
 -- invalid arguments raise the documented errors
 DECLARE
   cur SYS_REFCURSOR;
   PROCEDURE expect(p_from DATE, p_to DATE, p_min PLS_INTEGER, p_limit PLS_INTEGER, p_code PLS_INTEGER) IS
   BEGIN
-    pkg_bottleneck.rank_sections(p_from, p_to, p_min, NULL, p_limit, cur);
+    pkg_bottleneck.rank_sections(p_from, p_to, p_min, NULL, p_limit, 0, cur);
     RAISE_APPLICATION_ERROR(-20130, 'no error for code ' || p_code);
   EXCEPTION
     WHEN OTHERS THEN

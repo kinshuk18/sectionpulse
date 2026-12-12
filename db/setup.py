@@ -81,10 +81,11 @@ def load_facts(con):
     pairs = pq.read_table(day_dir, columns=["from_code", "to_code"]).group_by(["from_code", "to_code"]).aggregate([])
     pairs = pairs.sort_by([("from_code", "ascending"), ("to_code", "ascending")])
     ids = {key: i + 1 for i, key in enumerate(tuples(pairs, ["from_code", "to_code"]))}
-    ranked = pq.read_table(PROCESSED / "ml" / "sections.parquet", columns=["from_code", "to_code", "cluster"])
-    cluster = {(f, t): c for f, t, c in tuples(ranked, ["from_code", "to_code", "cluster"])}
-    counts = {"dim_section": insert(con, "dim_section", ["section_id", "from_code", "to_code", "cluster_label"],
-                                    [(i, f, t, cluster.get((f, t))) for (f, t), i in ids.items()])}
+    ranked = pq.read_table(PROCESSED / "ml" / "sections.parquet", columns=["from_code", "to_code", "cluster", "artefact"])
+    cluster = {(f, t): (c, a) for f, t, c, a in tuples(ranked, ["from_code", "to_code", "cluster", "artefact"])}
+    counts = {"dim_section": insert(con, "dim_section", ["section_id", "from_code", "to_code", "cluster_label",
+                                                  "artefact"],
+                                    [(i, f, t, *cluster.get((f, t), (None, None))) for (f, t), i in ids.items()])}
     cols = ["n_obs", "n_added", "sum_delay_added", "median_delay_added", "n_into_last_stop",
             "sum_delay_added_into_last_stop"]
     total = 0
@@ -141,6 +142,20 @@ def measure(con, stage, queries):
     return out
 
 
+def top20_matches_python(con) -> dict:
+    """The PL/SQL ranking over the whole year against ml/bottlenecks.py, with and without flags."""
+    report = json.loads((ROOT / "reports" / "bottleneck_metrics.json").read_text())
+    out = {}
+    with con.cursor() as cur:
+        for name, flagged in (("top_20", 0), ("top_20_flagged", 1)):
+            result = con.cursor()
+            cur.callproc("pkg_bottleneck.rank_sections",
+                         [date(2025, 2, 1), date(2026, 2, 28), 30, None, 20, flagged, result])
+            got = [(r[1], r[2]) for r in result.fetchall()]
+            out[name] = got == [(r["from_code"], r["to_code"]) for r in report[name]]
+    return out
+
+
 def main():
     cfg = env()
     with connect("system", cfg["ORACLE_PASSWORD"]) as admin, admin.cursor() as cur:
@@ -165,6 +180,7 @@ def main():
             run_file(cur, SQL / "02_tuning.sql")
             run_file(cur, SQL / "03_package.sql")
         after = measure(con, "after", {"section_series": series, "ranking": (RANK_MV, window)})
+        matches = top20_matches_python(con)
         with con.cursor() as cur:
             cur.execute("SELECT product, version_full FROM product_component_version")
             product, version = cur.fetchone()
@@ -182,7 +198,8 @@ def main():
     report = {"oracle_product": product, "oracle_version": version, "rows_loaded": counts,
               "fact_partitions": partitions, "segment_mb": segment_mb, "load_seconds": load_seconds,
               "query_window": {k: str(v) for k, v in window.items()},
-              "before_tuning": before, "after_tuning": after, "same_results_before_and_after": same}
+              "before_tuning": before, "after_tuning": after, "same_results_before_and_after": same,
+              "plsql_ranking_matches_python": matches}
     (ROOT / "reports" / "db_metrics.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps(report, indent=1))
 

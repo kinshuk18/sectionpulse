@@ -31,6 +31,7 @@ CREATE TABLE dim_section (
   from_code      VARCHAR2(8 CHAR) NOT NULL,
   to_code        VARCHAR2(8 CHAR) NOT NULL,
   cluster_label  NUMBER(2),
+  artefact       VARCHAR2(20 CHAR),  -- why it is probably not a real loss (ml/artefacts.py), else null
   CONSTRAINT uq_dim_section UNIQUE (from_code, to_code)
 )
 /

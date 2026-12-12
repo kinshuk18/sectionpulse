@@ -13,17 +13,17 @@ Only aggregates and dimensions are loaded, never raw rows.
 | mv_section_month | 362,774 | monthly roll-up used by the ranking |
 | app_user, refresh_log | | API accounts; refresh history |
 
-`pkg_bottleneck.rank_sections` returns a ref cursor of ranked sections; `refresh_all` rebuilds the materialized view. The top 20 from Oracle matched the top 20 from `ml/bottlenecks.py`.
+`pkg_bottleneck.rank_sections` returns a ref cursor of ranked sections (`p_flagged` picks the unflagged or the likely-artefact list); `refresh_all` rebuilds the materialized view. Both top 20 lists from Oracle match `ml/bottlenecks.py` (`plsql_ranking_matches_python`).
 
 ## Tuning
 Median of 5 runs, window June to August 2025, same results before and after. Plans are in `db/plans/`.
 
 | Query | Before | After | Change made |
 |---|---|---|---|
-| one section's daily series | 59.45 ms | 0.68 ms | local index on (section_id, run_date) |
-| ranking, top 25 | 354.52 ms | 18.14 ms | materialized view by month |
+| one section's daily series | 81.35 ms | 1.13 ms | local index on (section_id, run_date) |
+| ranking, top 25 | 456.22 ms | 79.96 ms | materialized view by month |
 
-"Before" already had monthly partition pruning; the change shown is the index and the view only.
+Timings come from the latest run on a shared laptop and move between runs (an earlier run gave 18 ms for the tuned ranking). "Before" already had monthly partition pruning; the change shown is the index and the view only.
 
 ## Run
     cp .env.example .env        # then set your own passwords

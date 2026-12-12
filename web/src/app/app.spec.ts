@@ -68,7 +68,7 @@ describe('dashboard', () => {
       {
         sectionId: 1, fromCode: 'AAA', toCode: 'BBB', fromName: 'A', toName: 'B', zone: 'CR',
         fromLat: null, fromLon: null, toLat: null, toLon: null,
-        days: 40, observations: 80, persistence: 1, meanDelayAdded: 5, cluster: null,
+        days: 40, observations: 80, persistence: 1, meanDelayAdded: 5, cluster: null, artefact: null,
       },
     ]);
     await fixture.whenStable();
@@ -77,6 +77,12 @@ describe('dashboard', () => {
     expect(text).toContain('80');
     expect(text).toContain('1 of 1 listed sections have no coordinates');
     expect(text).not.toContain('Refresh ranking data');
+
+    const view = fixture.componentInstance;
+    view.filter.flagged = true;
+    view.load();
+    const call = http.expectOne((r) => r.url === '/api/bottlenecks');
+    expect(call.request.params.get('flagged')).toBe('true');
   });
 });
 

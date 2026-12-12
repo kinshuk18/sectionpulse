@@ -48,147 +48,27 @@
    "median_obs_per_day": 1.51
   }
  ],
+ "artefact_rules": {
+  "low_variance_max_std_over_mean": 0.25,
+  "low_variance_min_mean_added": 10,
+  "clock_min_contradicted_share": 0.5,
+  "clock_min_mean_added": 5,
+  "clock_window_hops": 3
+ },
+ "clock_check": {
+  "hops": 34021866,
+  "hops_judgeable": 33415693,
+  "hops_going_back_in_time": 731221
+ },
+ "sections_flagged": 1066,
+ "sections_flagged_by_reason": {
+  "clock": 1026,
+  "clock+low_variance": 30,
+  "low_variance": 10
+ },
+ "sections_not_flagged": 27431,
+ "top_20_of_all_sections_flagged": 18,
  "top_20": [
-  {
-   "from_code": "KTKA",
-   "to_code": "MQN",
-   "n_days": 365,
-   "n_obs": 1087,
-   "persistence": 1.0,
-   "mean_added": 67.75804967801288,
-   "day_std": 18.36358772181529,
-   "cluster": 3
-  },
-  {
-   "from_code": "RPRL",
-   "to_code": "ANB",
-   "n_days": 365,
-   "n_obs": 1458,
-   "persistence": 1.0,
-   "mean_added": 67.04938271604938,
-   "day_std": 17.39766006144273,
-   "cluster": 3
-  },
-  {
-   "from_code": "KVDU",
-   "to_code": "CJM",
-   "n_days": 365,
-   "n_obs": 1458,
-   "persistence": 1.0,
-   "mean_added": 60.89780521262003,
-   "day_std": 16.37336769830149,
-   "cluster": 3
-  },
-  {
-   "from_code": "GNHI",
-   "to_code": "NEO",
-   "n_days": 365,
-   "n_obs": 1481,
-   "persistence": 1.0,
-   "mean_added": 59.913571910871035,
-   "day_std": 12.700012642647753,
-   "cluster": 3
-  },
-  {
-   "from_code": "JAQ",
-   "to_code": "VTM",
-   "n_days": 365,
-   "n_obs": 1458,
-   "persistence": 1.0,
-   "mean_added": 59.839506172839506,
-   "day_std": 14.726190565801625,
-   "cluster": 3
-  },
-  {
-   "from_code": "PSDA",
-   "to_code": "KVR",
-   "n_days": 363,
-   "n_obs": 722,
-   "persistence": 1.0,
-   "mean_added": 55.59556786703601,
-   "day_std": 17.140061630408,
-   "cluster": 3
-  },
-  {
-   "from_code": "MHBT",
-   "to_code": "MBNR",
-   "n_days": 365,
-   "n_obs": 1087,
-   "persistence": 1.0,
-   "mean_added": 55.008279668813245,
-   "day_std": 16.213826300393972,
-   "cluster": 3
-  },
-  {
-   "from_code": "KONN",
-   "to_code": "WPR",
-   "n_days": 365,
-   "n_obs": 730,
-   "persistence": 1.0,
-   "mean_added": 54.57534246575342,
-   "day_std": 13.906604135494307,
-   "cluster": 3
-  },
-  {
-   "from_code": "IPPM",
-   "to_code": "CLX",
-   "n_days": 365,
-   "n_obs": 1458,
-   "persistence": 1.0,
-   "mean_added": 53.9437585733882,
-   "day_std": 14.40689863355491,
-   "cluster": 3
-  },
-  {
-   "from_code": "KXI",
-   "to_code": "KQQ",
-   "n_days": 365,
-   "n_obs": 1087,
-   "persistence": 1.0,
-   "mean_added": 53.94296228150874,
-   "day_std": 15.261337990882392,
-   "cluster": 3
-  },
-  {
-   "from_code": "RNTE",
-   "to_code": "BEA",
-   "n_days": 365,
-   "n_obs": 1018,
-   "persistence": 1.0,
-   "mean_added": 53.37328094302554,
-   "day_std": 20.12142685719422,
-   "cluster": 3
-  },
-  {
-   "from_code": "ARPL",
-   "to_code": "GWD",
-   "n_days": 365,
-   "n_obs": 730,
-   "persistence": 1.0,
-   "mean_added": 51.83013698630137,
-   "day_std": 17.966099621166332,
-   "cluster": 3
-  },
-  {
-   "from_code": "AJK",
-   "to_code": "WPR",
-   "n_days": 365,
-   "n_obs": 1087,
-   "persistence": 1.0,
-   "mean_added": 50.202391904323825,
-   "day_std": 13.126268588021906,
-   "cluster": 3
-  },
-  {
-   "from_code": "AJK",
-   "to_code": "SRNR",
-   "n_days": 365,
-   "n_obs": 730,
-   "persistence": 1.0,
-   "mean_added": 49.98082191780822,
-   "day_std": 14.821852226831846,
-   "cluster": 3
-  },
   {
    "from_code": "CPK",
    "to_code": "NHLG",
@@ -197,37 +77,9 @@
    "persistence": 1.0,
    "mean_added": 49.6530612244898,
    "day_std": 37.72540475724936,
-   "cluster": 3
-  },
-  {
-   "from_code": "ARPL",
-   "to_code": "SRNR",
-   "n_days": 365,
-   "n_obs": 1087,
-   "persistence": 1.0,
-   "mean_added": 48.239190432382706,
-   "day_std": 12.577320039622068,
-   "cluster": 3
-  },
-  {
-   "from_code": "KNNT",
-   "to_code": "KEY",
-   "n_days": 365,
-   "n_obs": 730,
-   "persistence": 1.0,
-   "mean_added": 46.701369863013696,
-   "day_std": 11.862678820924337,
-   "cluster": 3
-  },
-  {
-   "from_code": "JAQ",
-   "to_code": "CLX",
-   "n_days": 365,
-   "n_obs": 1458,
-   "persistence": 1.0,
-   "mean_added": 46.31824417009602,
-   "day_std": 12.136277856740461,
-   "cluster": 3
+   "cluster": 3,
+   "contradicted_share": 0.027538018906699546,
+   "artefact": null
   },
   {
    "from_code": "JAJ",
@@ -237,7 +89,431 @@
    "persistence": 1.0,
    "mean_added": 45.94230769230769,
    "day_std": 34.387728950409965,
-   "cluster": 3
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "JSG",
+   "to_code": "ROU",
+   "n_days": 365,
+   "n_obs": 3100,
+   "persistence": 1.0,
+   "mean_added": 43.80225806451613,
+   "day_std": 23.734908652934127,
+   "cluster": 3,
+   "contradicted_share": 0.005815358699234628,
+   "artefact": null
+  },
+  {
+   "from_code": "RYP",
+   "to_code": "RJY",
+   "n_days": 52,
+   "n_obs": 52,
+   "persistence": 1.0,
+   "mean_added": 43.46153846153846,
+   "day_std": 16.255722706482757,
+   "cluster": 3,
+   "contradicted_share": 0.02566371681415929,
+   "artefact": null
+  },
+  {
+   "from_code": "TATA",
+   "to_code": "CKP",
+   "n_days": 365,
+   "n_obs": 2758,
+   "persistence": 1.0,
+   "mean_added": 42.96192893401015,
+   "day_std": 21.85445813175841,
+   "cluster": 3,
+   "contradicted_share": 0.0013127114222723371,
+   "artefact": null
+  },
+  {
+   "from_code": "PNBE",
+   "to_code": "MKA",
+   "n_days": 153,
+   "n_obs": 153,
+   "persistence": 1.0,
+   "mean_added": 39.209150326797385,
+   "day_std": 24.92227226465538,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "ANVT",
+   "to_code": "CNB",
+   "n_days": 365,
+   "n_obs": 1829,
+   "persistence": 1.0,
+   "mean_added": 37.67304537998906,
+   "day_std": 41.451871855887966,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "VZM",
+   "to_code": "SLO",
+   "n_days": 52,
+   "n_obs": 52,
+   "persistence": 1.0,
+   "mean_added": 35.84615384615385,
+   "day_std": 14.783546747579548,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "CGS",
+   "to_code": "RNY",
+   "n_days": 155,
+   "n_obs": 155,
+   "persistence": 1.0,
+   "mean_added": 34.91612903225806,
+   "day_std": 12.22580815388532,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "NDLS",
+   "to_code": "HPU",
+   "n_days": 64,
+   "n_obs": 64,
+   "persistence": 1.0,
+   "mean_added": 32.65625,
+   "day_std": 23.63208805707824,
+   "cluster": 3,
+   "contradicted_share": 0.023444976076555026,
+   "artefact": null
+  },
+  {
+   "from_code": "DHN",
+   "to_code": "PUS",
+   "n_days": 51,
+   "n_obs": 51,
+   "persistence": 1.0,
+   "mean_added": 32.372549019607845,
+   "day_std": 17.54094457661143,
+   "cluster": 3,
+   "contradicted_share": 0.030890369473046637,
+   "artefact": null
+  },
+  {
+   "from_code": "NGNT",
+   "to_code": "TEL",
+   "n_days": 361,
+   "n_obs": 765,
+   "persistence": 1.0,
+   "mean_added": 31.673202614379086,
+   "day_std": 12.330509749246106,
+   "cluster": 3,
+   "contradicted_share": 0.3864752086401571,
+   "artefact": null
+  },
+  {
+   "from_code": "HCNR",
+   "to_code": "SKND",
+   "n_days": 52,
+   "n_obs": 52,
+   "persistence": 1.0,
+   "mean_added": 31.673076923076923,
+   "day_std": 25.79782426264646,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "BRKA",
+   "to_code": "TORI",
+   "n_days": 156,
+   "n_obs": 207,
+   "persistence": 1.0,
+   "mean_added": 31.44927536231884,
+   "day_std": 12.50191758795699,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "TATA",
+   "to_code": "CBSA",
+   "n_days": 313,
+   "n_obs": 313,
+   "persistence": 1.0,
+   "mean_added": 30.891373801916934,
+   "day_std": 22.756546416843076,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "SCMN",
+   "to_code": "VZM",
+   "n_days": 34,
+   "n_obs": 34,
+   "persistence": 1.0,
+   "mean_added": 30.735294117647058,
+   "day_std": 15.810102547439522,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "BPQ",
+   "to_code": "KZJ",
+   "n_days": 365,
+   "n_obs": 605,
+   "persistence": 1.0,
+   "mean_added": 30.419834710743803,
+   "day_std": 15.364151246080505,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "PNBE",
+   "to_code": "RPR",
+   "n_days": 104,
+   "n_obs": 104,
+   "persistence": 1.0,
+   "mean_added": 30.384615384615383,
+   "day_std": 13.042318467431976,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "SNSI",
+   "to_code": "ANG",
+   "n_days": 52,
+   "n_obs": 52,
+   "persistence": 1.0,
+   "mean_added": 30.134615384615383,
+   "day_std": 9.709291438446288,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  },
+  {
+   "from_code": "NDLS",
+   "to_code": "ALJN",
+   "n_days": 365,
+   "n_obs": 1454,
+   "persistence": 1.0,
+   "mean_added": 29.815680880330124,
+   "day_std": 19.56350779760652,
+   "cluster": 3,
+   "contradicted_share": 0.0,
+   "artefact": null
+  }
+ ],
+ "top_20_flagged": [
+  {
+   "from_code": "KTKA",
+   "to_code": "MQN",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 67.75804967801288,
+   "day_std": 18.363587721815293,
+   "cluster": 3,
+   "contradicted_share": 1.0,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "RPRL",
+   "to_code": "ANB",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 67.04938271604938,
+   "day_std": 17.39766006144273,
+   "cluster": 3,
+   "contradicted_share": 0.9982303781671628,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "KVDU",
+   "to_code": "CJM",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 60.89780521262003,
+   "day_std": 16.37336769830149,
+   "cluster": 3,
+   "contradicted_share": 1.0,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "GNHI",
+   "to_code": "NEO",
+   "n_days": 365,
+   "n_obs": 1481,
+   "persistence": 1.0,
+   "mean_added": 59.913571910871035,
+   "day_std": 12.700012642647753,
+   "cluster": 3,
+   "contradicted_share": 0.991635844453688,
+   "artefact": "clock+low_variance"
+  },
+  {
+   "from_code": "JAQ",
+   "to_code": "VTM",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 59.839506172839506,
+   "day_std": 14.726190565801627,
+   "cluster": 3,
+   "contradicted_share": 1.0,
+   "artefact": "clock+low_variance"
+  },
+  {
+   "from_code": "PSDA",
+   "to_code": "KVR",
+   "n_days": 363,
+   "n_obs": 722,
+   "persistence": 1.0,
+   "mean_added": 55.59556786703601,
+   "day_std": 17.140061630408,
+   "cluster": 3,
+   "contradicted_share": 0.8917787742899851,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "MHBT",
+   "to_code": "MBNR",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 55.008279668813245,
+   "day_std": 16.213826300393976,
+   "cluster": 3,
+   "contradicted_share": 0.9995156657091322,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "KONN",
+   "to_code": "WPR",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 54.57534246575342,
+   "day_std": 13.906604135494307,
+   "cluster": 3,
+   "contradicted_share": 0.9835090361445783,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "IPPM",
+   "to_code": "CLX",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 53.9437585733882,
+   "day_std": 14.406898633554908,
+   "cluster": 3,
+   "contradicted_share": 1.0,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "KXI",
+   "to_code": "KQQ",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 53.94296228150874,
+   "day_std": 15.26133799088239,
+   "cluster": 3,
+   "contradicted_share": 0.9995908835211291,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "RNTE",
+   "to_code": "BEA",
+   "n_days": 365,
+   "n_obs": 1018,
+   "persistence": 1.0,
+   "mean_added": 53.37328094302554,
+   "day_std": 20.121426857194223,
+   "cluster": 3,
+   "contradicted_share": 0.9631526768010575,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "ARPL",
+   "to_code": "GWD",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 51.83013698630137,
+   "day_std": 17.966099621166332,
+   "cluster": 3,
+   "contradicted_share": 0.9921910038253529,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "AJK",
+   "to_code": "WPR",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 50.202391904323825,
+   "day_std": 13.126268588021908,
+   "cluster": 3,
+   "contradicted_share": 0.9994142090907426,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "AJK",
+   "to_code": "SRNR",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 49.98082191780822,
+   "day_std": 14.821852226831846,
+   "cluster": 3,
+   "contradicted_share": 0.9838113238556989,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "ARPL",
+   "to_code": "SRNR",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 48.239190432382706,
+   "day_std": 12.57732003962207,
+   "cluster": 3,
+   "contradicted_share": 0.9993135404153081,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "KNNT",
+   "to_code": "KEY",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 46.701369863013696,
+   "day_std": 11.862678820924337,
+   "cluster": 3,
+   "contradicted_share": 0.998475073313783,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "JAQ",
+   "to_code": "CLX",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 46.31824417009602,
+   "day_std": 12.136277856740461,
+   "cluster": 3,
+   "contradicted_share": 1.0,
+   "artefact": "clock"
   },
   {
    "from_code": "VVG",
@@ -247,7 +523,837 @@
    "persistence": 1.0,
    "mean_added": 43.83470319634703,
    "day_std": 13.889400531849091,
-   "cluster": 3
+   "cluster": 3,
+   "contradicted_share": 0.9999166770820314,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "MCVM",
+   "to_code": "APL",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 40.94444444444444,
+   "day_std": 11.57554926278579,
+   "cluster": 3,
+   "contradicted_share": 1.0,
+   "artefact": "clock"
+  },
+  {
+   "from_code": "MHBT",
+   "to_code": "MQN",
+   "n_days": 365,
+   "n_obs": 1041,
+   "persistence": 1.0,
+   "mean_added": 39.791546589817486,
+   "day_std": 12.802638346577806,
+   "cluster": 3,
+   "contradicted_share": 0.9830937680879799,
+   "artefact": "clock"
+  }
+ ],
+ "top_20_check": [
+  {
+   "mean_added": 67.75804967801288,
+   "day_std": 18.363587721815293,
+   "contradicted_share": 1.0,
+   "artefact": "clock",
+   "from_code": "KTKA",
+   "to_code": "MQN",
+   "observations": 1087,
+   "share_reading_zero_at_from": 0.524,
+   "lowest_monthly_mean_added": 25.2,
+   "highest_monthly_mean_added": 76.6,
+   "trains": [
+    {
+     "train_no": "17253",
+     "runs": 365,
+     "median_added": 96.0,
+     "std_added": 34.2,
+     "share_of_runs_with_the_commonest_value": 0.071,
+     "scheduled_minutes": 15,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "17436",
+     "runs": 357,
+     "median_added": 26.0,
+     "std_added": 17.8,
+     "share_of_runs_with_the_commonest_value": 0.235,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "57411",
+     "runs": 365,
+     "median_added": 96.0,
+     "std_added": 26.9,
+     "share_of_runs_with_the_commonest_value": 0.055,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    }
+   ]
+  },
+  {
+   "mean_added": 67.04938271604938,
+   "day_std": 17.39766006144273,
+   "contradicted_share": 0.9982303781671628,
+   "artefact": "clock",
+   "from_code": "RPRL",
+   "to_code": "ANB",
+   "observations": 1458,
+   "share_reading_zero_at_from": 0.462,
+   "lowest_monthly_mean_added": 50.0,
+   "highest_monthly_mean_added": 75.5,
+   "trains": [
+    {
+     "train_no": "17260",
+     "runs": 365,
+     "median_added": 68.0,
+     "std_added": 19.4,
+     "share_of_runs_with_the_commonest_value": 0.132,
+     "scheduled_minutes": 8,
+     "scheduled_km": 3
+    },
+    {
+     "train_no": "67225",
+     "runs": 364,
+     "median_added": 63.0,
+     "std_added": 21.9,
+     "share_of_runs_with_the_commonest_value": 0.121,
+     "scheduled_minutes": 6,
+     "scheduled_km": 3
+    },
+    {
+     "train_no": "67259",
+     "runs": 365,
+     "median_added": 82.0,
+     "std_added": 40.0,
+     "share_of_runs_with_the_commonest_value": 0.129,
+     "scheduled_minutes": 6,
+     "scheduled_km": 3
+    },
+    {
+     "train_no": "67273",
+     "runs": 364,
+     "median_added": 77.0,
+     "std_added": 28.9,
+     "share_of_runs_with_the_commonest_value": 0.126,
+     "scheduled_minutes": 6,
+     "scheduled_km": 3
+    }
+   ]
+  },
+  {
+   "mean_added": 60.89780521262003,
+   "day_std": 16.37336769830149,
+   "contradicted_share": 1.0,
+   "artefact": "clock",
+   "from_code": "KVDU",
+   "to_code": "CJM",
+   "observations": 1458,
+   "share_reading_zero_at_from": 0.482,
+   "lowest_monthly_mean_added": 45.9,
+   "highest_monthly_mean_added": 72.1,
+   "trains": [
+    {
+     "train_no": "17260",
+     "runs": 365,
+     "median_added": 61.0,
+     "std_added": 17.0,
+     "share_of_runs_with_the_commonest_value": 0.11,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67225",
+     "runs": 364,
+     "median_added": 56.0,
+     "std_added": 24.6,
+     "share_of_runs_with_the_commonest_value": 0.129,
+     "scheduled_minutes": 6,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67259",
+     "runs": 365,
+     "median_added": 76.0,
+     "std_added": 35.8,
+     "share_of_runs_with_the_commonest_value": 0.107,
+     "scheduled_minutes": 6,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67273",
+     "runs": 364,
+     "median_added": 69.0,
+     "std_added": 26.6,
+     "share_of_runs_with_the_commonest_value": 0.115,
+     "scheduled_minutes": 6,
+     "scheduled_km": 4
+    }
+   ]
+  },
+  {
+   "mean_added": 59.913571910871035,
+   "day_std": 12.700012642647753,
+   "contradicted_share": 0.991635844453688,
+   "artefact": "clock+low_variance",
+   "from_code": "GNHI",
+   "to_code": "NEO",
+   "observations": 1481,
+   "share_reading_zero_at_from": 0.271,
+   "lowest_monthly_mean_added": 55.2,
+   "highest_monthly_mean_added": 65.6,
+   "trains": [
+    {
+     "train_no": "63214",
+     "runs": 362,
+     "median_added": 1.0,
+     "std_added": 5.2,
+     "share_of_runs_with_the_commonest_value": 0.221,
+     "scheduled_minutes": 6,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "63220",
+     "runs": 365,
+     "median_added": 37.0,
+     "std_added": 19.4,
+     "share_of_runs_with_the_commonest_value": 0.101,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "63224",
+     "runs": 25,
+     "median_added": 27.0,
+     "std_added": 17.2,
+     "share_of_runs_with_the_commonest_value": 0.28,
+     "scheduled_minutes": null,
+     "scheduled_km": null
+    },
+    {
+     "train_no": "63226",
+     "runs": 365,
+     "median_added": 118.0,
+     "std_added": 37.1,
+     "share_of_runs_with_the_commonest_value": 0.068,
+     "scheduled_minutes": 8,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "63264",
+     "runs": 364,
+     "median_added": 89.0,
+     "std_added": 28.9,
+     "share_of_runs_with_the_commonest_value": 0.071,
+     "scheduled_minutes": 8,
+     "scheduled_km": 4
+    }
+   ]
+  },
+  {
+   "mean_added": 59.839506172839506,
+   "day_std": 14.726190565801627,
+   "contradicted_share": 1.0,
+   "artefact": "clock+low_variance",
+   "from_code": "JAQ",
+   "to_code": "VTM",
+   "observations": 1458,
+   "share_reading_zero_at_from": 0.501,
+   "lowest_monthly_mean_added": 45.7,
+   "highest_monthly_mean_added": 69.8,
+   "trains": [
+    {
+     "train_no": "17260",
+     "runs": 365,
+     "median_added": 57.0,
+     "std_added": 14.4,
+     "share_of_runs_with_the_commonest_value": 0.107,
+     "scheduled_minutes": 5,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "67225",
+     "runs": 364,
+     "median_added": 54.0,
+     "std_added": 20.0,
+     "share_of_runs_with_the_commonest_value": 0.093,
+     "scheduled_minutes": 6,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "67259",
+     "runs": 365,
+     "median_added": 73.0,
+     "std_added": 33.4,
+     "share_of_runs_with_the_commonest_value": 0.082,
+     "scheduled_minutes": 6,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "67273",
+     "runs": 364,
+     "median_added": 64.5,
+     "std_added": 24.2,
+     "share_of_runs_with_the_commonest_value": 0.107,
+     "scheduled_minutes": 6,
+     "scheduled_km": 5
+    }
+   ]
+  },
+  {
+   "mean_added": 55.59556786703601,
+   "day_std": 17.140061630408,
+   "contradicted_share": 0.8917787742899851,
+   "artefact": "clock",
+   "from_code": "PSDA",
+   "to_code": "KVR",
+   "observations": 722,
+   "share_reading_zero_at_from": 0.5,
+   "lowest_monthly_mean_added": 51.4,
+   "highest_monthly_mean_added": 62.3,
+   "trains": [
+    {
+     "train_no": "67202",
+     "runs": 360,
+     "median_added": 46.0,
+     "std_added": 18.3,
+     "share_of_runs_with_the_commonest_value": 0.114,
+     "scheduled_minutes": 5,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67262",
+     "runs": 362,
+     "median_added": 61.0,
+     "std_added": 27.3,
+     "share_of_runs_with_the_commonest_value": 0.044,
+     "scheduled_minutes": 5,
+     "scheduled_km": 4
+    }
+   ]
+  },
+  {
+   "mean_added": 55.008279668813245,
+   "day_std": 16.213826300393976,
+   "contradicted_share": 0.9995156657091322,
+   "artefact": "clock",
+   "from_code": "MHBT",
+   "to_code": "MBNR",
+   "observations": 1087,
+   "share_reading_zero_at_from": 0.506,
+   "lowest_monthly_mean_added": 23.2,
+   "highest_monthly_mean_added": 67.5,
+   "trains": [
+    {
+     "train_no": "17253",
+     "runs": 365,
+     "median_added": 93.0,
+     "std_added": 32.0,
+     "share_of_runs_with_the_commonest_value": 0.06,
+     "scheduled_minutes": 10,
+     "scheduled_km": 2
+    },
+    {
+     "train_no": "17436",
+     "runs": 357,
+     "median_added": 17.0,
+     "std_added": 17.4,
+     "share_of_runs_with_the_commonest_value": 0.266,
+     "scheduled_minutes": 10,
+     "scheduled_km": 2
+    },
+    {
+     "train_no": "57411",
+     "runs": 365,
+     "median_added": 73.0,
+     "std_added": 26.4,
+     "share_of_runs_with_the_commonest_value": 0.104,
+     "scheduled_minutes": 30,
+     "scheduled_km": 2
+    }
+   ]
+  },
+  {
+   "mean_added": 54.57534246575342,
+   "day_std": 13.906604135494307,
+   "contradicted_share": 0.9835090361445783,
+   "artefact": "clock",
+   "from_code": "KONN",
+   "to_code": "WPR",
+   "observations": 730,
+   "share_reading_zero_at_from": 0.218,
+   "lowest_monthly_mean_added": 37.5,
+   "highest_monthly_mean_added": 63.6,
+   "trains": [
+    {
+     "train_no": "17254",
+     "runs": 365,
+     "median_added": 75.0,
+     "std_added": 20.0,
+     "share_of_runs_with_the_commonest_value": 0.126,
+     "scheduled_minutes": 11,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "57412",
+     "runs": 365,
+     "median_added": 49.0,
+     "std_added": 21.2,
+     "share_of_runs_with_the_commonest_value": 0.115,
+     "scheduled_minutes": 10,
+     "scheduled_km": 5
+    }
+   ]
+  },
+  {
+   "mean_added": 53.9437585733882,
+   "day_std": 14.406898633554908,
+   "contradicted_share": 1.0,
+   "artefact": "clock",
+   "from_code": "IPPM",
+   "to_code": "CLX",
+   "observations": 1458,
+   "share_reading_zero_at_from": 0.475,
+   "lowest_monthly_mean_added": 41.5,
+   "highest_monthly_mean_added": 63.8,
+   "trains": [
+    {
+     "train_no": "17260",
+     "runs": 365,
+     "median_added": 49.0,
+     "std_added": 16.5,
+     "share_of_runs_with_the_commonest_value": 0.121,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67225",
+     "runs": 364,
+     "median_added": 46.0,
+     "std_added": 20.8,
+     "share_of_runs_with_the_commonest_value": 0.093,
+     "scheduled_minutes": 6,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67259",
+     "runs": 365,
+     "median_added": 68.0,
+     "std_added": 33.3,
+     "share_of_runs_with_the_commonest_value": 0.077,
+     "scheduled_minutes": 6,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67273",
+     "runs": 364,
+     "median_added": 59.5,
+     "std_added": 23.9,
+     "share_of_runs_with_the_commonest_value": 0.093,
+     "scheduled_minutes": 6,
+     "scheduled_km": 4
+    }
+   ]
+  },
+  {
+   "mean_added": 53.94296228150874,
+   "day_std": 15.26133799088239,
+   "contradicted_share": 0.9995908835211291,
+   "artefact": "clock",
+   "from_code": "KXI",
+   "to_code": "KQQ",
+   "observations": 1087,
+   "share_reading_zero_at_from": 0.583,
+   "lowest_monthly_mean_added": 21.8,
+   "highest_monthly_mean_added": 60.7,
+   "trains": [
+    {
+     "train_no": "17253",
+     "runs": 365,
+     "median_added": 86.0,
+     "std_added": 27.4,
+     "share_of_runs_with_the_commonest_value": 0.112,
+     "scheduled_minutes": 7,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "17436",
+     "runs": 357,
+     "median_added": 21.0,
+     "std_added": 16.6,
+     "share_of_runs_with_the_commonest_value": 0.176,
+     "scheduled_minutes": 5,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "57411",
+     "runs": 365,
+     "median_added": 71.0,
+     "std_added": 22.4,
+     "share_of_runs_with_the_commonest_value": 0.101,
+     "scheduled_minutes": 15,
+     "scheduled_km": 5
+    }
+   ]
+  },
+  {
+   "mean_added": 53.37328094302554,
+   "day_std": 20.121426857194223,
+   "contradicted_share": 0.9631526768010575,
+   "artefact": "clock",
+   "from_code": "RNTE",
+   "to_code": "BEA",
+   "observations": 1018,
+   "share_reading_zero_at_from": 0.42,
+   "lowest_monthly_mean_added": 31.8,
+   "highest_monthly_mean_added": 73.7,
+   "trains": [
+    {
+     "train_no": "13209",
+     "runs": 365,
+     "median_added": 3.0,
+     "std_added": 15.3,
+     "share_of_runs_with_the_commonest_value": 0.137,
+     "scheduled_minutes": 6,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "53261",
+     "runs": 288,
+     "median_added": 79.5,
+     "std_added": 32.3,
+     "share_of_runs_with_the_commonest_value": 0.049,
+     "scheduled_minutes": 7,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "63219",
+     "runs": 365,
+     "median_added": 82.0,
+     "std_added": 32.8,
+     "share_of_runs_with_the_commonest_value": 0.033,
+     "scheduled_minutes": 15,
+     "scheduled_km": 4
+    }
+   ]
+  },
+  {
+   "mean_added": 51.83013698630137,
+   "day_std": 17.966099621166332,
+   "contradicted_share": 0.9921910038253529,
+   "artefact": "clock",
+   "from_code": "ARPL",
+   "to_code": "GWD",
+   "observations": 730,
+   "share_reading_zero_at_from": 0.229,
+   "lowest_monthly_mean_added": 29.3,
+   "highest_monthly_mean_added": 67.4,
+   "trains": [
+    {
+     "train_no": "17254",
+     "runs": 365,
+     "median_added": 71.0,
+     "std_added": 22.0,
+     "share_of_runs_with_the_commonest_value": 0.107,
+     "scheduled_minutes": 12,
+     "scheduled_km": 8
+    },
+    {
+     "train_no": "57412",
+     "runs": 365,
+     "median_added": 53.0,
+     "std_added": 26.6,
+     "share_of_runs_with_the_commonest_value": 0.134,
+     "scheduled_minutes": 10,
+     "scheduled_km": 8
+    }
+   ]
+  },
+  {
+   "mean_added": 50.202391904323825,
+   "day_std": 13.126268588021908,
+   "contradicted_share": 0.9994142090907426,
+   "artefact": "clock",
+   "from_code": "AJK",
+   "to_code": "WPR",
+   "observations": 1087,
+   "share_reading_zero_at_from": 0.644,
+   "lowest_monthly_mean_added": 21.7,
+   "highest_monthly_mean_added": 56.7,
+   "trains": [
+    {
+     "train_no": "17253",
+     "runs": 365,
+     "median_added": 83.0,
+     "std_added": 25.0,
+     "share_of_runs_with_the_commonest_value": 0.085,
+     "scheduled_minutes": 16,
+     "scheduled_km": 6
+    },
+    {
+     "train_no": "17436",
+     "runs": 357,
+     "median_added": 20.0,
+     "std_added": 12.3,
+     "share_of_runs_with_the_commonest_value": 0.092,
+     "scheduled_minutes": 15,
+     "scheduled_km": 6
+    },
+    {
+     "train_no": "57411",
+     "runs": 365,
+     "median_added": 60.0,
+     "std_added": 19.6,
+     "share_of_runs_with_the_commonest_value": 0.058,
+     "scheduled_minutes": 5,
+     "scheduled_km": 6
+    }
+   ]
+  },
+  {
+   "mean_added": 49.98082191780822,
+   "day_std": 14.821852226831846,
+   "contradicted_share": 0.9838113238556989,
+   "artefact": "clock",
+   "from_code": "AJK",
+   "to_code": "SRNR",
+   "observations": 730,
+   "share_reading_zero_at_from": 0.234,
+   "lowest_monthly_mean_added": 32.8,
+   "highest_monthly_mean_added": 60.5,
+   "trains": [
+    {
+     "train_no": "17254",
+     "runs": 365,
+     "median_added": 69.0,
+     "std_added": 18.6,
+     "share_of_runs_with_the_commonest_value": 0.132,
+     "scheduled_minutes": 6,
+     "scheduled_km": 3
+    },
+    {
+     "train_no": "57412",
+     "runs": 365,
+     "median_added": 45.0,
+     "std_added": 21.8,
+     "share_of_runs_with_the_commonest_value": 0.085,
+     "scheduled_minutes": 5,
+     "scheduled_km": 3
+    }
+   ]
+  },
+  {
+   "mean_added": 49.6530612244898,
+   "day_std": 37.72540475724936,
+   "contradicted_share": 0.027538018906699546,
+   "artefact": null,
+   "from_code": "CPK",
+   "to_code": "NHLG",
+   "observations": 49,
+   "share_reading_zero_at_from": 0.0,
+   "lowest_monthly_mean_added": 18.8,
+   "highest_monthly_mean_added": 186.0,
+   "trains": [
+    {
+     "train_no": "01665",
+     "runs": 49,
+     "median_added": 37.0,
+     "std_added": 37.7,
+     "share_of_runs_with_the_commonest_value": 0.061,
+     "scheduled_minutes": 248,
+     "scheduled_km": 178
+    }
+   ]
+  },
+  {
+   "mean_added": 48.239190432382706,
+   "day_std": 12.57732003962207,
+   "contradicted_share": 0.9993135404153081,
+   "artefact": "clock",
+   "from_code": "ARPL",
+   "to_code": "SRNR",
+   "observations": 1087,
+   "share_reading_zero_at_from": 0.674,
+   "lowest_monthly_mean_added": 24.7,
+   "highest_monthly_mean_added": 55.7,
+   "trains": [
+    {
+     "train_no": "17253",
+     "runs": 365,
+     "median_added": 81.0,
+     "std_added": 25.3,
+     "share_of_runs_with_the_commonest_value": 0.082,
+     "scheduled_minutes": 7,
+     "scheduled_km": 5
+    },
+    {
+     "train_no": "17436",
+     "runs": 357,
+     "median_added": 20.0,
+     "std_added": 10.1,
+     "share_of_runs_with_the_commonest_value": 0.059,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "57411",
+     "runs": 365,
+     "median_added": 53.0,
+     "std_added": 19.1,
+     "share_of_runs_with_the_commonest_value": 0.052,
+     "scheduled_minutes": 15,
+     "scheduled_km": 5
+    }
+   ]
+  },
+  {
+   "mean_added": 46.701369863013696,
+   "day_std": 11.862678820924337,
+   "contradicted_share": 0.998475073313783,
+   "artefact": "clock",
+   "from_code": "KNNT",
+   "to_code": "KEY",
+   "observations": 730,
+   "share_reading_zero_at_from": 0.708,
+   "lowest_monthly_mean_added": 39.9,
+   "highest_monthly_mean_added": 56.8,
+   "trains": [
+    {
+     "train_no": "56108",
+     "runs": 365,
+     "median_added": 65.0,
+     "std_added": 16.9,
+     "share_of_runs_with_the_commonest_value": 0.088,
+     "scheduled_minutes": 13,
+     "scheduled_km": 6
+    },
+    {
+     "train_no": "56812",
+     "runs": 365,
+     "median_added": 37.0,
+     "std_added": 15.0,
+     "share_of_runs_with_the_commonest_value": 0.068,
+     "scheduled_minutes": 14,
+     "scheduled_km": 6
+    }
+   ]
+  },
+  {
+   "mean_added": 46.31824417009602,
+   "day_std": 12.136277856740461,
+   "contradicted_share": 1.0,
+   "artefact": "clock",
+   "from_code": "JAQ",
+   "to_code": "CLX",
+   "observations": 1458,
+   "share_reading_zero_at_from": 0.361,
+   "lowest_monthly_mean_added": 34.0,
+   "highest_monthly_mean_added": 53.8,
+   "trains": [
+    {
+     "train_no": "17259",
+     "runs": 365,
+     "median_added": 55.0,
+     "std_added": 22.8,
+     "share_of_runs_with_the_commonest_value": 0.036,
+     "scheduled_minutes": 7,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67226",
+     "runs": 364,
+     "median_added": 53.0,
+     "std_added": 30.1,
+     "share_of_runs_with_the_commonest_value": 0.077,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67260",
+     "runs": 365,
+     "median_added": 34.0,
+     "std_added": 13.2,
+     "share_of_runs_with_the_commonest_value": 0.107,
+     "scheduled_minutes": 10,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "67274",
+     "runs": 364,
+     "median_added": 41.0,
+     "std_added": 18.9,
+     "share_of_runs_with_the_commonest_value": 0.102,
+     "scheduled_minutes": 9,
+     "scheduled_km": 3
+    }
+   ]
+  },
+  {
+   "mean_added": 45.94230769230769,
+   "day_std": 34.387728950409965,
+   "contradicted_share": 0.0,
+   "artefact": null,
+   "from_code": "JAJ",
+   "to_code": "PNBE",
+   "observations": 52,
+   "share_reading_zero_at_from": 0.192,
+   "lowest_monthly_mean_added": 19.4,
+   "highest_monthly_mean_added": 79.5,
+   "trains": [
+    {
+     "train_no": "19436",
+     "runs": 52,
+     "median_added": 39.0,
+     "std_added": 34.4,
+     "share_of_runs_with_the_commonest_value": 0.058,
+     "scheduled_minutes": 150,
+     "scheduled_km": 177
+    }
+   ]
+  },
+  {
+   "mean_added": 43.83470319634703,
+   "day_std": 13.889400531849091,
+   "contradicted_share": 0.9999166770820314,
+   "artefact": "clock",
+   "from_code": "VVG",
+   "to_code": "DURE",
+   "observations": 1095,
+   "share_reading_zero_at_from": 0.325,
+   "lowest_monthly_mean_added": 37.1,
+   "highest_monthly_mean_added": 71.3,
+   "trains": [
+    {
+     "train_no": "63219",
+     "runs": 365,
+     "median_added": 23.0,
+     "std_added": 24.7,
+     "share_of_runs_with_the_commonest_value": 0.17,
+     "scheduled_minutes": 6,
+     "scheduled_km": 4
+    },
+    {
+     "train_no": "63233",
+     "runs": 365,
+     "median_added": 43.0,
+     "std_added": 14.3,
+     "share_of_runs_with_the_commonest_value": 0.151,
+     "scheduled_minutes": 5,
+     "scheduled_km": 3
+    },
+    {
+     "train_no": "63263",
+     "runs": 365,
+     "median_added": 53.0,
+     "std_added": 22.3,
+     "share_of_runs_with_the_commonest_value": 0.126,
+     "scheduled_minutes": 6,
+     "scheduled_km": 3
+    }
+   ]
   }
  ]
 }
