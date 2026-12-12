@@ -20,3 +20,4 @@ target/
 dist/
 .angular/
 .idea/
+.pytest_cache/

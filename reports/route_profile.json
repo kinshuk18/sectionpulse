@@ -1,0 +1,109 @@
+{
+ "adjacent_pairs_by_train_route": {
+  "a_stop_not_in_schedule_or_repeated": 8853,
+  "adjacent_in_schedule": 130947,
+  "schedule_has_stops_between_absent_from_route": 107,
+  "order_conflicts_with_schedule": 194,
+  "train_not_in_schedule": 310,
+  "schedule_has_stops_between_listed_elsewhere_in_route": 21
+ },
+ "adjacent_pairs_weighted_by_runs": {
+  "a_stop_not_in_schedule_or_repeated": 1834503,
+  "adjacent_in_schedule": 34565510,
+  "schedule_has_stops_between_absent_from_route": 18065,
+  "order_conflicts_with_schedule": 39768,
+  "train_not_in_schedule": 69163,
+  "schedule_has_stops_between_listed_elsewhere_in_route": 5936
+ },
+ "intermediate_by_scheduled_halt": [
+  {
+   "halt": "1: <=2 min",
+   "rows": 27570598,
+   "negative_share": 0.00012270317821905786,
+   "zero_share": 0.11964912766854023,
+   "median": 18
+  },
+  {
+   "halt": "2: 3-5 min",
+   "rows": 3374094,
+   "negative_share": 0.000620907419888124,
+   "zero_share": 0.11089939995744043,
+   "median": 17
+  },
+  {
+   "halt": "3: 6-15 min",
+   "rows": 1259684,
+   "negative_share": 0.001690900257524903,
+   "zero_share": 0.13981998659981393,
+   "median": 16
+  },
+  {
+   "halt": "4: >15 min",
+   "rows": 232256,
+   "negative_share": 0.004736153210250758,
+   "zero_share": 0.1693820611738771,
+   "median": 14
+  }
+ ],
+ "by_position": [
+  {
+   "pos": "1 origin",
+   "rows": 1895758,
+   "delay_present": 1816636,
+   "negative_share": 7.15608410270412e-05,
+   "zero_share": 0.42716702740670115,
+   "median": 1
+  },
+  {
+   "pos": "2 intermediate",
+   "rows": 34637187,
+   "delay_present": 32922929,
+   "negative_share": 0.0005481893788976066,
+   "zero_share": 0.12119340900683533,
+   "median": 18
+  },
+  {
+   "pos": "3 last stop",
+   "rows": 1895758,
+   "delay_present": 1814867,
+   "negative_share": 0.41600624177970064,
+   "zero_share": 0.07324779171145875,
+   "median": 1
+  }
+ ],
+ "intermediate_by_schedule_role": [
+  {
+   "role": "not in schedule",
+   "delay_present": 419063,
+   "negative": 1608
+  },
+  {
+   "role": "schedule intermediate",
+   "delay_present": 32438621,
+   "negative": 5969
+  },
+  {
+   "role": "schedule origin or terminus",
+   "delay_present": 65245,
+   "negative": 10471
+  }
+ ],
+ "date_meaning": {
+  "multi_day_origin_rows": 491256,
+  "with_terminus_row_on_same_date": 488450,
+  "weekly_trains": 1113,
+  "weekly_trains_same_weekday_at_both_ends": 1113
+ },
+ "above_1440": {
+  "rows": 15073,
+  "within_120_of_a_multiple_of_1440": 3960,
+  "above_500000": 9
+ },
+ "exactly_minus_120": 4,
+ "minus_119_to_minus_100": 134,
+ "train_details_match": {
+  "delay_trains": 7033,
+  "matched_as_is": 6603,
+  "matched_after_zero_pad": 7033
+ }
+}

@@ -1,0 +1,354 @@
+{
+ "files": {
+  "combined_delay.csv": {
+   "columns": [
+    "date",
+    "station_no",
+    "station_name",
+    "delay",
+    "train_no"
+   ],
+   "rows": 38428703,
+   "nulls": {
+    "date": 0,
+    "station_no": 0,
+    "station_name": 0,
+    "delay": 1874271,
+    "train_no": 0
+   },
+   "exact_duplicate_groups": 0,
+   "exact_duplicate_extra_rows": 0,
+   "types": {
+    "date": {
+     "all_integer": false,
+     "max_len": 10
+    },
+    "station_no": {
+     "all_integer": true,
+     "max_len": 3
+    },
+    "station_name": {
+     "all_integer": false,
+     "max_len": 4
+    },
+    "delay": {
+     "all_integer": true,
+     "max_len": 6
+    },
+    "train_no": {
+     "all_integer": true,
+     "max_len": 5
+    }
+   }
+  },
+  "combined_schedule.csv": {
+   "columns": [
+    "station_no",
+    "station_name",
+    "distance_from_origin",
+    "arrival_day",
+    "arrival_time",
+    "departure_day",
+    "departure_time",
+    "train_no"
+   ],
+   "rows": 172112,
+   "nulls": {
+    "station_no": 0,
+    "station_name": 0,
+    "distance_from_origin": 0,
+    "arrival_day": 0,
+    "arrival_time": 8673,
+    "departure_day": 0,
+    "departure_time": 8673,
+    "train_no": 0
+   },
+   "exact_duplicate_groups": 0,
+   "exact_duplicate_extra_rows": 0,
+   "types": {
+    "station_no": {
+     "all_integer": true,
+     "max_len": 3
+    },
+    "station_name": {
+     "all_integer": false,
+     "max_len": 4
+    },
+    "distance_from_origin": {
+     "all_integer": true,
+     "max_len": 4
+    },
+    "arrival_day": {
+     "all_integer": true,
+     "max_len": 1
+    },
+    "arrival_time": {
+     "all_integer": false,
+     "max_len": 5
+    },
+    "departure_day": {
+     "all_integer": true,
+     "max_len": 1
+    },
+    "departure_time": {
+     "all_integer": false,
+     "max_len": 5
+    },
+    "train_no": {
+     "all_integer": true,
+     "max_len": 5
+    }
+   }
+  },
+  "station_full_names.csv": {
+   "columns": [
+    "station_name",
+    "station_full_name",
+    "station_zone",
+    "station_address"
+   ],
+   "rows": 8963,
+   "nulls": {
+    "station_name": 0,
+    "station_full_name": 0,
+    "station_zone": 0,
+    "station_address": 94
+   },
+   "exact_duplicate_groups": 0,
+   "exact_duplicate_extra_rows": 0,
+   "types": {
+    "station_name": {
+     "all_integer": false,
+     "max_len": 4
+    },
+    "station_full_name": {
+     "all_integer": false,
+     "max_len": 39
+    },
+    "station_zone": {
+     "all_integer": false,
+     "max_len": 4
+    },
+    "station_address": {
+     "all_integer": false,
+     "max_len": 40
+    }
+   }
+  },
+  "train_details.csv": {
+   "columns": [
+    "train_no",
+    "train_name",
+    "type_code"
+   ],
+   "rows": 8992,
+   "nulls": {
+    "train_no": 0,
+    "train_name": 0,
+    "type_code": 0
+   },
+   "exact_duplicate_groups": 0,
+   "exact_duplicate_extra_rows": 0,
+   "types": {
+    "train_no": {
+     "all_integer": true,
+     "max_len": 5
+    },
+    "train_name": {
+     "all_integer": false,
+     "max_len": 23
+    },
+    "type_code": {
+     "all_integer": false,
+     "max_len": 11
+    }
+   }
+  }
+ },
+ "train_no": {
+  "delay": {
+   "distinct": 7033,
+   "length_counts": {
+    "5": 7033
+   },
+   "leading_zero": 430,
+   "non_digit": 0,
+   "distinct_after_lpad5": 7033
+  },
+  "schedule": {
+   "distinct": 8673,
+   "length_counts": {
+    "5": 8673
+   },
+   "leading_zero": 547,
+   "non_digit": 0,
+   "distinct_after_lpad5": 8673
+  },
+  "details": {
+   "distinct": 8720,
+   "length_counts": {
+    "3": 2,
+    "5": 8169,
+    "4": 549
+   },
+   "leading_zero": 0,
+   "non_digit": 0,
+   "distinct_after_lpad5": 8720
+  }
+ },
+ "delay_values": {
+  "date_min": "2025-02-08",
+  "date_max": "2026-02-07",
+  "distinct_dates": 365,
+  "bad_date": 0,
+  "delay_min": -120.0,
+  "delay_max": 525592.0,
+  "bad_delay": 0,
+  "non_integer_delay": 0,
+  "below_minus_120": 0,
+  "above_1440": 15073,
+  "negative": 773174,
+  "zero": 4898984,
+  "seq_min": 1,
+  "seq_max": 121,
+  "quantiles": [
+   -11.0,
+   4.0,
+   16.0,
+   41.0,
+   314.0
+  ]
+ },
+ "delay_rows_by_month": {
+  "2025-02": 2189691,
+  "2025-03": 3236846,
+  "2025-04": 3144469,
+  "2025-05": 3256270,
+  "2025-06": 3148894,
+  "2025-07": 3252478,
+  "2025-08": 3250055,
+  "2025-09": 3155404,
+  "2025-10": 3281500,
+  "2025-11": 3180963,
+  "2025-12": 3297491,
+  "2026-01": 3291139,
+  "2026-02": 743503
+ },
+ "keys": {
+  "date_train_seq": {
+   "dup_keys": 0,
+   "extra_rows": null,
+   "keys_with_conflicting_delay": null,
+   "keys_with_conflicting_code": null,
+   "keys_with_conflicting_seq": null
+  },
+  "date_train_code": {
+   "dup_keys": 0,
+   "extra_rows": null,
+   "keys_with_conflicting_delay": null,
+   "keys_with_conflicting_code": null,
+   "keys_with_conflicting_seq": null
+  }
+ },
+ "runs": {
+  "runs": 1895758,
+  "starts_at_1": 1895758,
+  "contiguous": 1895758,
+  "all_delay_null": 34317,
+  "no_delay_null": 1368167,
+  "train_not_in_schedule": 7979,
+  "row_count_equals_schedule": 1409069,
+  "seq_beyond_schedule": 461739
+ },
+ "seq_vs_schedule": {
+  "rows": 38428703,
+  "no_schedule_row": 1215704,
+  "code_matches": 30498991,
+  "code_differs": 6714008
+ },
+ "codes_per_train_seq": {
+  "1": 147465
+ },
+ "schedule_order": {
+  "distance_decreases": 0,
+  "seq_gaps": 0,
+  "seq_repeats": 0,
+  "max_arrival_day": 4
+ },
+ "schedule_multi_day_trains": 3072,
+ "station_codes": {
+  "distinct_in_delay": 8227,
+  "not_matching_A_Z_0_9": [],
+  "in_schedule": 8158,
+  "in_full_names": 8164,
+  "stations_json_features": 8990,
+  "stations_json_with_coords": 8697,
+  "in_stations_json": 7428,
+  "with_coords": 7350,
+  "with_coords_row_weighted": 36214319,
+  "rows": 38428703,
+  "top_unmatched": [
+   [
+    "DDU",
+    52740
+   ],
+   [
+    "VGLJ",
+    49478
+   ],
+   [
+    "PRYJ",
+    45182
+   ],
+   [
+    "CSMT",
+    31608
+   ],
+   [
+    "RKMP",
+    22070
+   ],
+   [
+    "KLBG",
+    20074
+   ],
+   [
+    "AYC",
+    16830
+   ],
+   [
+    "BSBS",
+    16629
+   ],
+   [
+    "BNRS",
+    16625
+   ],
+   [
+    "SBIB",
+    16464
+   ],
+   [
+    "PCOI",
+    16162
+   ],
+   [
+    "NDPM",
+    15321
+   ],
+   [
+    "MBDP",
+    13302
+   ],
+   [
+    "CPSN",
+    12413
+   ],
+   [
+    "MMCT",
+    12310
+   ]
+  ]
+ },
+ "runtime_seconds": 626.4
+}

@@ -1,0 +1,104 @@
+# Data findings
+
+Source: a Kaggle dataset scraped from etrain.info. It is **not** official CRIS, NTES or RTIS data, and it has no cause field.
+
+Numbers below come from `scripts/profile_data.py` (`reports/data_profile.json`), `scripts/profile_route.py` (`reports/route_profile.json`) and `python -m etl.pipeline` (`reports/etl_metrics.json`).
+
+## Files
+
+| File | Rows | Columns | Nulls | Exact duplicates |
+|---|---|---|---|---|
+| combined_delay.csv | 38,428,703 | date, station_no, station_name, delay, train_no | delay: 1,874,271 | 0 |
+| combined_schedule.csv | 172,112 | station_no, station_name, distance_from_origin, arrival_day, arrival_time, departure_day, departure_time, train_no | arrival_time, departure_time: 8,673 each | 0 |
+| station_full_names.csv | 8,963 | station_name, station_full_name, station_zone, station_address | station_address: 94 | 0 |
+| train_details.csv | 8,992 | train_no, train_name, type_code | none | 0 |
+
+Types: `date` is `YYYY-MM-DD` (no bad values), `station_no` and `delay` are integers, `station_name` holds a station **code** (up to 4 characters), `train_no` is a digit string.
+
+## Delay file
+
+- Date range 2025-02-08 to 2026-02-07, 365 distinct dates. February 2025 and February 2026 are partial months.
+- (`date`, `train_no`, `station_no`) is unique. So is (`date`, `train_no`, code).
+- 1,895,758 runs across 7,033 trains. 34,317 runs have no delay value at all.
+
+### station_no
+- Position of the stop in the run. Every run starts at 1 and has no holes, so it gives stop order.
+- Each (`train_no`, `station_no`) has one station code for the whole year.
+- It does **not** line up with `station_no` in the schedule file: 6,714,008 rows have a different code at the same number, and 461,739 runs are longer than the schedule. Never join the two files on `station_no`; join on train and station code.
+
+### Are neighbouring station_no values neighbouring stops?
+Adjacent pairs in the delay file, checked against the schedule and weighted by runs:
+
+| Schedule says | Run-weighted pairs |
+|---|---|
+| neighbours | 34,565,510 |
+| cannot judge (a stop is absent from the schedule, or repeated) | 1,834,503 |
+| cannot judge (train absent from the schedule) | 69,163 |
+| order differs | 39,768 |
+| another stop lies between (absent from the delay route) | 18,065 |
+| another stop lies between (listed elsewhere in the delay route) | 5,936 |
+
+The ETL computes no section for the last three rows. It keeps pairs the schedule cannot judge. The schedule file is a single snapshot, so this is a check, not proof.
+
+### date: the run's start date
+For trains whose schedule terminus is reached on day 2 or later:
+- 488,450 of 491,256 origin rows have a terminus row with the **same** date.
+- 1,113 of 1,113 trains that start on only one weekday show that same weekday at the terminus. A calendar date at the station would shift it.
+
+So a multi-day run is identified by (`date`, `train_no`).
+
+### delay: unit, and arrival or departure
+Neither is documented in the files; both are inferred.
+
+- **Unit: minutes.** Integers, median 16. The largest value is 525,592, close to the 525,600 minutes in a year, which looks like a date-rollover error in the source.
+- **Departure delay before the last stop, arrival delay at the last stop.**
+
+| Position (delay file numbering) | Negative share | Median (min) |
+|---|---|---|
+| origin | 0.007% | 1 |
+| intermediate | 0.055% | 18 |
+| last stop | 41.6% | 1 |
+
+Trains almost never leave early but often arrive early, which matches this reading. It cannot be ruled out that the source shows a floored arrival delay at intermediate stops.
+
+**Consequence:** the change over a run's final section mixes departure and arrival delay and includes timetable slack. Sections carry `into_last_stop` so that models can separate or exclude them.
+
+### Out-of-range values
+- Minimum is exactly -120 (4 rows at -120, none below), so the source appears to cut off there.
+- 15,073 rows exceed 1,440 min; 3,960 of them are within 120 min of a multiple of 1,440, and 9 exceed 500,000.
+- The ETL drops delay < -120 or > 1440, and rows with no delay.
+
+## Train numbers and station codes
+- Delay and schedule files: all train numbers have 5 characters, leading zeros intact (430 distinct trains in the delay file start with 0).
+- train_details.csv has lost them: 6,603 of 7,033 delay-file trains match as is, all 7,033 after padding to 5 digits.
+- 8,227 distinct codes in the delay file, all upper-case alphanumeric. 8,158 appear in the schedule, 8,164 in station_full_names.
+
+## Coordinates (datameet stations.json)
+- 8,990 features, 8,697 with coordinates.
+- Matching: by code first; otherwise by normalised full name, only when exactly one located station has that name in the same zone. Coordinates are never estimated.
+- ETL result, over the 8,222 codes left after cleaning: 7,348 matched by code, 4 by name, 870 unmatched. Match rate **89.4%** of stations, **94.4%** of kept rows.
+- The file is old. Renamed stations such as DDU, VGLJ, PRYJ, CSMT and RKMP are among the busiest codes without a code match.
+
+## What a "section" means
+A section is one train's stop-to-next-stop pair, identified by (from_code, to_code). A non-stop train produces one long section where a stopping train produces several short ones. It is not a signalling block section.
+
+## ETL result
+
+`.venv/bin/python -m etl.pipeline`, local[6], 4 GB driver: 188.5 s, 569 MB under `data/processed/`.
+
+| | Count |
+|---|---|
+| rows in | 38,428,703 |
+| rows kept | 36,539,359 |
+| dropped: no delay value | 1,874,271 |
+| dropped: delay > 1,440 | 15,073 |
+| dropped: delay < -120, duplicate stop, missing key | 0 |
+| runs in / with at least one kept stop / with at least one section | 1,895,758 / 1,861,398 / 1,859,368 |
+| section observations | 33,964,047 |
+| of which into the last stop | 1,752,058 |
+| excluded because the schedule has a stop between | 20,155 |
+| excluded because the schedule order differs | 37,664 |
+| distinct sections | 29,975 |
+| section-day rows | 9,779,378 |
+
+Outputs: `stops/`, `sections/`, `section_day/` (partitioned by month) and `stations/`.

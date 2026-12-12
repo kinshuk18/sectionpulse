@@ -1,0 +1,34 @@
+{
+ "rows_in": 38428703,
+ "rows_kept": 36539359,
+ "rows_dropped": {
+  "delay_above_max": 15073,
+  "delay_missing": 1874271
+ },
+ "rows_dropped_total": 1889344,
+ "rows_check_ok": true,
+ "runs_in": 1895758,
+ "runs_kept": 1861398,
+ "runs_with_sections": 1859368,
+ "section_observations": 33964047,
+ "section_observations_into_last_stop": 1752058,
+ "section_observations_excluded_by_schedule": {
+  "schedule_has_stop_between": 20155,
+  "schedule_order_differs": 37664
+ },
+ "distinct_sections": 29975,
+ "section_day_rows": 9779378,
+ "stations": 8222,
+ "stations_matched_by_code": 7348,
+ "stations_matched_by_name": 4,
+ "stations_unmatched": 870,
+ "station_match_rate": 0.8942,
+ "station_match_rate_row_weighted": 0.9437,
+ "output_bytes": {
+  "stops": 203272125,
+  "sections": 298544161,
+  "section_day": 93753464,
+  "stations": 239370
+ },
+ "runtime_seconds": 188.5
+}

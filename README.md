@@ -13,4 +13,15 @@ Related use case: the CRIS Centre of Excellence "mid-section detention of trains
 
 ## Status
 
-Phase 0: scaffold only. Components (ETL, ML, Oracle, API, web, infra) are not built yet.
+Phase 1: data checks and PySpark ETL are built. ML, Oracle, API, web and infra are not built yet.
+
+Data findings and ETL counts: [docs/DATA.md](docs/DATA.md).
+
+## Run the ETL
+
+Needs Java 17, 21 or 25, Python 3.11+, the four dataset CSVs and `stations.json` (from datameet/railways) in `data/raw/`.
+
+    python3 -m venv .venv
+    .venv/bin/pip install -r etl/requirements.txt
+    .venv/bin/python -m pytest etl/tests
+    .venv/bin/python -m etl.pipeline
