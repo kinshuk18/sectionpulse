@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-13",
+ "tool": "grafana/k6:2.4.0",
+ "virtual_users": 50,
+ "hold_at_peak": "2m",
+ "think_time_seconds": 1,
+ "requests": 3265,
+ "requests_per_second": 21.6,
+ "failed_share": 0,
+ "forecast_fallbacks": 0,
+ "latency_ms": {
+  "med": 1030.3,
+  "p(90)": 2598.9,
+  "p(95)": 2820.7,
+  "p(99)": 3794.6,
+  "max": 5177.3
+ },
+ "latency_ms_by_endpoint": {
+  "ranking": {
+   "med": 1660.2,
+   "p(90)": 2814.9,
+   "p(95)": 3004.6,
+   "p(99)": 3936.8,
+   "max": 5177.3
+  },
+  "series": {
+   "med": 809.0,
+   "p(90)": 1763.4,
+   "p(95)": 2519.0,
+   "p(99)": 3017.3,
+   "max": 4272.4
+  },
+  "train": {
+   "med": 1438.5,
+   "p(90)": 2825.1,
+   "p(95)": 3065.6,
+   "p(99)": 3925.5,
+   "max": 4264.8
+  },
+  "forecast": {
+   "med": 309.6,
+   "p(90)": 1299.6,
+   "p(95)": 1397.6,
+   "p(99)": 1565.9,
+   "max": 2732.0
+  }
+ },
+ "machine": {
+  "cpu_threads": 12,
+  "memory_gib": 15.3,
+  "system": "Linux",
+  "note": "load generator and stack on one machine"
+ },
+ "cpu_percent_one_sample_at_80s": {
+  "model": 3.01,
+  "web": 1.47,
+  "api": 11.58,
+  "grafana": 0.16,
+  "prometheus": 0.0,
+  "oracle": 171.19
+ },
+ "thresholds_passed": true
+}

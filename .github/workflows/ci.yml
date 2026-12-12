@@ -1,0 +1,64 @@
+# Tests only: none of these need the raw dataset, the processed data or trained models.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6   # Spark
+        with: {distribution: temurin, java-version: "21"}
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: "*/requirements.txt"}
+      - run: pip install -r etl/requirements.txt -r ml/requirements.txt -r db/requirements.txt
+      - run: python -m pytest etl/tests ml/tests scripts/tests
+      - run: python -m scripts.check_tracked
+
+  java:   # JUnit and REST Assured against a real Oracle Free container
+    runs-on: ubuntu-24.04
+    env:
+      # throwaway values for a database that exists only during this job
+      ORACLE_PASSWORD: ci-only-system-password
+      APP_USER: sectionpulse
+      APP_USER_PASSWORD: ci-only-app-password
+      ORACLE_PORT: "1521"
+    services:
+      oracle:
+        image: gvenzl/oracle-free:slim
+        ports: ["1521:1521"]
+        env:
+          ORACLE_PASSWORD: ci-only-system-password
+          APP_USER: sectionpulse
+          APP_USER_PASSWORD: ci-only-app-password
+        options: >-
+          --health-cmd healthcheck.sh --health-interval 10s --health-timeout 5s --health-retries 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -r db/requirements.txt
+      - run: python -m db.test_schema
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "21", cache: maven}
+      - run: ./mvnw -B -q verify
+        working-directory: api
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run: {working-directory: web}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci --no-audit --no-fund
+      - run: npx ng test --watch=false
+      - run: npm run build

@@ -1,0 +1,94 @@
+# Whole stack:  docker compose up -d --build     (needs .env, data/processed and models/; see README)
+name: sectionpulse
+
+services:
+  oracle:
+    extends:
+      file: db/docker-compose.yml
+      service: oracle
+
+  loader:   # loads the aggregates into Oracle once, then exits
+    build: {context: ., dockerfile: infra/python.Dockerfile}
+    image: sectionpulse-python
+    command: ["python", "-m", "db.ensure_loaded"]
+    environment:
+      ORACLE_HOST: oracle
+      ORACLE_PORT: "1521"
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?set in .env}
+      APP_USER: ${APP_USER:?set in .env}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+    depends_on:
+      oracle: {condition: service_healthy}
+
+  model:
+    image: sectionpulse-python
+    command: ["uvicorn", "ml.serve:app", "--host", "0.0.0.0", "--port", "8000"]
+    volumes:
+      - ./models:/app/models:ro
+    depends_on:
+      loader: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 30
+
+  api:   # not published: reached through nginx (web) and scraped by Prometheus
+    build: {context: ., dockerfile: infra/api.Dockerfile}
+    mem_limit: 768m
+    environment:
+      DB_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+      DB_USER: ${APP_USER:?set in .env}
+      DB_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-15}
+      LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-5}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?set in .env}
+      CONTROLLER_PASSWORD: ${CONTROLLER_PASSWORD:?set in .env}
+      MODEL_URL: http://model:8000
+      # take the client address from nginx, so the login limit is per client
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus
+    depends_on:
+      loader: {condition: service_completed_successfully}
+      model: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      retries: 40
+
+  web:
+    build: {context: ., dockerfile: infra/web.Dockerfile}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-4200}:80"
+    depends_on:
+      api: {condition: service_healthy}
+
+  prometheus:
+    image: prom/prometheus:v2.53.1
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/sectionpulse.json
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  oracle-data:
+  prometheus-data:

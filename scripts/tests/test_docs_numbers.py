@@ -27,3 +27,10 @@ def test_delay_meaning_evidence():
 
 def test_unmatched_stations():
     assert f"{report('etl_metrics')['stations_unmatched']} stations have no coordinates" in README
+
+
+def test_load_test_numbers():
+    load = report("load_metrics")
+    assert f"At {load['virtual_users']} virtual users" in README
+    assert f"p95 latency was {load['latency_ms']['p(95)']:,.0f} ms" in README
+    assert f"{load['requests_per_second']} requests per second" in README

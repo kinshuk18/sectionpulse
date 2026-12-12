@@ -19,7 +19,11 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health   # compose adds prometheus, on a port that is not published
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
 
 sectionpulse:
   jwt:

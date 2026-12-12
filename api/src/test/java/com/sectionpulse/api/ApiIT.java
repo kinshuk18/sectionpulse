@@ -206,6 +206,11 @@ class ApiIT {
     }
 
     @Test
+    void metricsAreNotExposedByDefault() {
+        given().get("/actuator/prometheus").then().statusCode(404);
+    }
+
+    @Test
     void healthAndApiDocsArePublic() {
         given().get("/actuator/health").then().statusCode(200).body("status", is("UP"));
         given().get("/v3/api-docs").then().statusCode(200).body("paths.'/api/forecast'", notNullValue());

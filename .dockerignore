@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+.venv
+data
+models
+**/node_modules
+**/target
+**/dist
+**/.angular
+**/__pycache__
+SPEC.md
+NOTES.md

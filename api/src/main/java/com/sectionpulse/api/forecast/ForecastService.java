@@ -7,6 +7,7 @@ import com.sectionpulse.api.forecast.ForecastDtos.ForecastResponse;
 import com.sectionpulse.api.forecast.ForecastDtos.ModelObservation;
 import com.sectionpulse.api.forecast.ForecastDtos.ModelRequest;
 import com.sectionpulse.api.forecast.ForecastDtos.Observation;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -20,7 +21,10 @@ public class ForecastService {
     private final TrainStops trainStops;
     private final ModelClient model;
 
-    ForecastService(TrainStops trainStops, ModelClient model) {
+    private final MeterRegistry meters;
+
+    ForecastService(TrainStops trainStops, ModelClient model, MeterRegistry meters) {
+        this.meters = meters;
         this.trainStops = trainStops;
         this.model = model;
     }
@@ -45,7 +49,7 @@ public class ForecastService {
         String code = stop == null ? null : stop.getStationCode();
         int carry = current.delayMin();
 
-        return model.predict(new ModelRequest(req.trainNo(), req.runDate().toString(),
+        ForecastResponse response = model.predict(new ModelRequest(req.trainNo(), req.runDate().toString(),
                         req.observed().stream()
                                 .map(o -> new ModelObservation(o.stationNo(), o.delayMin())).toList(),
                         target))
@@ -55,6 +59,8 @@ public class ForecastService {
                 .orElseGet(() -> new ForecastResponse("fallback", carry,
                         p90 == null ? null : (double) Math.max(carry, p90), carry, asDouble(median), runs, target,
                         code, DISCLAIMER));
+        meters.counter("sectionpulse.forecast", "source", response.source()).increment();
+        return response;
     }
 
     private static Double asDouble(Integer value) {

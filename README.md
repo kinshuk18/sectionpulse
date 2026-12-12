@@ -13,15 +13,26 @@ Related use case: the CRIS Centre of Excellence "mid-section detention of trains
 
 ## Status
 
-Built: data checks, PySpark ETL, delay forecasting and bottleneck ranking with a FastAPI service, an Oracle schema with a PL/SQL package, a JWT-secured Spring Boot API and an Angular + Leaflet UI. Monitoring, load testing and CI are not built.
+Built: data checks, PySpark ETL, delay forecasting and bottleneck ranking with a FastAPI service, an Oracle schema with a PL/SQL package, a JWT-secured Spring Boot API, an Angular + Leaflet UI, a docker compose stack with Prometheus and Grafana, a k6 load test and GitHub Actions CI.
 
 - Data findings and ETL counts: [docs/DATA.md](docs/DATA.md)
 - Model results, baselines and limits: [docs/ML.md](docs/ML.md)
 - Oracle schema and tuning: [docs/DB.md](docs/DB.md)
 - API: [docs/API.md](docs/API.md)
+- Monitoring and load test: [docs/LOAD.md](docs/LOAD.md)
 - Web UI: [web/README.md](web/README.md)
 
 On the Jan-Feb 2026 test sample the P50 forecast has a mean absolute error of 15.90 min, against 22.93 min for "current delay carries forward" and 28.07 min for the historical median. P90 coverage is 86.2% uncalibrated and 89.7% after a shift fitted on December only, still just under its 90% target (`reports/ml_metrics.json`).
+
+## Load test
+At 50 virtual users on one laptop (stack and load generator together), p95 latency was 2,821 ms at 21.6 requests per second with no failed requests (`reports/load_metrics.json`). The database (Oracle Free, 2 CPU threads) is the likely limit; see [docs/LOAD.md](docs/LOAD.md).
+
+## Run the whole stack
+Needs Docker, a `.env` (copy `.env.example`, set your own values) and the built data: run the ETL and training steps below once.
+
+    docker compose up -d --build
+
+The first start loads Oracle, then the UI is at http://localhost:4200 and Grafana at http://localhost:3000. After rebuilding the data: `docker compose run --rm -e FORCE_RELOAD=1 loader`.
 
 ## Limitations
 - **Arrival or departure delay is inferred, not documented.** The source does not say which it records. This project reads it as departure delay before the last stop and arrival delay at it, because 41.6% of last-stop values are negative against 0.055% at intermediate stops. Arrival delay with early values floored to 0 cannot be ruled out ([evidence](docs/DATA.md#delay-unit-and-arrival-or-departure-both-inferred)).

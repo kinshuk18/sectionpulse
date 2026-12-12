@@ -19,7 +19,7 @@ def env() -> dict:
 
 
 def dsn(cfg: dict) -> str:
-    return f"localhost:{cfg.get('ORACLE_PORT', '1521')}/FREEPDB1"
+    return f"{cfg.get('ORACLE_HOST', 'localhost')}:{cfg.get('ORACLE_PORT', '1521')}/FREEPDB1"
 
 
 def connect(user: str | None = None, password: str | None = None) -> oracledb.Connection:

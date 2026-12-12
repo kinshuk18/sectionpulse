@@ -1,6 +1,7 @@
 package com.sectionpulse.api.security;
 
 import com.sectionpulse.api.config.AppProperties;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -10,6 +11,7 @@ import java.time.temporal.ChronoUnit;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -33,7 +35,11 @@ public class AuthController {
 
     private final LoginRateLimiter limiter;
 
-    AuthController(AuthenticationManager auth, JwtEncoder encoder, AppProperties props, LoginRateLimiter limiter) {
+    private final MeterRegistry meters;
+
+    AuthController(AuthenticationManager auth, JwtEncoder encoder, AppProperties props, LoginRateLimiter limiter,
+                   MeterRegistry meters) {
+        this.meters = meters;
         this.limiter = limiter;
         this.auth = auth;
         this.encoder = encoder;
@@ -45,11 +51,18 @@ public class AuthController {
         String client = http.getRemoteAddr();
         long wait = limiter.acquire(client);
         if (wait > 0) {
+            count("blocked");
             throw new TooManyLoginAttempts(wait);
         }
-        Authentication user = auth.authenticate(
-                new UsernamePasswordAuthenticationToken(req.username(), req.password()));
+        Authentication user;
+        try {
+            user = auth.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
+        } catch (AuthenticationException e) {
+            count("failure");
+            throw e;
+        }
         limiter.release(client);
+        count("success");
         String role = user.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Instant expires = now.plus(props.jwt().ttlMinutes(), ChronoUnit.MINUTES);
@@ -58,5 +71,9 @@ public class AuthController {
         String token = encoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
         return new LoginResponse(token, role, expires);
+    }
+
+    private void count(String outcome) {
+        meters.counter("sectionpulse.login", "outcome", outcome).increment();
     }
 }
