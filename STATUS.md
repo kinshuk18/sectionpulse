@@ -1,20 +1,19 @@
-# STATUS (Phase 1)
+# STATUS (Phase 2 done)
 
 ## Done
-- Data checks on all four CSVs: docs/DATA.md.
-- PySpark ETL (etl/): stops, sections, section-day aggregates, stations in data/processed/.
-- Full run: 38,428,703 rows in, 36,539,359 kept; 29,975 sections; 188.5 s; 569 MB.
-- Station coordinates: 89.4% of stations, 94.4% of kept rows.
-- Fixture tests pass (etl/tests). Counts in reports/etl_metrics.json.
+- Phase 1: data checks (docs/DATA.md), PySpark ETL, 38,428,703 rows in, 36,539,359 kept.
+- Phase 2 (docs/ML.md): P50/P90 LightGBM, bottleneck ranking, FastAPI service, tests pass.
+- Test MAE 15.90 min vs 22.93 carry-forward and 28.07 historical median (n=363,351).
 
 ## Broken / limits
-- Arrival vs departure delay is inferred, not documented (departure before last stop, arrival at it).
-- Final section of a run is biased downward; flagged into_last_stop.
-- 870 stations have no coordinates; several are busy renamed ones (DDU, PRYJ, CSMT).
-- Schedule file cannot verify adjacency for about 1.9M run-weighted pairs; they are kept.
-- No Maven or Gradle on PATH (use the Spring Boot wrapper).
+- P90 coverage 86.2% on test, below the 90% target.
+- Arrival vs departure delay is inferred. Top bottlenecks may be source timetable artefacts.
+
+## Decisions (overnight run)
+- Excluded sections the schedule file contradicts; kept those it cannot judge.
+- Forecast examples are sampled (2 per run); history for a month uses earlier months only.
+- Spring Boot 3.5.16 (SPEC says 3; Initializr offers only 4.x now).
 
 ## Next
-- Phase 2: models and bottlenecks. Time split: train Feb-Nov 2025, validate Dec 2025, test Jan-Feb 2026.
-- Handle into_last_stop separately in bottleneck scores; note sections are stop-to-stop, not block sections.
-- Current delay and lag features must use only stops already passed (no leakage).
+- Phase 3 Oracle (db/), Phase 4 API (api/), Phase 5 Angular (web/). Do not start Phase 6.
+- Rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks (all `.venv/bin/python -m`).

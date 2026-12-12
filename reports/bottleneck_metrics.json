@@ -1,0 +1,253 @@
+{
+ "min_days": 30,
+ "sections_with_observations": 29146,
+ "sections_ranked": 28497,
+ "sections_adding_delay_on_most_days": 15392,
+ "sections_adding_delay_on_80pct_of_days": 9506,
+ "silhouette_by_k": {
+  "3": 0.2802,
+  "4": 0.2932,
+  "5": 0.2974,
+  "6": 0.2801
+ },
+ "chosen_k": 5,
+ "clusters": [
+  {
+   "cluster": 0,
+   "sections": 7419,
+   "median_persistence": 0.907,
+   "median_mean_added": 3.31,
+   "median_obs_per_day": 4.78
+  },
+  {
+   "cluster": 1,
+   "sections": 6100,
+   "median_persistence": 0.03,
+   "median_mean_added": -0.82,
+   "median_obs_per_day": 3.0
+  },
+  {
+   "cluster": 2,
+   "sections": 7944,
+   "median_persistence": 0.626,
+   "median_mean_added": 2.64,
+   "median_obs_per_day": 1.11
+  },
+  {
+   "cluster": 3,
+   "sections": 3112,
+   "median_persistence": 0.909,
+   "median_mean_added": 13.64,
+   "median_obs_per_day": 1.31
+  },
+  {
+   "cluster": 4,
+   "sections": 3922,
+   "median_persistence": 0.079,
+   "median_mean_added": -8.67,
+   "median_obs_per_day": 1.51
+  }
+ ],
+ "top_20": [
+  {
+   "from_code": "KTKA",
+   "to_code": "MQN",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 67.75804967801288,
+   "day_std": 18.36358772181529,
+   "cluster": 3
+  },
+  {
+   "from_code": "RPRL",
+   "to_code": "ANB",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 67.04938271604938,
+   "day_std": 17.39766006144273,
+   "cluster": 3
+  },
+  {
+   "from_code": "KVDU",
+   "to_code": "CJM",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 60.89780521262003,
+   "day_std": 16.37336769830149,
+   "cluster": 3
+  },
+  {
+   "from_code": "GNHI",
+   "to_code": "NEO",
+   "n_days": 365,
+   "n_obs": 1481,
+   "persistence": 1.0,
+   "mean_added": 59.913571910871035,
+   "day_std": 12.700012642647753,
+   "cluster": 3
+  },
+  {
+   "from_code": "JAQ",
+   "to_code": "VTM",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 59.839506172839506,
+   "day_std": 14.726190565801625,
+   "cluster": 3
+  },
+  {
+   "from_code": "PSDA",
+   "to_code": "KVR",
+   "n_days": 363,
+   "n_obs": 722,
+   "persistence": 1.0,
+   "mean_added": 55.59556786703601,
+   "day_std": 17.140061630408,
+   "cluster": 3
+  },
+  {
+   "from_code": "MHBT",
+   "to_code": "MBNR",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 55.008279668813245,
+   "day_std": 16.213826300393972,
+   "cluster": 3
+  },
+  {
+   "from_code": "KONN",
+   "to_code": "WPR",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 54.57534246575342,
+   "day_std": 13.906604135494307,
+   "cluster": 3
+  },
+  {
+   "from_code": "IPPM",
+   "to_code": "CLX",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 53.9437585733882,
+   "day_std": 14.40689863355491,
+   "cluster": 3
+  },
+  {
+   "from_code": "KXI",
+   "to_code": "KQQ",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 53.94296228150874,
+   "day_std": 15.261337990882392,
+   "cluster": 3
+  },
+  {
+   "from_code": "RNTE",
+   "to_code": "BEA",
+   "n_days": 365,
+   "n_obs": 1018,
+   "persistence": 1.0,
+   "mean_added": 53.37328094302554,
+   "day_std": 20.12142685719422,
+   "cluster": 3
+  },
+  {
+   "from_code": "ARPL",
+   "to_code": "GWD",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 51.83013698630137,
+   "day_std": 17.966099621166332,
+   "cluster": 3
+  },
+  {
+   "from_code": "AJK",
+   "to_code": "WPR",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 50.202391904323825,
+   "day_std": 13.126268588021906,
+   "cluster": 3
+  },
+  {
+   "from_code": "AJK",
+   "to_code": "SRNR",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 49.98082191780822,
+   "day_std": 14.821852226831846,
+   "cluster": 3
+  },
+  {
+   "from_code": "CPK",
+   "to_code": "NHLG",
+   "n_days": 49,
+   "n_obs": 49,
+   "persistence": 1.0,
+   "mean_added": 49.6530612244898,
+   "day_std": 37.72540475724936,
+   "cluster": 3
+  },
+  {
+   "from_code": "ARPL",
+   "to_code": "SRNR",
+   "n_days": 365,
+   "n_obs": 1087,
+   "persistence": 1.0,
+   "mean_added": 48.239190432382706,
+   "day_std": 12.577320039622068,
+   "cluster": 3
+  },
+  {
+   "from_code": "KNNT",
+   "to_code": "KEY",
+   "n_days": 365,
+   "n_obs": 730,
+   "persistence": 1.0,
+   "mean_added": 46.701369863013696,
+   "day_std": 11.862678820924337,
+   "cluster": 3
+  },
+  {
+   "from_code": "JAQ",
+   "to_code": "CLX",
+   "n_days": 365,
+   "n_obs": 1458,
+   "persistence": 1.0,
+   "mean_added": 46.31824417009602,
+   "day_std": 12.136277856740461,
+   "cluster": 3
+  },
+  {
+   "from_code": "JAJ",
+   "to_code": "PNBE",
+   "n_days": 52,
+   "n_obs": 52,
+   "persistence": 1.0,
+   "mean_added": 45.94230769230769,
+   "day_std": 34.387728950409965,
+   "cluster": 3
+  },
+  {
+   "from_code": "VVG",
+   "to_code": "DURE",
+   "n_days": 365,
+   "n_obs": 1095,
+   "persistence": 1.0,
+   "mean_added": 43.83470319634703,
+   "day_std": 13.889400531849091,
+   "cluster": 3
+  }
+ ]
+}

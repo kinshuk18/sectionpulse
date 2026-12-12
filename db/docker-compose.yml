@@ -1,0 +1,23 @@
+name: sectionpulse
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:slim
+    container_name: sectionpulse-oracle
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:${ORACLE_PORT:-1521}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?set in .env}
+      APP_USER: ${APP_USER:?set in .env}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  oracle-data:
