@@ -1,24 +1,27 @@
-# STATUS (Phase 4 done)
+# STATUS (Phases 0-5 done; Phase 6 not started)
 
-## Done
-- Phase 1: data checks (docs/DATA.md), PySpark ETL, 38,428,703 rows in, 36,539,359 kept.
-- Phase 2 (docs/ML.md): P50/P90 LightGBM, bottleneck ranking, FastAPI service, tests pass.
-- Phase 3 (docs/DB.md): Oracle 23.26.4 (26ai Free), 9,779,378 fact rows, PL/SQL tests pass.
-- Phase 4 (docs/API.md): Spring Boot API; 2 unit + 11 REST Assured tests pass.
-- Test MAE 15.90 min vs 22.93 carry-forward and 28.07 historical median (n=363,351).
+## Done (details in docs/DATA, ML, DB, API .md; numbers in reports/)
+- ETL: 38,428,703 rows in, 36,539,359 kept. ML: test MAE 15.90 min vs 22.93 carry-forward.
+- Oracle 23.26.4 (26ai Free) + PL/SQL; Spring Boot 3.5.16 JWT API; Angular 22 map, table, forecast.
+- Passing: pytest 16, PL/SQL 5 blocks, JUnit 2 + REST Assured 11, web 5, UI smoke (scripts/screenshots).
 
 ## Broken / limits
-- P90 coverage 86.2% on test, below the 90% target.
+- P90 covers 86.2% on test (target 90%). P50 training hit its 1,500-round cap.
 - Arrival vs departure delay is inferred. Top bottlenecks may be source timetable artefacts.
+- 870 stations without coordinates; the old coordinate file is not independently checked.
+- No login rate limit, token revocation or TLS.
 
 ## Decisions (overnight run)
-- Excluded sections the schedule file contradicts; kept those it cannot judge.
-- Forecast examples are sampled (2 per run); history for a month uses earlier months only.
-- Spring Boot 3.5.16 (SPEC says 3; Initializr offers only 4.x now).
-- API tests use a separate Oracle schema with hand-made rows; forecast fallback = carry forward.
+- Sections the schedule file contradicts are excluded; unjudgeable pairs kept.
+- 2 sampled forecast examples per run; history for a month uses earlier months only.
+- Spring Boot 3 kept (SPEC), API tests use a throwaway Oracle schema, fallback = carry forward.
+- UI check uses Playwright with system Chrome (scripts/requirements.txt, not an app dependency).
+
+## Resume
+- Oracle (stopped now): docker compose --env-file .env -f db/docker-compose.yml up -d
+- Never run Spark (etl, ml.build_dataset, pytest etl/ml) while Oracle is up.
+- Run: uvicorn ml.serve:app; cd api && ./mvnw spring-boot:run; cd web && npm start
+- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, db.setup
 
 ## Next
-- Phase 5 Angular (web/). Do not start Phase 6.
-- Oracle: docker compose --env-file .env -f db/docker-compose.yml up -d (never alongside Spark).
-- API tests: python -m db.test_schema, then cd api and ./mvnw verify.
-- Rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks (all `.venv/bin/python -m`).
+- Phase 6 compose, monitoring, k6, CI. Phase 7 review (leakage, security, claims) and README.
