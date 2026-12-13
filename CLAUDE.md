@@ -8,7 +8,7 @@ Full brief: read SPEC.md first (local only, gitignored). Phases and acceptance t
 - data/raw/ local dataset only, never committed
 
 ## Honesty rules (strict)
-- Data is scraped third-party public data, not official CRIS/NTES/RTIS. README and UI must say so.
+- Data is scraped third-party public data, not official NTES/RTIS. README and UI must say so.
 - No claims about causes of delay: the data has no cause field.
 - Every number in README or resume comes from a script in this repo.
 - No synthetic data in results. Never commit raw data, secrets or model files.

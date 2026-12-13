@@ -15,12 +15,12 @@
 | 1:05 | Click **Show card** under the first stretch | "The largest total is Kharagpur to Santragachi: 40.7 minutes per train. It is a busy stretch, which adds to its total." |
 | 1:20 | Scroll to **Which months are worst** | "For the top 10, December was the worst month. This is a pattern, not a cause." |
 | 1:35 | Scroll to **Railway zones** | "This view is partial. Many stations have no zone in the public list, so only 1 of the top 20 stretches appears. I would not compare zones on it." |
-| 1:50 | Stay | "With RTIS data we could see where inside a stretch a train waited. This tool shows where to look, not why." |
+| 1:50 | Stay | "With live locomotive GPS data such as RTIS we could see where inside a stretch a train waited. This tool shows where to look, not why." |
 
 ## Likely questions
 
 **1. Is this official data?**
-No. A third party collected it from a public website. It has not been checked against CRIS, NTES or RTIS records.
+No. A third party collected it from a public website. It has not been checked against NTES or RTIS records.
 
 **2. Why is time lost on these stretches?**
 The data cannot say. It records delay, not causes. It shows where a closer look may be worthwhile.

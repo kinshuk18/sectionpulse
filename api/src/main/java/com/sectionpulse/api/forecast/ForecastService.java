@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ForecastService {
-    static final String DISCLAIMER = "Scraped third-party public data, not official CRIS/NTES/RTIS data.";
+    static final String DISCLAIMER = "Scraped third-party public data, not official NTES/RTIS data.";
 
     private final TrainStops trainStops;
     private final ModelClient model;

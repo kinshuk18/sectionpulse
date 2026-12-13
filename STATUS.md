@@ -18,7 +18,6 @@
 
 ## Decisions (taken without asking)
 - CARTO tiles now answer "API key required", so the basemap is Esri World Light Gray (free, with attribution).
-- No public URL for the CRIS "mid-section detention" use case was found: Home names it, links cris.org.in.
 - "Within the range" = actual at or below "could be as high as" (the forecast has no lower bound).
 - Colour bands 8 / 12 / 20 min, near the quartiles of the 500 demo stretches (7.1 / 9.1 / 12.8).
 - Card sentences keep their numbers; only the station names in them are rewritten in full.

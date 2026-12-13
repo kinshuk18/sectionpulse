@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from ml.features import feature_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
-DISCLAIMER = "Scraped third-party public data, not official CRIS/NTES/RTIS data."
+DISCLAIMER = "Scraped third-party public data, not official NTES/RTIS data."
 
 
 class Predictor:

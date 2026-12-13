@@ -1,6 +1,6 @@
 # Data findings
 
-Source: a Kaggle dataset scraped from etrain.info. It is **not** official CRIS, NTES or RTIS data, and it has no cause field.
+Source: a Kaggle dataset scraped from etrain.info. It is **not** official NTES or RTIS data, and it has no cause field.
 
 Numbers below come from `scripts/profile_data.py` (`reports/data_profile.json`), `scripts/profile_route.py` (`reports/route_profile.json`) and `python -m etl.pipeline` (`reports/etl_metrics.json`).
 

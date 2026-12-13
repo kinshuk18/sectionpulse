@@ -1,6 +1,6 @@
 # Models and bottlenecks
 
-Scraped third-party public data, not official CRIS/NTES/RTIS data. Numbers come from `reports/ml_metrics.json` (`python -m ml.train`) and `reports/bottleneck_metrics.json` (`python -m ml.bottlenecks`).
+Scraped third-party public data, not official NTES/RTIS data. Numbers come from `reports/ml_metrics.json` (`python -m ml.train`) and `reports/bottleneck_metrics.json` (`python -m ml.bottlenecks`).
 
 ## Forecast
 Given the delays at the stops a run has passed, predict the delay k stops ahead or at the destination.

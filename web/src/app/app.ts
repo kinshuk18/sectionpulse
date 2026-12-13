@@ -10,7 +10,7 @@ import { DEMO } from './mode';
   template: `
     @if (demo) {
       <div class="demo-banner" role="note">
-        Public demo: read-only snapshot. Data scraped from etrain.info, not official CRIS/NTES/RTIS data.
+        Public demo: read-only snapshot. Data scraped from etrain.info, not official NTES/RTIS data.
         Patterns, not causes.
       </div>
     }
@@ -32,7 +32,7 @@ import { DEMO } from './mode';
     <main><router-outlet /></main>
     <footer>
       Scraped third-party public data (etrain.info via Kaggle), February 2025 to February 2026.
-      Not official CRIS, NTES or RTIS data. Not for operational use.
+      Not official NTES or RTIS data. Not for operational use.
     </footer>
   `,
 })

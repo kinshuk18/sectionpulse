@@ -61,7 +61,7 @@ import { DEMO } from './mode';
       <ul>
         <li>
           <strong>Not official data.</strong> The records were collected by a third party from a public website
-          (etrain.info). They are not CRIS, NTES or RTIS data and have not been checked against them.
+          (etrain.info). They are not NTES or RTIS data and have not been checked against them.
         </li>
         <li>
           <strong>Not a list of causes.</strong> The records hold delays only, with no reason for them. A stretch
@@ -72,13 +72,11 @@ import { DEMO } from './mode';
     </section>
 
     <section class="card home">
-      <h3>With RTIS data</h3>
+      <h3>With live locomotive GPS data (such as RTIS)</h3>
       <p>
-        RTIS records a locomotive's position about every 30 seconds. With it, the same approach could show where
-        inside a stretch a train was held and for how long, rather than only the time lost between two stations.
-        The Centre of Excellence at CRIS lists a related use case, "mid-section detention of trains"
-        (<a href="https://cris.org.in/" target="_blank" rel="noopener">CRIS website</a>). This tool is a small
-        public-data version of that idea, not part of it.
+        Live locomotive GPS feeds such as RTIS report a train's position every few seconds to a minute. With them,
+        the same approach could show where inside a stretch a train was held and for how long, rather than only
+        the time lost between two stations.
       </p>
     </section>
   `,

@@ -2,7 +2,7 @@
 
 Angular 22 + Leaflet. Needs Node 24.15 or later.
 
-Data is scraped third-party public data, not official CRIS/NTES/RTIS data.
+Data is scraped third-party public data, not official NTES/RTIS data.
 
 Start the model service (port 8000) and the API (port 8080) first, then:
 

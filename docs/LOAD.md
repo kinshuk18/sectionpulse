@@ -1,6 +1,6 @@
 # Monitoring and load test
 
-Scraped third-party public data, not official CRIS/NTES/RTIS data.
+Scraped third-party public data, not official NTES/RTIS data.
 
 ## Monitoring
 Micrometer exposes `/actuator/prometheus` on the API inside the compose network only (the port is not published, and nginx forwards `/api/` alone). Prometheus scrapes it every 5 s. Grafana (http://localhost:3000, user `admin`, password `GRAFANA_PASSWORD`) opens on the provisioned **SectionPulse API** dashboard: request rate, p95 latency, errors, forecasts by source (model or fallback), logins by outcome, database connections, heap and CPU.

@@ -10,12 +10,12 @@ The demo is a fixed snapshot of this project's outputs, with no login and no ser
 
 Trains often lose time between two stations, and some stretches of line cause trouble day after day. SectionPulse uses a year of public train-running records to find those stretches and show them on a map of India, ranked by how often they add delay. For a train already on its way, it also estimates how late it will be at a later station: a likely figure, and a figure it should stay within on nine days out of ten.
 
-The Centre of Excellence at CRIS has listed a use case called "mid-section detention of trains". SectionPulse is a small version of that idea, built only on public data, working station to station. It is a demonstration of method, not an operational tool.
+SectionPulse is a general tool for railway operations and planning in India. It is a demonstration of method on public data, not an operational tool.
 
 ## Data disclaimer
 
 The data is public, scraped from etrain.info by a third party and published on Kaggle.
-It is **not** official CRIS, NTES or RTIS data, and it has not been checked against them.
+It is **not** official NTES or RTIS data, and it has not been checked against them.
 It has no record of why a train was late, so nothing here says what causes delay.
 
 ## Results
@@ -137,9 +137,9 @@ The UI is at `http://localhost:4200` and Grafana at `http://localhost:3000`. Aft
 - **No TLS.** Everything runs over plain HTTP, for local use only. Tokens cannot be revoked before they expire.
 - **Missing map points.** 870 stations have no coordinates in the old station file and are not drawn.
 
-## With RTIS data, this would change as follows
+## With live locomotive GPS data (such as RTIS)
 
-- **Frequent position reports instead of one reading per station.** Time lost could be placed inside a stretch, between stations, which is what "mid-section detention" means. Today a stop at a signal and slow running look the same.
+- **Frequent position reports instead of one reading per station.** Time lost could be placed inside a stretch, between stations. Today a stop at a signal and slow running look the same.
 - **Official timetable and running data.** The suspect-reading flags exist only because the scraped figures contradict each other. Official data would remove most of that doubt, and the arrival-or-departure question would not arise.
 - **Live forecasts.** The forecast could update as each position arrives, rather than at the last station passed.
 - **Causes, if paired with control-office records.** Only with a cause field could the tool begin to say why time is lost; RTIS position data alone would still not say that.

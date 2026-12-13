@@ -1,7 +1,7 @@
 # API
 
 Java 21, Spring Boot 3.5.16, Spring Data JPA, Spring Security. OpenAPI UI at `/swagger-ui.html`.
-Data is scraped third-party public data, not official CRIS/NTES/RTIS data.
+Data is scraped third-party public data, not official NTES/RTIS data.
 
 | Endpoint | Role | Source |
 |---|---|---|

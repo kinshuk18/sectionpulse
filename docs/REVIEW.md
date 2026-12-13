@@ -40,7 +40,6 @@ Checked, no problem found: no cause claims, no claim of official data, every bui
 Open:
 - The checker proves a figure exists in some report, not that it sits next to the right label; only headline figures are paired by key.
 - Ports, HTTP codes, timeouts and versions in docs/API.md and docs/LOAD.md are configuration, not measurements, and are not in reports.
-- No public web page for the CRIS Centre of Excellence use case was found, so the README names it without a link.
 
 ## 3. Security
 
