@@ -32,7 +32,7 @@ Blocking (fixed):
 - **The served model is not more accurate, and the docs now say so.** 16.27 min on all test examples against 15.90 for the model trained on all readings; 15.56 against 15.54 on clean ones.
 - **UI hard-coded "89.7%"** P90 coverage; the served model gives 89.6% (`web/src/app/train-lookup.ts`).
 - **"569 MB" in DATA.md was in no report.** Replaced by a pointer to `output_bytes`. A derived figure ("525,600 minutes") was reworded.
-- **Load test p95 was presented as current** although a ranking cache was added since. README now says it predates the cache.
+- **Load test p95 was out of date** (2,821 ms, before the ranking cache). Re-measured by the latency work: 2,526.4 ms before and 26.6 ms after the cache, at 50 users. README states that the test repeats one ranking filter, so the cache almost always hits.
 - **Credible and flagged bottleneck counts were not separable.** `ml/bottlenecks.py` now writes `not_flagged_adding_delay_on_most_days` (14,347) and `flagged_adding_delay_on_most_days` (1,045). The rerun changed nothing else beyond float rounding in the last digit.
 
 Checked, no problem found: no cause claims, no claim of official data, every built feature exists (Oracle package, JWT roles, Grafana, k6, CI), README and UI footer carry the data disclaimer.
@@ -41,7 +41,6 @@ Open:
 - The checker proves a figure exists in some report, not that it sits next to the right label; only headline figures are paired by key.
 - Ports, HTTP codes, timeouts and versions in docs/API.md and docs/LOAD.md are configuration, not measurements, and are not in reports.
 - No public web page for the CRIS Centre of Excellence use case was found, so the README names it without a link.
-- Screenshots (`docs/img/forecast.png`) were taken with the earlier model and show its output and the old "89.7%" text.
 
 ## 3. Security
 
@@ -59,6 +58,7 @@ Open:
 - The token is kept in `sessionStorage`, which any injected script can read.
 
 ## 4. Other open items
-- Load: 50 users, p95 2,821 ms, measured before the ranking cache. A re-run was in progress in another session at the time of this review.
+- Load: the 26.6 ms p95 flatters real use (one repeated filter; cache and pool change not measured apart; one laptop).
+- Screenshots were retaken with the served model (blocking item above, fixed).
 - The P50 model reached 1,497 of 1,500 rounds.
 - P90 coverage is under 90% on test, and only one winter period was tested.

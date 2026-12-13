@@ -94,7 +94,7 @@ The UI is at `http://localhost:4200` and Grafana at `http://localhost:3000`. Aft
 - **Arrival or departure is inferred.** The source does not say which it records. This project reads it as departure delay, because 41.6% of values at the last stop are negative against 0.055% at stops in between. That cannot be fully proven ([evidence](docs/DATA.md#delay-unit-and-arrival-or-departure-both-inferred)).
 - **Suspect readings.** Some stations report a delay that contradicts their neighbours. They are flagged, never edited. The forecast is scored against the source's figures, not against where the train really was.
 - **Upper-figure coverage is just under 90%** on the test period, and only one winter period of about five weeks was tested.
-- **Slow under load.** With 50 simulated users on one laptop, 95% of requests finished within 2,821 ms. This was measured before the ranking cache was added and has not been measured again.
+- **Response time (p95) is a laptop figure, and a flattering one.** With 50 simulated users, 95% of requests finished within 26.6 ms once the ranking was kept in memory for 60 seconds, against 2,526.4 ms without it. The test always asked for the same ranking, so it almost never had to go back to the database; real users with varied filters would see slower answers. A database connection change was made at the same time and not measured separately ([docs/LOAD.md](docs/LOAD.md)).
 - **No TLS.** Everything runs over plain HTTP, for local use only. Tokens cannot be revoked before they expire.
 - **Missing map points.** 870 stations have no coordinates in the old station file and are not drawn.
 

@@ -11,7 +11,7 @@
 - Tests: Python (etl, ml, scripts), API (JUnit + REST Assured on Oracle), web: all pass.
 
 ## Broken / limits
-- Load p95 2,821 ms at 50 users, measured before the ranking cache.
+- Load p95 at 50 users: 2,526.4 ms before, 26.6 ms after the ranking cache (one repeated filter).
 - P90 under 90% on test; one winter test period; clean-test filter uses after-the-fact readings.
 - No TLS or token revocation; /actuator/prometheus open but unpublished. 870 stations unmapped.
 - No public link found for the CRIS use case; README names it without a link.
@@ -25,4 +25,4 @@
 - Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, then FORCE_RELOAD.
 
 ## Next
-- Re-measure load after the cache (other session); refresh screenshots; resume bullets from reports/.
+- Load test with varied filters; resume bullets from reports/; Flutter only if ahead.

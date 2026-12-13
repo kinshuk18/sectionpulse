@@ -21,7 +21,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NUMBER = re.compile(r"(?<![\w.\-/])(-?\d{1,3}(?:,\d{3})+|-?\d+(?:\.\d+)?)(%?)(?![\w/]|\.\d)")
+NUMBER = re.compile(r"(?<![\w.\-/])(?<!\d,)(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?)(%?)(?![\w/]|\.\d)")
 
 
 def report_values(folder: Path = ROOT / "reports") -> list:

@@ -18,7 +18,7 @@ def test_every_readme_number_is_in_a_report():
 
 def test_checker_rounds_half_up_and_reads_percentages():
     values = [10.665, 0.897, 2820.7]
-    assert check_doc_numbers.unmatched("MAE 10.67, coverage 89.7%, p95 2,821 ms", values) == []
+    assert check_doc_numbers.unmatched("MAE 10.67, coverage 89.7%, p95 2,821 ms or 2,820.7 ms", values) == []
     assert check_doc_numbers.unmatched("MAE 10.68 and 12%", values) == ["10.68", "12%"]
     # code, link targets and figures glued to letters are not claims
     assert check_doc_numbers.unmatched("`port 8000` [x](a/b-77.md) P90 k6\n```\n99\n```", values) == []
@@ -55,4 +55,6 @@ def test_load_test_numbers():
     # newest run quoted: after the ranking cache if measured, else the single earlier run
     load = runs.get("after") or runs.get("earlier_run") or runs
     assert f"{load['virtual_users']} simulated users" in README
-    assert f"{load['latency_ms']['p(95)']:,.0f} ms" in README
+    assert f"{load['latency_ms']['p(95)']:,.1f} ms" in README
+    if "before" in runs:
+        assert f"{runs['before']['latency_ms']['p(95)']:,.1f} ms" in README
