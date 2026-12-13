@@ -10,7 +10,7 @@ import java.util.List;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Calls into the PL/SQL package pkg_bottleneck. */
+/** Calls into the PL/SQL package pkg_bottleneck. order: share, total or perTrain (sorted in the package). */
 @Repository
 public class BottleneckDao {
     public record Bottleneck(long sectionId, String fromCode, String toCode, String fromName, String toName,
@@ -25,7 +25,8 @@ public class BottleneckDao {
     }
 
     @Transactional
-    public List<Bottleneck> rank(LocalDate from, LocalDate to, int minDays, String zone, int limit, boolean flagged) {
+    public List<Bottleneck> rank(LocalDate from, LocalDate to, int minDays, String zone, int limit, boolean flagged,
+                                 String order) {
         StoredProcedureQuery q = em.createStoredProcedureQuery("pkg_bottleneck.rank_sections");
         q.registerStoredProcedureParameter(1, Date.class, ParameterMode.IN);
         q.registerStoredProcedureParameter(2, Date.class, ParameterMode.IN);
@@ -34,12 +35,14 @@ public class BottleneckDao {
         q.registerStoredProcedureParameter(5, Integer.class, ParameterMode.IN);
         q.registerStoredProcedureParameter(6, Integer.class, ParameterMode.IN);
         q.registerStoredProcedureParameter(7, void.class, ParameterMode.REF_CURSOR);
+        q.registerStoredProcedureParameter(8, String.class, ParameterMode.IN);
         q.setParameter(1, Date.valueOf(from));
         q.setParameter(2, Date.valueOf(to));
         q.setParameter(3, minDays);
         q.setParameter(4, zone);
         q.setParameter(5, limit);
         q.setParameter(6, flagged ? 1 : 0);
+        q.setParameter(8, order);
         @SuppressWarnings("unchecked")
         List<Object[]> rows = q.getResultList();
         return rows.stream().map(BottleneckDao::map).toList();

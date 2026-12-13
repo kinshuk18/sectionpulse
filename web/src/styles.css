@@ -92,8 +92,8 @@ td.over, .legend-line .over { color: #a30000; font-weight: 600; }
 }
 
 /* daily chart axes */
-.chart { display: flex; gap: .3rem; align-items: stretch; margin: .3rem 0 .2rem; }
-.chart .y-label { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; color: #555; text-align: center; height: 90px; }
+.chart { display: flex; flex-wrap: wrap; gap: .2rem .3rem; align-items: stretch; margin: .3rem 0 .2rem; }
+.chart .y-label { flex-basis: 100%; font-size: 11px; color: #555; text-align: left; white-space: nowrap; line-height: 1.2; }
 .chart .plot { position: relative; flex: 1; min-width: 0; padding-left: 1.8rem; }
 .chart .y-tick { position: absolute; left: 0; font-size: 10px; color: #555; line-height: 1; }
 .chart .y-tick.top { top: 0; }
@@ -103,12 +103,13 @@ td.over, .legend-line .over { color: #a30000; font-weight: 600; }
 .chart .x-axis { position: relative; height: 2.2em; font-size: 10px; color: #555; }
 .chart .x-axis span { position: absolute; top: 2px; width: 2.6em; text-align: left; line-height: 1.1; border-left: 1px solid #bbb; padding-left: 2px; }
 @media (max-width: 600px) { .chart .x-axis span:nth-child(even) { display: none; } }
-th.secondary, td.secondary { font-size: 12px; color: #666; }
+td.secondary { color: #555; }
+th { vertical-align: bottom; }
 .details { max-width: 60rem; }
 .headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; margin: .5rem 0 1rem; }
 .headline .figure { font-size: 1.8rem; font-weight: 700; display: block; }
 .tagline { font-size: .95rem; color: #d6e2f0; margin-left: .6rem; }
 @media (max-width: 600px) { .tagline { display: block; margin: .2rem 0 0; font-size: .85rem; } }
 /* tall enough on wide screens for India to fit at zoom 5 (about 615 px from 8 to 33 degrees north) */
-@media (min-width: 900px) { .map { height: 640px; } }
+@media (min-width: 900px) { .map { height: 680px; } }   /* tall enough for India at zoom 5 */
 .early { color: #1a6b3a; }

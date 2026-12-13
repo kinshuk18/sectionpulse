@@ -135,6 +135,16 @@ class ApiIT {
     }
 
     @Test
+    void sortOrderIsPassedToThePackageAndValidated() {
+        // in the fixture section AAA-BBB leads on share, total minutes and minutes per train alike
+        for (String sort : new String[] {"share", "total", "perTrain"}) {
+            as("viewer").queryParam("sort", sort).get("/api/bottlenecks").then().statusCode(200)
+                    .header("X-Total-Count", "2").body("fromCode", contains("AAA", "BBB"));
+        }
+        as("viewer").queryParam("sort", "bogus").get("/api/bottlenecks").then().statusCode(400);
+    }
+
+    @Test
     void likelyArtefactsAreRankedSeparately() {
         as("viewer").queryParam("flagged", true).get("/api/bottlenecks").then().statusCode(200)
                 .body("fromCode", contains("CCC")).body("[0].artefact", is("clock"));

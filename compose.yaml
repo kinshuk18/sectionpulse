@@ -2,10 +2,32 @@
 name: sectionpulse
 
 services:
+  env-check:   # fails fast if .env still holds a change-me placeholder from .env.example
+    image: alpine:3.21
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?set in .env}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
+      GRAFANA_PASSWORD: ${GRAFANA_PASSWORD:?set in .env}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?set in .env}
+      CONTROLLER_PASSWORD: ${CONTROLLER_PASSWORD:?set in .env}
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+    command:
+      - sh
+      - -c
+      - |
+        bad=0
+        for v in ORACLE_PASSWORD APP_USER_PASSWORD GRAFANA_PASSWORD VIEWER_PASSWORD CONTROLLER_PASSWORD JWT_SECRET; do
+          val=$$(printenv "$$v")
+          case "$$val" in change-me*) echo "$$v still holds the change-me placeholder: set your own value in .env"; bad=1;; esac
+        done
+        exit $$bad
+
   oracle:
     extends:
       file: db/docker-compose.yml
       service: oracle
+    depends_on:
+      env-check: {condition: service_completed_successfully}
 
   loader:   # loads the aggregates into Oracle once, then exits
     build: {context: ., dockerfile: infra/python.Dockerfile}
@@ -87,7 +109,8 @@ services:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
-      - prometheus
+      prometheus: {condition: service_started}
+      env-check: {condition: service_completed_successfully}
 
 volumes:
   oracle-data:

@@ -222,7 +222,7 @@ export class Dashboard {
     });
   }
 
-  /** A new order asks the API again. It re-sorts the package's top 500 by share of days (docs/REVIEW.md). */
+  /** A new order asks the API again; the PL/SQL package sorts, so each order returns its own true top 500. */
   sortBy(key: SortKey): void {
     this.ranking.sortBy.set(key);
     this.load();

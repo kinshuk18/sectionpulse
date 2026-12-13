@@ -194,7 +194,7 @@ export class Summary {
     this.load();
   }
 
-  /** The Map page's default filters, in the chosen order (the API re-sorts the package's top 500). */
+  /** The Map page's default filters, in the chosen order (sorted by the PL/SQL package). */
   load(): void {
     this.api
       .bottlenecks({

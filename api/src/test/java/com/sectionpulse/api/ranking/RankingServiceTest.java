@@ -28,15 +28,15 @@ class RankingServiceTest {
             new RankingService(dao, Duration.ofSeconds(60), new SimpleMeterRegistry(), nanos::get);
 
     private void databaseAnswers() {
-        when(dao.rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean())).thenReturn(List.of());
+        when(dao.rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean(), any())).thenReturn(List.of());
     }
 
     private void rank(String zone, boolean flagged) {
-        service.rank(FROM, TO, 30, zone, flagged);
+        service.rank(FROM, TO, 30, zone, flagged, "share");
     }
 
     private void verifyDatabaseCalls(int n) {
-        verify(dao, times(n)).rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean());
+        verify(dao, times(n)).rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean(), any());
     }
 
     @Test
@@ -57,9 +57,21 @@ class RankingServiceTest {
         rank(null, false);
         rank("NR", false);
         rank(null, true);
-        service.rank(FROM, TO, 31, null, false);
+        service.rank(FROM, TO, 31, null, false, "share");
         rank("NR", false);
         verifyDatabaseCalls(4);
+    }
+
+    @Test
+    void eachSortOrderGoesToThePackageAndIsCachedApart() {
+        databaseAnswers();
+        for (String order : new String[] {"share", "total", "perTrain", "total"}) {
+            service.rank(FROM, TO, 30, null, false, order);
+        }
+        verify(dao).rank(FROM, TO, 30, null, RankingService.MAX_ROWS, false, "share");
+        verify(dao).rank(FROM, TO, 30, null, RankingService.MAX_ROWS, false, "total");
+        verify(dao).rank(FROM, TO, 30, null, RankingService.MAX_ROWS, false, "perTrain");
+        verifyDatabaseCalls(3);
     }
 
     @Test
@@ -69,21 +81,21 @@ class RankingServiceTest {
         service.refresh();
         rank(null, false);
         var order = inOrder(dao);
-        order.verify(dao).rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean());
+        order.verify(dao).rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean(), any());
         order.verify(dao).refresh();
-        order.verify(dao).rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean());
+        order.verify(dao).rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean(), any());
     }
 
     @Test
     void aFailedReadIsNotCached() {
-        when(dao.rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean()))
+        when(dao.rank(any(), any(), anyInt(), any(), anyInt(), anyBoolean(), any()))
                 .thenThrow(new IllegalStateException("database down")).thenReturn(List.of());
         try {
             rank(null, false);
         } catch (IllegalStateException expected) {
             // the next call must try again
         }
-        assertEquals(List.of(), service.rank(FROM, TO, 30, null, false));
+        assertEquals(List.of(), service.rank(FROM, TO, 30, null, false, "share"));
         verifyDatabaseCalls(2);
     }
 }

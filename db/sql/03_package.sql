@@ -4,6 +4,8 @@ CREATE OR REPLACE PACKAGE pkg_bottleneck AS
   -- Sections ranked by persistence (share of days that add delay), then mean added minutes,
   -- over whole months from p_from to p_to inclusive. p_zone filters on the starting station.
   -- p_flagged = 0 leaves out likely artefacts; 1 lists only those.
+  -- p_order: 'share' (share of days, the default), 'total' (minutes added over the period) or
+  -- 'perTrain' (minutes added per train run). Ties fall back to share, then minutes per train.
   PROCEDURE rank_sections(
     p_from      IN  DATE,
     p_to        IN  DATE,
@@ -11,7 +13,8 @@ CREATE OR REPLACE PACKAGE pkg_bottleneck AS
     p_zone      IN  VARCHAR2,
     p_limit     IN  PLS_INTEGER,
     p_flagged   IN  PLS_INTEGER,
-    p_result    OUT SYS_REFCURSOR);
+    p_result    OUT SYS_REFCURSOR,
+    p_order     IN  VARCHAR2 DEFAULT 'share');
 
   PROCEDURE refresh_all;
 END pkg_bottleneck;
@@ -25,7 +28,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_bottleneck AS
     p_zone      IN  VARCHAR2,
     p_limit     IN  PLS_INTEGER,
     p_flagged   IN  PLS_INTEGER,
-    p_result    OUT SYS_REFCURSOR) IS
+    p_result    OUT SYS_REFCURSOR,
+    p_order     IN  VARCHAR2 DEFAULT 'share') IS
   BEGIN
     IF p_from IS NULL OR p_to IS NULL OR p_from > p_to THEN
       RAISE_APPLICATION_ERROR(-20001, 'p_from must be on or before p_to');
@@ -39,6 +43,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_bottleneck AS
     IF p_flagged IS NULL OR p_flagged NOT IN (0, 1) THEN
       RAISE_APPLICATION_ERROR(-20004, 'p_flagged must be 0 or 1');
     END IF;
+    IF p_order IS NULL OR p_order NOT IN ('share', 'total', 'perTrain') THEN
+      RAISE_APPLICATION_ERROR(-20005, 'p_order must be share, total or perTrain');
+    END IF;
 
     OPEN p_result FOR
       WITH agg AS (
@@ -46,7 +53,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_bottleneck AS
                SUM(n_days) AS n_days,
                SUM(n_obs) AS n_obs,
                SUM(adding_days) / SUM(n_days) AS persistence,
-               SUM(sum_added) / SUM(n_obs) AS mean_added
+               SUM(sum_added) / SUM(n_obs) AS mean_added,
+               SUM(sum_added) AS total_added
         FROM mv_section_month
         WHERE month_start BETWEEN TRUNC(p_from, 'MM') AND TRUNC(p_to, 'MM')
         GROUP BY section_id
@@ -62,7 +70,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_bottleneck AS
       LEFT JOIN dim_station t ON t.station_code = s.to_code
       WHERE (p_zone IS NULL OR f.zone_code = p_zone)
         AND CASE WHEN s.artefact IS NULL THEN 0 ELSE 1 END = p_flagged
-      ORDER BY a.persistence DESC, a.mean_added DESC, s.from_code, s.to_code
+      ORDER BY CASE p_order WHEN 'total' THEN a.total_added
+                            WHEN 'perTrain' THEN a.mean_added
+                            ELSE a.persistence END DESC,
+               a.persistence DESC, a.mean_added DESC, s.from_code, s.to_code
       FETCH FIRST p_limit ROWS ONLY;
   END rank_sections;
 

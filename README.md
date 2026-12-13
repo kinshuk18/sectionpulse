@@ -129,7 +129,6 @@ One-page explanation: [docs/HANDOUT.md](docs/HANDOUT.md). Short demonstration: [
 - **Suspect readings.** Some stations report a delay that contradicts their neighbours. They are flagged, never edited. The forecast is scored against the source's figures, not against where the train really was.
 - **Upper-figure coverage is just under 90%** on the test period, and only one winter period of about five weeks was tested.
 - **Response time (p95) is a laptop figure, and a flattering one.** With 50 simulated users, 95% of requests finished within 26.6 ms once the ranking was kept in memory for 60 seconds, against 2,526.4 ms without it. The test always asked for the same ranking, so it almost never had to go back to the database; real users with varied filters would see slower answers. A database connection change was made at the same time and not measured separately ([docs/LOAD.md](docs/LOAD.md)).
-- **Sort orders in the full app.** The PL/SQL ranking returns the top 500 by share of days, so in the full app "Total hours lost" and "Minutes lost per train" re-sort those 500. The public demo holds the true top for each order ([docs/REVIEW.md](docs/REVIEW.md)).
 - **No TLS.** Everything runs over plain HTTP, for local use only. Tokens cannot be revoked before they expire.
 - **Missing map points.** 870 stations have no coordinates in the old station file and are not drawn.
 

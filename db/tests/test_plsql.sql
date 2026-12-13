@@ -89,6 +89,47 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('PASS flagged ranking');
 END;
 /
+-- p_order: total minutes and minutes per train each sort the whole list in the package
+DECLARE
+  cur SYS_REFCURSOR;
+  v_id NUMBER; v_from VARCHAR2(8); v_to VARCHAR2(8); v_fn VARCHAR2(80); v_tn VARCHAR2(80); v_zone VARCHAR2(8);
+  v_a NUMBER; v_b NUMBER; v_c NUMBER; v_d NUMBER;
+  v_days NUMBER; v_obs NUMBER; v_p NUMBER; v_mean NUMBER; v_cluster NUMBER; v_art VARCHAR2(20);
+  v_rows PLS_INTEGER; v_prev NUMBER; v_key NUMBER; v_top VARCHAR2(20);
+  TYPE t_orders IS TABLE OF VARCHAR2(10);
+  v_orders t_orders := t_orders('total', 'perTrain');
+BEGIN
+  FOR i IN 1 .. v_orders.COUNT LOOP
+    v_rows := 0; v_prev := NULL; v_top := NULL;
+    pkg_bottleneck.rank_sections(DATE '2025-02-01', DATE '2026-02-28', 30, NULL, 50, 0, cur, v_orders(i));
+    LOOP
+      FETCH cur INTO v_id, v_from, v_to, v_fn, v_tn, v_zone, v_a, v_b, v_c, v_d, v_days, v_obs, v_p, v_mean, v_cluster, v_art;
+      EXIT WHEN cur%NOTFOUND;
+      v_rows := v_rows + 1;
+      IF v_top IS NULL THEN v_top := v_from || '>' || v_to; END IF;
+      v_key := CASE v_orders(i) WHEN 'total' THEN v_mean * v_obs ELSE v_mean END;
+      IF v_prev IS NOT NULL AND v_key > v_prev + 1e-6 THEN
+        RAISE_APPLICATION_ERROR(-20160, 'not sorted by ' || v_orders(i));
+      END IF;
+      v_prev := v_key;
+    END LOOP;
+    CLOSE cur;
+    IF v_rows <> 50 THEN RAISE_APPLICATION_ERROR(-20161, 'expected 50 rows for ' || v_orders(i)); END IF;
+    -- reports/officer_views.json: Kharagpur Jn to Santragachi Jn adds the most minutes
+    IF v_orders(i) = 'total' AND v_top <> 'KGP>SRC' THEN
+      RAISE_APPLICATION_ERROR(-20162, 'top by total is ' || v_top || ', expected KGP>SRC');
+    END IF;
+  END LOOP;
+  BEGIN
+    pkg_bottleneck.rank_sections(DATE '2025-02-01', DATE '2026-02-28', 30, NULL, 5, 0, cur, 'bogus');
+    RAISE_APPLICATION_ERROR(-20163, 'no error for a bad p_order');
+  EXCEPTION
+    WHEN OTHERS THEN
+      IF SQLCODE <> -20005 THEN RAISE; END IF;
+  END;
+  DBMS_OUTPUT.PUT_LINE('PASS sort order parameter (total, perTrain, validation)');
+END;
+/
 -- invalid arguments raise the documented errors
 DECLARE
   cur SYS_REFCURSOR;

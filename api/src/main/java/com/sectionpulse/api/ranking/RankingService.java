@@ -25,7 +25,7 @@ public class RankingService {
     public static final int MAX_ROWS = 500;
     private static final int MAX_FILTERS = 200;
 
-    private record Key(LocalDate from, LocalDate to, int minDays, String zone, boolean flagged) {}
+    private record Key(LocalDate from, LocalDate to, int minDays, String zone, boolean flagged, String order) {}
 
     private final BottleneckDao dao;
     private final MeterRegistry meters;
@@ -44,11 +44,12 @@ public class RankingService {
         CaffeineCacheMetrics.monitor(meters, cache, "ranking");
     }
 
-    public List<Bottleneck> rank(LocalDate from, LocalDate to, int minDays, String zone, boolean flagged) {
-        return cache.get(new Key(from, to, minDays, zone, flagged), k ->
+    /** order: share, total or perTrain; the package sorts, so each order has its own true top 500. */
+    public List<Bottleneck> rank(LocalDate from, LocalDate to, int minDays, String zone, boolean flagged, String order) {
+        return cache.get(new Key(from, to, minDays, zone, flagged, order), k ->
                 // the whole database side of a ranking: waiting for a connection, PL/SQL, reading rows
                 meters.timer("sectionpulse.ranking.db").record(() -> List.copyOf(
-                        dao.rank(k.from(), k.to(), k.minDays(), k.zone(), MAX_ROWS, k.flagged()))));
+                        dao.rank(k.from(), k.to(), k.minDays(), k.zone(), MAX_ROWS, k.flagged(), k.order()))));
     }
 
     public void refresh() {

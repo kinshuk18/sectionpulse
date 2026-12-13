@@ -6,7 +6,7 @@ Data is scraped third-party public data, not official NTES/RTIS data.
 | Endpoint | Role | Source |
 |---|---|---|
 | POST `/api/auth/login` | public | BCrypt check, returns a 15-minute HS256 JWT; 429 after 5 failures a minute |
-| GET `/api/bottlenecks?from=&to=&minDays=&zone=&limit=&page=&flagged=` | VIEWER, CONTROLLER | `pkg_bottleneck.rank_sections`, cached; `flagged=true` lists only likely artefacts |
+| GET `/api/bottlenecks?from=&to=&minDays=&zone=&limit=&page=&flagged=&sort=` | VIEWER, CONTROLLER | `pkg_bottleneck.rank_sections`, cached per filter and order; `flagged=true` lists only likely artefacts; `sort=share|total|perTrain` is passed to the package (other values: 400) |
 | GET `/api/zones` | VIEWER, CONTROLLER | JPA |
 | GET `/api/sections/{id}/series?from=&to=` | VIEWER, CONTROLLER | JPA |
 | GET `/api/trains?q=`, `/api/trains/{trainNo}` | VIEWER, CONTROLLER | JPA |

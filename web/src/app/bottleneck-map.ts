@@ -19,10 +19,16 @@ export function drawable(s: Bottleneck): boolean {
   return s.fromLat != null && s.fromLon != null && s.toLat != null && s.toLon != null;
 }
 
-/** Mainland India, so that the first view is the whole railway network. */
+/** The railway network of mainland India (Kanyakumari to Baramulla, Gujarat to Assam), so the first view is India only. */
 const INDIA: L.LatLngBoundsExpression = [
   [8, 68.5],
-  [33, 97],
+  [34.5, 96],
+];
+
+/** Panning stops a little outside India. */
+const PAN_LIMIT: L.LatLngBoundsExpression = [
+  [5, 64],
+  [38, 100],
 ];
 
 @Component({
@@ -44,10 +50,8 @@ export class BottleneckMap implements OnDestroy {
     afterNextRender(() => {
       this.map = L.map(this.host().nativeElement, {
         minZoom: 4,
-        maxBounds: [
-          [-5, 55],
-          [45, 110],
-        ],
+        maxBounds: PAN_LIMIT,
+        maxBoundsViscosity: 1,
         // canvas with a wide click margin, so that thin lines are still easy to click or tap
         renderer: L.canvas({ tolerance: 8 }),
       });

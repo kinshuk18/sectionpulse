@@ -13,7 +13,7 @@ Only aggregates and dimensions are loaded, never raw rows.
 | mv_section_month | 362,774 | monthly roll-up used by the ranking |
 | app_user, refresh_log | | API accounts; refresh history |
 
-`pkg_bottleneck.rank_sections` returns a ref cursor of ranked sections (`p_flagged` picks the unflagged or the likely-artefact list); `refresh_all` rebuilds the materialized view. Both top 20 lists from Oracle match `ml/bottlenecks.py` (`plsql_ranking_matches_python`).
+`pkg_bottleneck.rank_sections` returns a ref cursor of ranked sections (`p_flagged` picks the unflagged or the likely-artefact list; `p_order` sorts by `share` of days, the default, `total` minutes added or minutes `perTrain`, before the top-500 cut, and any other value raises ORA-20005); `refresh_all` rebuilds the materialized view. Both top 20 lists from Oracle match `ml/bottlenecks.py` (`plsql_ranking_matches_python`).
 
 ## Tuning
 Median of 5 runs, window June to August 2025, same results before and after. Plans are in `db/plans/`.
