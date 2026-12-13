@@ -34,7 +34,6 @@ FIGURES = [
 
 
 def get_key(file: str, key: str):
-    # keys such as "p(95)" contain no dots, so split only on dots outside parentheses
     value = json.loads((REPORTS / file).read_text())
     for part in key.split("."):
         value = value[part]
