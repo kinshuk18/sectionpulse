@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Forecast, TrainDetail, TrainSummary } from './api';
+import { Stations } from './stations';
 
 @Component({
   selector: 'app-train-lookup',
@@ -32,7 +33,7 @@ import { Api, Forecast, TrainDetail, TrainSummary } from './api';
           <select name="current" [(ngModel)]="current" (ngModelChange)="clampTarget()">
             @for (s of d.stops; track s.stationNo) {
               @if (s.stationNo < d.train.stopCount) {
-                <option [ngValue]="s.stationNo">{{ s.stationNo }}. {{ s.code }} {{ s.name }}</option>
+                <option [ngValue]="s.stationNo">{{ s.stationNo }}. {{ stations.label(s.code, s.name) }}</option>
               }
             }
           </select>
@@ -42,7 +43,7 @@ import { Api, Forecast, TrainDetail, TrainSummary } from './api';
           <select name="target" [(ngModel)]="target">
             @for (s of d.stops; track s.stationNo) {
               @if (s.stationNo > current) {
-                <option [ngValue]="s.stationNo">{{ s.stationNo }}. {{ s.code }} {{ s.name }}</option>
+                <option [ngValue]="s.stationNo">{{ s.stationNo }}. {{ stations.label(s.code, s.name) }}</option>
               }
             }
           </select>
@@ -52,19 +53,23 @@ import { Api, Forecast, TrainDetail, TrainSummary } from './api';
 
       @if (forecast(); as f) {
         <section class="card forecast" aria-live="polite">
-          <h3>Delay at {{ f.targetStationCode }}</h3>
+          <h3>Delay at {{ f.targetStationCode ? stations.label(f.targetStationCode) : 'the chosen stop' }}</h3>
           <p class="big">
-            P50 {{ f.p50 | number: '1.0-0' }} min
+            Likely delay {{ f.p50 | number: '1.0-0' }} min
             @if (f.p90 !== null) {
-              <span>· P90 {{ f.p90 | number: '1.0-0' }} min</span>
+              <span>· Could be as high as {{ f.p90 | number: '1.0-0' }} min</span>
             }
           </p>
+          <p class="note"><strong>The forecast uses only what was known at that station.</strong></p>
           @if (f.source === 'fallback') {
             <p class="error">
               Model service unavailable. This is a fallback: the current delay carried forward, with P90 from history.
             </p>
           } @else {
-            <p class="note">From the model. Calibrated P90 covered 89.6% of test cases, just under its 90% target.</p>
+            <p class="note">
+              From the model. On test data the actual delay was at or below "could be as high as" in 89.6% of cases,
+              just under the 90% aimed for.
+            </p>
           }
           <p class="note">
             Carry-forward baseline {{ f.carryForward }} min · historical median
@@ -75,13 +80,13 @@ import { Api, Forecast, TrainDetail, TrainSummary } from './api';
 
       <table>
         <thead>
-          <tr><th>#</th><th>Station</th><th>Median delay (min)</th><th>P90 delay (min)</th><th>Runs</th></tr>
+          <tr><th>#</th><th>Station</th><th>Usual delay (median, min)</th><th>High delay (9 in 10 runs below, min)</th><th>Runs</th></tr>
         </thead>
         <tbody>
           @for (s of d.stops; track s.stationNo) {
             <tr>
               <td>{{ s.stationNo }}</td>
-              <td>{{ s.code }} {{ s.name }}</td>
+              <td>{{ stations.label(s.code, s.name) }}</td>
               <td>{{ s.medianDelay ?? '-' }}</td>
               <td>{{ s.p90Delay ?? '-' }}</td>
               <td>{{ s.historyRuns ?? 0 }}</td>
@@ -95,6 +100,7 @@ import { Api, Forecast, TrainDetail, TrainSummary } from './api';
 })
 export class TrainLookup {
   private readonly api = inject(Api);
+  readonly stations = inject(Stations);
   query = '';
   runDate = '2026-02-07';
   current = 1;

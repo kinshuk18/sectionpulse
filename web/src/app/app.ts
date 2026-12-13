@@ -18,7 +18,8 @@ import { DEMO } from './mode';
       <strong>SectionPulse</strong>
       @if (demo || auth.role()) {
         <nav>
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Bottlenecks</a>
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+          <a routerLink="/map" routerLinkActive="active">Map</a>
           <a routerLink="/summary" routerLinkActive="active">Summary</a>
           <a routerLink="/train" routerLinkActive="active">Train forecast</a>
           @if (!demo) {

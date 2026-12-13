@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Stations } from './stations';
 
 export interface DemoRun {
   date: string;
@@ -15,6 +16,16 @@ export interface DemoForecasts {
   testPeriod: string;
   test: { n: number; mae_model_p50: number; mae_carry_forward: number };
   runs: DemoRun[];
+}
+
+/** Earliest run first (then train number), so the page opens on a run picked by date, not by result. */
+export function byDate(runs: DemoRun[]): DemoRun[] {
+  return [...runs].sort((a, b) => a.date.localeCompare(b.date) || a.trainNo.localeCompare(b.trainNo));
+}
+
+/** Stops whose reported delay was at or below the "could be as high as" figure. */
+export function withinRange(run: DemoRun): { within: number; total: number } {
+  return { within: run.stops.filter((s) => s[4] <= s[3]).length, total: run.stops.length };
 }
 
 export function matching(runs: DemoRun[], query: string): DemoRun[] {
@@ -38,10 +49,15 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
           reported.
         </p>
         <p class="note">
-          On all {{ d.test.n | number }} test predictions the average error was
-          {{ d.test.mae_model_p50 | number: '1.2-2' }} min, against
-          {{ d.test.mae_carry_forward | number: '1.2-2' }} min for assuming the delay stays the same. The P90
-          figure covered 89.6% of test cases, just under its 90% target. One run here can be far from that.
+          On all {{ d.test.n | number }} test predictions the "likely delay" was off by
+          {{ d.test.mae_model_p50 | number: '1.2-2' }} min on average, against
+          {{ d.test.mae_carry_forward | number: '1.2-2' }} min for assuming the delay stays the same. The actual
+          delay was at or below "could be as high as" in 89.6% of test cases, just under the 90% aimed for. One run
+          here can be far from that.
+        </p>
+        <p class="note">
+          <strong>The forecast uses only what was known at that station.</strong> Later delays were not used to make
+          it. The page opens on the earliest run by date; the list is in date order.
         </p>
       </section>
       <form class="filters card">
@@ -62,15 +78,21 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
       @if (run(); as r) {
         <section class="card forecast">
           <h3>{{ r.trainNo }} {{ r.name }}, run of {{ r.date }}</h3>
-          <p>Forecast made at {{ r.current[1] }} (stop {{ r.current[0] }}), delay there {{ r.current[2] }} min.</p>
+          <p>
+            Forecast made at {{ stations.label(r.current[1]) }} (stop {{ r.current[0] }}), where the train was
+            {{ r.current[2] }} min late.
+          </p>
+          @if (range(); as k) {
+            <p class="big-ish"><strong>{{ k.within }} of {{ k.total }} stops fell within the range.</strong></p>
+          }
           <table>
             <thead>
-              <tr><th>Stop</th><th>P50</th><th>P90</th><th>Actual</th></tr>
+              <tr><th>Stop</th><th>Likely delay</th><th>Could be as high as</th><th>Actual</th></tr>
             </thead>
             <tbody>
               @for (s of r.stops; track s[0]) {
                 <tr>
-                  <td>{{ s[0] }}. {{ s[1] }}</td>
+                  <td>{{ s[0] }}. {{ stations.label(s[1]) }}</td>
                   <td>{{ s[2] | number: '1.0-0' }}</td>
                   <td>{{ s[3] | number: '1.0-0' }}</td>
                   <td [class.over]="s[4] > s[3]">{{ s[4] }}{{ s[4] > s[3] ? ' ▲' : '' }}</td>
@@ -78,7 +100,10 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
               }
             </tbody>
           </table>
-          <p class="note">Delay in minutes. ▲ marks a reported delay above the P90 figure.</p>
+          <p class="legend-line">
+            All figures are minutes late. <span class="over">▲</span> = actual was worse than our upper estimate
+            ("could be as high as"). Within the range means the actual was at or below that upper estimate.
+          </p>
         </section>
       }
     } @else if (!message()) {
@@ -87,14 +112,20 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
   `,
 })
 export class DemoRuns {
+  readonly stations = inject(Stations);
   readonly data = signal<DemoForecasts | null>(null);
   readonly query = signal('');
   readonly picked = signal<DemoRun | null>(null);
   readonly message = signal('');
-  readonly found = computed(() => matching(this.data()?.runs ?? [], this.query()));
+  readonly found = computed(() => matching(byDate(this.data()?.runs ?? []), this.query()));
   readonly run = computed(() => {
     const picked = this.picked();
     return picked && this.found().includes(picked) ? picked : (this.found()[0] ?? null);
+  });
+
+  readonly range = computed(() => {
+    const r = this.run();
+    return r ? withinRange(r) : null;
   });
 
   constructor() {

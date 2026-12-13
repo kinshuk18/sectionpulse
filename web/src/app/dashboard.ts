@@ -3,9 +3,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Bottleneck, DayPoint, RankingFilter } from './api';
 import { Auth } from './auth';
-import { BottleneckMap, drawable } from './bottleneck-map';
+import { BottleneckMap, LOSS_BANDS, drawable } from './bottleneck-map';
 import { DEMO } from './mode';
 import { SectionCard } from './section-card';
+import { Stations } from './stations';
 
 /** Mean minutes added per observation for each month, from the daily series. */
 export function monthly(days: DayPoint[]): { month: string; mean: number; observations: number }[] {
@@ -25,6 +26,13 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
   selector: 'app-dashboard',
   imports: [FormsModule, DecimalPipe, PercentPipe, BottleneckMap, SectionCard],
   template: `
+    <h2>Where do trains lose time?</h2>
+    <p class="lead">
+      Each line on the map joins two neighbouring stations. Its colour shows how many minutes a train lost there on
+      average: the darker the line, the more time lost. Click a line, or a name in the list below, to see that
+      stretch in detail.
+    </p>
+
     <form class="filters card" (ngSubmit)="load()">
       @if (!demo) {
         <label>From <input type="month" name="from" [(ngModel)]="filter.from" min="2025-02" max="2026-02" /></label>
@@ -42,8 +50,14 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
           </select>
         </label>
       }
-      <label>Min days <input type="number" name="minDays" [(ngModel)]="filter.minDays" [min]="demo ? 90 : 1" max="400" /></label>
-      <label>Rows <input type="number" name="limit" [(ngModel)]="filter.limit" min="1" max="500" /></label>
+      <label>Seen on at least … days
+        <input type="number" name="minDays" [(ngModel)]="filter.minDays" [min]="demo ? 90 : 1" max="400" />
+        <span class="help">Leaves out stretches with too few days of records to judge.</span>
+      </label>
+      <label>Show top … stretches
+        <input type="number" name="limit" [(ngModel)]="filter.limit" min="1" max="500" />
+        <span class="help">Ranked by how often the stretch lost time.</span>
+      </label>
       @if (!demo) {
         <label>List
           <select name="flagged" [(ngModel)]="filter.flagged">
@@ -58,7 +72,7 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
           train runs)
         </label>
       }
-      <button type="submit" [disabled]="busy()">Apply</button>
+      <button type="submit" [disabled]="busy()">Show</button>
       @if (auth.role() === 'CONTROLLER') {
         <button type="button" (click)="refresh()" [disabled]="busy()">Refresh ranking data</button>
       }
@@ -68,42 +82,52 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
     }
 
     <app-bottleneck-map [sections]="rows()" [selected]="selected()?.sectionId ?? null" (picked)="select($event)" />
+    <div class="legend" aria-label="Colour key">
+      <span>Average minutes lost per train:</span>
+      @for (b of bands; track b.label) {
+        <span class="key"><span class="swatch" [style.background]="b.colour"></span>{{ b.label }}</span>
+      }
+      <span class="key"><span class="swatch" style="background: #000"></span>selected</span>
+    </div>
     <p class="note">
-      Lines join the two stations directly; they are not track geometry.
-      {{ missing() }} of {{ rows().length }} listed sections have no coordinates and are not drawn.
+      Lines are drawn straight between the two stations; they do not follow the track.
+      {{ missing() }} of {{ rows().length }} listed stretches have no map position and are not drawn.
       @if (hidden()) {
         Also hidden for having under 100 train runs: {{ hidden() }}.
       }
-      Persistence is the share of days on which the section added delay. It says nothing about causes.
+      "Days it lost time" is the share of days on which trains lost time on that stretch. It says nothing about causes.
       @if (demo) {
-        Sections whose figures look like timetable or source-data artefacts are left out. This snapshot holds the
-        top 500 of the rest with 90+ days and 100+ train runs, over February 2025 to February 2026.
+        Stretches whose figures look like timetable or source-data errors are left out. This copy holds the top 500 of
+        the rest with 90+ days and 100+ train runs, over February 2025 to February 2026.
       } @else {
-        Sections whose figures look like timetable or source-data artefacts are listed separately.
+        Stretches whose figures look like timetable or source-data errors are listed separately.
       }
     </p>
 
     @if (selected(); as s) {
-      <section class="card">
-        <h3>{{ s.fromName ?? s.fromCode }} → {{ s.toName ?? s.toCode }}</h3>
+      <section class="card detail" id="section-detail">
+        <div class="detail-head">
+          <h3>{{ stations.label(s.fromCode, s.fromName) }} → {{ stations.label(s.toCode, s.toName) }}</h3>
+          <button type="button" (click)="close()">Close</button>
+        </div>
         <app-section-card [from]="s.fromCode" [to]="s.toCode" />
-        <h3>{{ s.fromCode }} → {{ s.toCode }}: mean minutes added by month</h3>
+        <h4>Average minutes lost per train, by month</h4>
         @for (m of months(); track m.month) {
           <div class="bar-row">
             <span>{{ m.month }}</span>
             <span class="bar" [class.negative]="m.mean < 0" [style.width.px]="barWidth(m.mean)"></span>
-            <span>{{ m.mean | number: '1.1-1' }} min (n={{ m.observations }})</span>
+            <span>{{ m.mean | number: '1.1-1' }} min ({{ m.observations | number }} train runs)</span>
           </div>
         }
-        <p class="note">The monthly figures include runs for which this section ends the journey.</p>
+        <p class="note">The monthly figures include runs for which this stretch ends the journey.</p>
       </section>
     }
 
     <table>
       <thead>
         <tr>
-          <th>#</th><th>Section</th>@if (!demo) {<th>Zone</th>}<th>Persistence</th><th>Mean added (min)</th>
-          <th>Days</th><th>Observations</th>@if (!demo) {<th>Cluster</th><th>Flag</th>}
+          <th>#</th><th>Stretch (from → to)</th>@if (!demo) {<th>Zone</th>}<th>Days it lost time</th>
+          <th>Minutes lost per train</th><th>Days seen</th><th>Train runs</th>@if (!demo) {<th>Cluster</th><th>Flag</th>}
         </tr>
       </thead>
       <tbody>
@@ -111,8 +135,9 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
           <tr [class.selected]="selected()?.sectionId === s.sectionId">
             <td>{{ i + 1 }}</td>
             <td>
-              <button type="button" class="link" (click)="select(s)">{{ s.fromCode }} → {{ s.toCode }}</button>
-              <div class="note">{{ s.fromName }} → {{ s.toName }}</div>
+              <button type="button" class="link" (click)="select(s)" [attr.aria-expanded]="selected()?.sectionId === s.sectionId">
+                {{ stations.label(s.fromCode, s.fromName) }} → {{ stations.label(s.toCode, s.toName) }}
+              </button>
             </td>
             @if (!demo) {
               <td>{{ s.zone }}</td>
@@ -120,7 +145,7 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
             <td>{{ s.persistence | percent: '1.0-1' }}</td>
             <td>{{ s.meanDelayAdded | number: '1.1-1' }}</td>
             <td>{{ s.days }}</td>
-            <td>{{ s.observations }}</td>
+            <td>{{ s.observations | number }}</td>
             @if (!demo) {
               <td>{{ s.cluster ?? '-' }}</td>
             }
@@ -129,7 +154,7 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
             }
           </tr>
         } @empty {
-          <tr><td colspan="9">{{ busy() ? 'Loading…' : 'No sections match.' }}</td></tr>
+          <tr><td colspan="9">{{ busy() ? 'Loading…' : 'No stretches match.' }}</td></tr>
         }
       </tbody>
     </table>
@@ -138,7 +163,9 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
 export class Dashboard {
   private readonly api = inject(Api);
   readonly auth = inject(Auth);
+  readonly stations = inject(Stations);
   readonly demo = DEMO;
+  readonly bands = LOSS_BANDS;
 
   filter: RankingFilter = { from: '2025-02', to: '2026-02', zone: '', minDays: DEMO ? SMALL_SAMPLE.days : 30, limit: 50, flagged: false };
   hideSmall = true;
@@ -177,8 +204,15 @@ export class Dashboard {
     });
   }
 
+  /** Opens the stretch, or closes it when it is already open. Only one is open at a time. */
   select(s: Bottleneck): void {
+    if (this.selected()?.sectionId === s.sectionId) {
+      this.close();
+      return;
+    }
     this.selected.set(s);
+    // bring the details into view, which matters most after a click on the map
+    setTimeout(() => document.getElementById('section-detail')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
     this.days.set([]);
     this.api.series(s.sectionId).subscribe({
       next: (series) => {
@@ -186,6 +220,11 @@ export class Dashboard {
       },
       error: () => this.message.set('Could not load the section history.'),
     });
+  }
+
+  close(): void {
+    this.selected.set(null);
+    this.days.set([]);
   }
 
   barWidth(mean: number): number {

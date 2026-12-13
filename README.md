@@ -4,7 +4,7 @@
 
 The demo is a fixed snapshot of this project's outputs, with no login and no server. The full system (Oracle database, secured API, monitoring) runs with `docker compose` (see [How to run it](#how-to-run-it)).
 
-![Public demo](docs/img/demo.png)
+![Public demo: home page](docs/img/home-desktop.png)
 
 ## In plain words
 
@@ -72,7 +72,7 @@ Only sections not flagged as suspect are counted here (27,431 of them). "Added m
 
 **Section card.** Selecting a section shows one sentence (average minutes lost, share of days, trains observed) and a day-by-day chart. There is no card under 90 days or 100 train runs: 26,228 sections have one and 1,203 do not.
 
-![Summary page](docs/img/summary.png)
+![Summary page](docs/img/summary-desktop.png)
 
 For a one-page explanation see [docs/HANDOUT.md](docs/HANDOUT.md); for a short demonstration, [docs/DEMO.md](docs/DEMO.md).
 
@@ -95,9 +95,11 @@ flowchart LR
 
 ## Screenshots
 
-![Bottleneck map and ranked sections](docs/img/bottlenecks.png)
+![Map of stretches, coloured by minutes lost per train](docs/img/map-desktop.png)
 
-![Train forecast with P50 and P90](docs/img/forecast.png)
+![Train forecast: likely delay and how high it could be, against what happened](docs/img/forecast-desktop.png)
+
+Phone-width screenshots are in [docs/img](docs/img). They come from `scripts/ui_review.py`, which also checks for console errors, failed requests and text running off the page.
 
 ## How to run it
 

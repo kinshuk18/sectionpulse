@@ -1,40 +1,68 @@
-import { Component, ElementRef, OnDestroy, afterNextRender, effect, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import * as L from 'leaflet';
 import { Bottleneck } from './api';
+import { Stations } from './stations';
 
-export function persistenceColour(p: number): string {
-  if (p >= 0.9) return '#b30000';
-  if (p >= 0.75) return '#e34a33';
-  if (p >= 0.5) return '#fc8d59';
-  return '#4575b4';
+/** Colour bands for the average minutes a train lost on a stretch. The legend is drawn from this list. */
+export const LOSS_BANDS = [
+  { from: 20, label: '20 min or more', colour: '#7f0000' },
+  { from: 12, label: '12 to 20 min', colour: '#d73027' },
+  { from: 8, label: '8 to 12 min', colour: '#f46d43' },
+  { from: -Infinity, label: 'under 8 min', colour: '#fdae61' },
+];
+
+export function lossColour(minutesPerTrain: number): string {
+  return LOSS_BANDS.find((b) => minutesPerTrain >= b.from)!.colour;
 }
 
 export function drawable(s: Bottleneck): boolean {
   return s.fromLat != null && s.fromLon != null && s.toLat != null && s.toLon != null;
 }
 
+/** Mainland India, so that the first view is the whole railway network. */
+const INDIA: L.LatLngBoundsExpression = [
+  [8, 68.5],
+  [33, 97],
+];
+
 @Component({
   selector: 'app-bottleneck-map',
-  template: `<div #host class="map" aria-label="Map of ranked sections"></div>`,
+  template: `<div #host class="map" role="region" aria-label="Map of stretches between stations"></div>`,
 })
 export class BottleneckMap implements OnDestroy {
   readonly sections = input.required<Bottleneck[]>();
   readonly selected = input<number | null>(null);
   readonly picked = output<Bottleneck>();
 
+  private readonly stations = inject(Stations);
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   private readonly ready = signal(false);
   private map?: L.Map;
   private layer = L.layerGroup();
-  private fitted?: Bottleneck[];
 
   constructor() {
     afterNextRender(() => {
-      this.map = L.map(this.host().nativeElement).setView([22.5, 80], 5);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap contributors',
+      this.map = L.map(this.host().nativeElement, {
+        minZoom: 4,
+        maxBounds: [
+          [-5, 55],
+          [45, 110],
+        ],
+        // canvas with a wide click margin, so that thin lines are still easy to click or tap
+        renderer: L.canvas({ tolerance: 8 }),
+      });
+      // whole zoom levels only (fractional ones leave seams between tiles): zoom 5 on wide screens, else fit
+      const el = this.host().nativeElement;
+      if (el.clientWidth >= 900 && el.clientHeight >= 560) this.map.setView([22.8, 82.5], 5);
+      else this.map.fitBounds(INDIA);
+      // Esri World Light Gray: English labels, free to use with attribution, no key. (CARTO tiles now
+      // answer "API key required".) The labels are a separate layer drawn on top of the plain base.
+      const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+      L.tileLayer(esri + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16,
+        attribution: 'Basemap &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
       }).addTo(this.map);
+      L.tileLayer(esri + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(this.map);
       this.layer.addTo(this.map);
       this.ready.set(true);
     });
@@ -45,24 +73,25 @@ export class BottleneckMap implements OnDestroy {
 
   private draw(sections: Bottleneck[], selected: number | null): void {
     this.layer.clearLayers();
-    const bounds: L.LatLngTuple[] = [];
+    let chosenLine: L.Polyline | undefined;
     for (const s of sections.filter(drawable)) {
       const ends: L.LatLngTuple[] = [
         [s.fromLat!, s.fromLon!],
         [s.toLat!, s.toLon!],
       ];
-      bounds.push(...ends);
       const chosen = s.sectionId === selected;
-      const style = { color: chosen ? '#000' : persistenceColour(s.persistence), weight: chosen ? 8 : 5 };
-      const label = `${s.fromCode} → ${s.toCode}: adds delay on ${Math.round(s.persistence * 100)}% of ${s.days} days`;
-      L.polyline(ends, style).bindTooltip(label).on('click', () => this.picked.emit(s)).addTo(this.layer);
-      L.circleMarker(ends[1], { ...style, radius: 4 }).addTo(this.layer);
+      const line = L.polyline(ends, {
+        color: chosen ? '#000' : lossColour(s.meanDelayAdded),
+        weight: chosen ? 5 : 2.5,
+        opacity: 0.9,
+      });
+      const label =
+        `${this.stations.label(s.fromCode, s.fromName)} → ${this.stations.label(s.toCode, s.toName)}: ` +
+        `${s.meanDelayAdded.toFixed(1)} min lost per train on average. Click for details.`;
+      line.bindTooltip(label, { sticky: true }).on('click', () => this.picked.emit(s)).addTo(this.layer);
+      if (chosen) chosenLine = line;
     }
-    // move the view when the result set changes, not on every selection
-    if (bounds.length && this.fitted !== sections) {
-      this.map!.fitBounds(bounds, { padding: [20, 20] });
-      this.fitted = sections;
-    }
+    chosenLine?.bringToFront();
   }
 
   ngOnDestroy(): void {

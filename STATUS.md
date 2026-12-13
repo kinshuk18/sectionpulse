@@ -1,29 +1,29 @@
-# STATUS (public demo live; 2026-12-13)
+# STATUS (plain-language UI for non-technical officers; 2026-12-13)
 
 ## Done
-- Demo: https://kinshuk18.github.io/sectionpulse/ (GitHub Pages, workflow pages.yml). CI and pages green.
-- scripts/export_demo.py -> web/public/demo/: 500 sections, 507 cards, 200 test runs, 2,847 forecasts, 2.67 MB.
-- Angular `demo` configuration: no login, banner, no zone view, checked at 390 px width.
-- Earlier: summary page, section cards, forecast (test MAE 16.27 vs 22.93), Oracle + PL/SQL, secured API.
+- Demo: https://kinshuk18.github.io/sectionpulse/ (Pages, workflow pages.yml). Every change is in both builds.
+- New Home tab first: the problem, how to read each tab, possible uses, what this is not, with RTIS data.
+- Map: Esri light-grey basemap with English labels; title and one-line key; thin lines coloured by minutes
+  lost per train, with a legend; no dots; click a line to open its card; plain filter labels with help text.
+- Cards: only one open at a time; a second click or Close hides it (ui.spec.ts tests Summary and Map).
+- Full station names with the code in brackets (scripts/export_station_names.py -> station-names.json).
+- Forecast: "Likely delay" / "Could be as high as", ▲ legend, "X of Y stops fell within the range",
+  earliest run first, "uses only what was known at that station".
+- Summary: plain opening sentence, totals in hours and minutes, both columns explained.
+- scripts/ui_review.py: screenshots at 1440 and 390 px plus checks; 0 problems; images in docs/img.
 
 ## Broken / limits
-- Demo is a fixed snapshot: full year only, no date or zone filter, past runs instead of a live forecast.
-- Demo data changes only when the script is re-run and committed. Wide tables scroll on phones.
-- Full system: zone view very partial; P90 under 90% on test; one winter test period; no TLS or token
-  revocation; 870 stations unmapped; load p95 not re-run since the summary change.
+- Demo is a fixed snapshot. Full system limits unchanged (zone view partial, P90 under 90%, no TLS).
+- Full app checked by unit tests and build only; screenshots are of the demo build.
 
 ## Decisions (taken without asking)
-- Demo sections: not flagged, 90+ days and 100+ train runs, top 500 by persistence.
-- Forecast runs: random (seed 7) from test runs with 5+ stops; forecast made at a random first-half stop;
-  suspect readings not filtered out, so the sample is not picked to look good.
-- The snapshot includes reported delays for those 200 runs (a small excerpt of the scraped data, needed
-  to show actuals). README wording changed to say so. Remove forecasts.json if that is not wanted.
-- Hash URLs (#/summary) so that reload works on Pages. Normal build leaves the snapshot files out.
-- NOTES.md is gitignored, so its new section is local only.
+- CARTO tiles now answer "API key required", so the basemap is Esri World Light Gray (free, with attribution).
+- No public URL for the CRIS "mid-section detention" use case was found: Home names it, links cris.org.in.
+- "Within the range" = actual at or below "could be as high as" (the forecast has no lower bound).
+- Colour bands 8 / 12 / 20 min, near the quartiles of the 500 demo stretches (7.1 / 9.1 / 12.8).
+- Card sentences keep their numbers; only the station names in them are rewritten in full.
+- station-names.json holds only code and name from station_full_names.csv (no zone or address).
+- Run ui_review.py with UI_REVIEW_CHROME set when the installed Playwright browser build differs.
 
-## Run
-- Full system: docker compose up -d --build (UI :4200). Grafana :3000 clashes with a local open-webui.
-- Demo locally: cd web; npx ng serve --configuration development,demo (or build production,demo).
-- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, ml.officer_views, export_demo.
 ## Next
-- Rehearse docs/DEMO.md; decide on a better zone source; resume bullets from reports/.
+- Rehearse docs/DEMO.md (updated for Home and Map); resume bullets from reports/.

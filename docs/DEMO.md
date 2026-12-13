@@ -2,16 +2,17 @@
 
 **Public demo (no setup):** https://kinshuk18.github.io/sectionpulse/ is a read-only snapshot with no login, no zone view and past test runs in place of the live forecast. The full system (Oracle, secured API, monitoring) runs with `docker compose`; the script below is for that.
 
-**Before starting:** run `docker compose up -d --build web` (starts only what the demo needs), open `http://localhost:4200`, sign in as `viewer`, and keep the Summary page open once so that it is loaded. The map background needs an internet connection.
+**Before starting:** run `docker compose up -d --build web` (starts only what the demo needs), open `http://localhost:4200`, sign in as `viewer` (the app opens on **Home**), and open the Summary page once so that it is loaded. The map background needs an internet connection.
 
 ## Click by click
 
 | Time | Click | Say |
 |---|---|---|
-| 0:00 | Stay on **Bottlenecks** | "This is public train-running data for one year. It is not official railway data. Each line is a stretch between two stops that often adds delay." |
-| 0:20 | Click the first section in the table (**JSG → ROU**) | "One sentence: on average a train lost 43.8 minutes here, on 100% of 365 days, from 3,100 train runs. The chart is the same, day by day." |
+| 0:00 | Stay on **Home** | "One year of public train-running records. Not official railway data, and it records delays, not causes. This page says what each tab shows." |
+| 0:15 | Click **Map** | "Each line joins two neighbouring stations. The darker the line, the more minutes a train lost there on average." |
+| 0:25 | Click the first stretch in the list (**Jharsuguda Jn (JSG) → Rourkela (ROU)**), or its line on the map | "One sentence: on average a train lost 43.8 minutes here, on 100% of 365 days, from 3,100 train runs. The chart is the same, day by day. Close hides it." |
 | 0:45 | Click **Summary** at the top | "Is the loss in a few places? No. The top 10 stretches hold only 1.6% of the added minutes, the top 20 only 2.8%." |
-| 1:05 | Click **Show card** on the first row | "The largest total is Kharagpur to Santragachi: 40.7 minutes per train. It is a busy stretch, which adds to its total." |
+| 1:05 | Click **Show card** under the first stretch | "The largest total is Kharagpur to Santragachi: 40.7 minutes per train. It is a busy stretch, which adds to its total." |
 | 1:20 | Scroll to **Which months are worst** | "For the top 10, December was the worst month. This is a pattern, not a cause." |
 | 1:35 | Scroll to **Railway zones** | "This view is partial. Many stations have no zone in the public list, so only 1 of the top 20 stretches appears. I would not compare zones on it." |
 | 1:50 | Stay | "With RTIS data we could see where inside a stretch a train waited. This tool shows where to look, not why." |

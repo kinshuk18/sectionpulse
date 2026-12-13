@@ -19,7 +19,7 @@ select { max-width: 20rem; }
 button { background: #1d5b86; color: #fff; border-color: #1d5b86; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
 button.link { background: none; border: 0; padding: 0; color: #1d5b86; text-decoration: underline; }
-.map { height: 460px; border: 1px solid #dde1e6; border-radius: 6px; }
+.map { height: 600px; border: 1px solid #dde1e6; border-radius: 6px; }
 table { width: 100%; border-collapse: collapse; background: #fff; }
 th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #e3e6ea; vertical-align: top; }
 tr.selected { background: #fff3d6; }
@@ -42,13 +42,36 @@ label.check { flex-direction: row; align-items: center; max-width: 16rem; }
 @media (max-width: 700px) { #months .bar-row { grid-template-columns: 8rem 1fr; } }
 @media (max-width: 700px) {
   table { display: block; overflow-x: auto; }
+  /* the summary table fits a phone without sideways scrolling */
+  #concentration table { display: table; table-layout: fixed; font-size: 13px; }
+  #concentration th:first-child { width: 46%; }
+  #concentration td, #concentration th { padding: .35rem .3rem; overflow-wrap: anywhere; }
+  #concentration th { overflow-wrap: normal; hyphens: auto; font-size: 12px; }
   .bar-row { grid-template-columns: 4.5rem 1fr; }
 }
+
+/* plain-language layout */
+h2 { margin: .4rem 0 .5rem; font-size: 1.45rem; color: #14324a; }
+h4 { margin: 1rem 0 .4rem; }
+.lead { font-size: 1.1rem; max-width: 60rem; margin: .2rem 0 1rem; }
+.home ul { padding-left: 1.2rem; margin: .4rem 0; }
+.home li { margin-bottom: .45rem; }
+.help { font-size: 12px; color: #666; max-width: 14rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; font-size: 13px; margin: .5rem 0; }
+.legend .key { display: inline-flex; align-items: center; gap: .35rem; }
+.swatch { display: inline-block; width: 22px; height: 4px; border-radius: 2px; }
+.detail-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.detail-head h3 { margin: 0 0 .5rem; }
+.card-row td { background: #fbfbfc; }
+.card-row button { margin-top: .5rem; }
+td.over, .legend-line .over { color: #a30000; font-weight: 600; }
+.legend-line { font-size: 14px; background: #f6f7f9; padding: .5rem .7rem; border-radius: 4px; }
+.big-ish { font-size: 1.15rem; margin: .4rem 0; }
+.leaflet-container { font: inherit; }
 
 /* public demo only */
 .demo-banner { background: #fff3d6; border-bottom: 1px solid #e0c074; padding: .5rem 1.2rem; font-size: 13px;
   text-align: center; }
-.demo td.over { color: #a30000; font-weight: 600; }
 .demo .forecast table td, .demo .forecast table th { padding: .35rem .4rem; }
 @media (max-width: 700px) {
   .demo header { gap: .5rem; padding: .6rem .8rem; }
@@ -63,6 +86,7 @@ label.check { flex-direction: row; align-items: center; max-width: 16rem; }
   .demo .bar-row > .bar { grid-column: 1 / -1; grid-row: 2; max-width: 100%; }
   /* a card opened inside the wide table stays within the screen */
   .demo td app-section-card { display: block; position: sticky; left: 0; width: calc(100vw - 3.8rem); }
+  .demo #concentration td app-section-card { position: static; width: auto; }
   .demo th, .demo td { padding: .35rem .4rem; }
   .demo .sentence { font-size: 1rem; }
 }

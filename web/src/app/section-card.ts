@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Api, CardDay, SectionCardData } from './api';
+import { Stations } from './stations';
 
 export const CHART_HEIGHT = 80;
 
@@ -32,7 +33,7 @@ export function bars(days: CardDay[]) {
   selector: 'app-section-card',
   template: `
     @if (card(); as c) {
-      <p class="sentence">{{ c.sentence }}</p>
+      <p class="sentence">{{ sentence() }}</p>
       <svg
         class="days"
         [attr.viewBox]="'0 0 ' + chart().width + ' 80'"
@@ -62,6 +63,16 @@ export class SectionCard {
   private readonly api = inject(Api);
   readonly card = signal<SectionCardData | null>(null);
   readonly message = signal('');
+  private readonly stations = inject(Stations);
+  /** The sentence from the data, with the station names written out in full: "Between X and Y, ..." */
+  readonly sentence = computed(() => {
+    const text = this.card()?.sentence ?? '';
+    const m = /^Between (.+?) and (.+?), /.exec(text);
+    if (!m) return text;
+    const from = this.stations.label(this.from(), m[1]);
+    const to = this.stations.label(this.to(), m[2]);
+    return `Between ${from} and ${to}, ` + text.slice(m[0].length);
+  });
   readonly chart = computed(() => bars(this.card()?.daily ?? []));
 
   constructor() {

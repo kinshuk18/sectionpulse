@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Auth, bearerInterceptor } from './auth';
-import { drawable, persistenceColour } from './bottleneck-map';
+import { drawable, lossColour } from './bottleneck-map';
 import { Dashboard, monthly } from './dashboard';
 import { bars, SectionCard } from './section-card';
 import { TrainLookup } from './train-lookup';
@@ -46,8 +46,9 @@ describe('auth', () => {
 });
 
 describe('helpers', () => {
-  it('colours by persistence and needs both ends to draw', () => {
-    expect(persistenceColour(0.95)).not.toBe(persistenceColour(0.4));
+  it('colours by minutes lost per train and needs both ends to draw', () => {
+    expect(lossColour(25)).not.toBe(lossColour(5));
+    expect(lossColour(12)).toBe(lossColour(19.9));
     expect(drawable({ fromLat: 1, fromLon: 2, toLat: null, toLon: 3 } as never)).toBe(false);
   });
 
@@ -79,11 +80,11 @@ describe('dashboard', () => {
     ]);
     await fixture.whenStable();
     const text = fixture.nativeElement.textContent;
-    expect(text).toContain('AAA → BBB');
+    expect(text).toContain('A (AAA) → B (BBB)');
     expect(text).toContain('180');
-    expect(text).not.toContain('CCC → DDD');
+    expect(text).not.toContain('(CCC)');
     expect(text).toContain('under 100 train runs: 1.');
-    expect(text).toContain('1 of 1 listed sections have no coordinates');
+    expect(text).toContain('1 of 1 listed stretches have no map position');
     expect(text).not.toContain('Refresh ranking data');
 
     const view = fixture.componentInstance;
