@@ -21,6 +21,7 @@ jobs:
       - run: pip install -r etl/requirements.txt -r ml/requirements.txt -r db/requirements.txt
       - run: python -m pytest etl/tests ml/tests scripts/tests
       - run: python -m scripts.check_tracked
+      - run: python -m scripts.check_doc_numbers --all
 
   java:   # JUnit and REST Assured against a real Oracle Free container
     runs-on: ubuntu-24.04
