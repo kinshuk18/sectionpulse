@@ -1,5 +1,7 @@
 # Independent review (final, 13 Dec 2026)
 
+Final pass (13 Dec, afternoon): forecast default run and the "2,000 stretches reach half" figure re-verified from full data (`scripts/check_half.py`); sort order moved into the PL/SQL package; compose refuses placeholder passwords; all tests, the number check, the live role check and the UI review (local and live, 1440 and 390 px) pass.
+
 A sceptical second pass over leakage, figures and security, assuming the earlier review (Phase 7) could be wrong. Each finding is marked **fixed** (changed and re-tested in this pass or in Phase 7) or **open** (known, not fixed).
 
 ## 1. Leakage
