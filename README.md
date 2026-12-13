@@ -67,6 +67,8 @@ flowchart LR
 
 ## How to run it
 
+The raw dataset is not redistributed, because no licence is stated: download it yourself from Kaggle. This repository holds only code and aggregate results (`reports/*.json`, query plans, screenshots), never raw rows, processed data or trained models.
+
 Needs Docker, Python, Java (versions in [docs/DATA.md](docs/DATA.md) and [docs/API.md](docs/API.md)), the four Kaggle CSV files and `stations.json` from datameet/railways in `data/raw/`, and a `.env` copied from `.env.example` with your own passwords.
 
 Build the data and models once (do not run this while the Docker stack is up):
