@@ -1,0 +1,83 @@
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Api, CardDay, SectionCardData } from './api';
+
+export const CHART_HEIGHT = 80;
+
+/** One bar per calendar day, so that days without a train stay as gaps. */
+export function bars(days: CardDay[]) {
+  if (!days.length) return { bars: [], width: 1, zero: CHART_HEIGHT, max: 0, min: 0 };
+  const at = (d: CardDay) => Math.round(Date.parse(d.date) / 86_400_000);
+  const first = Math.min(...days.map(at));
+  const values = days.map((d) => d.minutesPerTrainRun);
+  const max = Math.max(0, ...values);
+  const min = Math.min(0, ...values);
+  const scale = CHART_HEIGHT / (max - min || 1);
+  const zero = max * scale;
+  return {
+    bars: days.map((d) => ({
+      x: at(d) - first,
+      y: d.minutesPerTrainRun >= 0 ? zero - d.minutesPerTrainRun * scale : zero,
+      height: Math.abs(d.minutesPerTrainRun) * scale,
+      lost: d.minutesPerTrainRun >= 0,
+      label: `${d.date}: ${d.minutesPerTrainRun.toFixed(1)} min, ${d.trainRuns} train runs`,
+    })),
+    width: Math.max(...days.map(at)) - first + 1,
+    zero,
+    max,
+    min,
+  };
+}
+
+@Component({
+  selector: 'app-section-card',
+  template: `
+    @if (card(); as c) {
+      <p class="sentence">{{ c.sentence }}</p>
+      <svg
+        class="days"
+        [attr.viewBox]="'0 0 ' + chart().width + ' 80'"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Minutes lost per train, day by day"
+      >
+        @for (b of chart().bars; track b.x) {
+          <rect [attr.x]="b.x" [attr.y]="b.y" width="1" [attr.height]="b.height" [class.gain]="!b.lost">
+            <title>{{ b.label }}</title>
+          </rect>
+        }
+      </svg>
+      <p class="note">
+        Each bar is one day: average minutes lost per train, from {{ c.daily[0]?.date }} to
+        {{ c.daily[c.daily.length - 1]?.date }}. Tallest bar {{ chart().max.toFixed(0) }} min. Bars below the
+        line are days when trains made up time. A pattern, not a cause. Scraped public data, not official.
+      </p>
+    } @else if (message()) {
+      <p class="note">{{ message() }}</p>
+    }
+  `,
+})
+export class SectionCard {
+  readonly from = input.required<string>();
+  readonly to = input.required<string>();
+  private readonly api = inject(Api);
+  readonly card = signal<SectionCardData | null>(null);
+  readonly message = signal('');
+  readonly chart = computed(() => bars(this.card()?.daily ?? []));
+
+  constructor() {
+    effect((onCleanup) => {
+      this.card.set(null);
+      this.message.set('Loading…');
+      const call = this.api.card(this.from(), this.to()).subscribe({
+        next: (c) => this.card.set(c),
+        error: (e) =>
+          this.message.set(
+            e.status === 404
+              ? 'No summary for this section: its figures are flagged as suspect, or there are too few observations.'
+              : 'Could not load the summary.',
+          ),
+      });
+      onCleanup(() => call.unsubscribe());
+    });
+  }
+}

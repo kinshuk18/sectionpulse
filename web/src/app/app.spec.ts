@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Auth, bearerInterceptor } from './auth';
 import { drawable, persistenceColour } from './bottleneck-map';
 import { Dashboard, monthly } from './dashboard';
+import { bars, SectionCard } from './section-card';
 import { TrainLookup } from './train-lookup';
 
 const later = () => new Date(Date.now() + 3_600_000).toISOString();
@@ -68,13 +69,20 @@ describe('dashboard', () => {
       {
         sectionId: 1, fromCode: 'AAA', toCode: 'BBB', fromName: 'A', toName: 'B', zone: 'CR',
         fromLat: null, fromLon: null, toLat: null, toLon: null,
-        days: 40, observations: 80, persistence: 1, meanDelayAdded: 5, cluster: null, artefact: null,
+        days: 100, observations: 180, persistence: 1, meanDelayAdded: 5, cluster: null, artefact: null,
+      },
+      {
+        sectionId: 2, fromCode: 'CCC', toCode: 'DDD', fromName: 'C', toName: 'D', zone: 'CR',
+        fromLat: null, fromLon: null, toLat: null, toLon: null,
+        days: 95, observations: 99, persistence: 1, meanDelayAdded: 5, cluster: null, artefact: null,
       },
     ]);
     await fixture.whenStable();
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('AAA → BBB');
-    expect(text).toContain('80');
+    expect(text).toContain('180');
+    expect(text).not.toContain('CCC → DDD');
+    expect(text).toContain('under 100 train runs: 1.');
     expect(text).toContain('1 of 1 listed sections have no coordinates');
     expect(text).not.toContain('Refresh ranking data');
 
@@ -108,5 +116,40 @@ describe('train lookup', () => {
     });
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('This is a fallback');
+  });
+});
+
+describe('section card', () => {
+  it('leaves a gap for a day without a train', () => {
+    const chart = bars([
+      { date: '2025-05-01', trainRuns: 1, minutesPerTrainRun: 10 },
+      { date: '2025-05-03', trainRuns: 1, minutesPerTrainRun: -10 },
+    ]);
+    expect(chart.bars.map((b) => [b.x, b.lost])).toEqual([
+      [0, true],
+      [2, false],
+    ]);
+    expect(chart.width).toBe(3);
+  });
+
+  it('shows the sentence, or says why there is none', async () => {
+    const http = configure();
+    const fixture = TestBed.createComponent(SectionCard);
+    fixture.componentRef.setInput('from', 'AAA');
+    fixture.componentRef.setInput('to', 'BBB');
+    TestBed.tick();
+    http.expectOne('/api/insights/cards/AAA/BBB').flush({
+      sentence: 'Between A and B, a train lost 5.0 minutes on average.',
+      daily: [{ date: '2025-05-01', trainRuns: 2, minutesPerTrainRun: 5 }],
+    });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('lost 5.0 minutes');
+    expect(fixture.nativeElement.querySelectorAll('rect').length).toBe(1);
+
+    fixture.componentRef.setInput('to', 'CCC');
+    TestBed.tick();
+    http.expectOne('/api/insights/cards/AAA/CCC').flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('No summary for this section');
   });
 });

@@ -5,6 +5,8 @@ spring:
     username: ${APP_USER}_test
     password: ${APP_USER_PASSWORD}
 sectionpulse:
+  insights:
+    dir: src/test/resources/insights
   jwt:
     secret: integration-test-secret-0123456789abcdef
     ttl-minutes: 15

@@ -169,6 +169,27 @@ class ApiIT {
     }
 
     @Test
+    void summariesComeFromTheReportsAndNeedAToken() {
+        given().get("/api/insights/concentration").then().statusCode(401);
+        as("viewer").get("/api/insights/concentration").then().statusCode(200).body("top_10.share", is(0.25f));
+        as("viewer").get("/api/insights/zones").then().statusCode(200).body("sections_left_out", is(1));
+        as("viewer").get("/api/insights/months").then().statusCode(200).body("label", is("Pattern, not cause."));
+    }
+
+    @Test
+    void sectionCardHasOnePlainSentenceAndDailyFigures() {
+        as("viewer").get("/api/insights/cards/AAA/BBB").then().statusCode(200)
+                .body("sentence", is("Between ALPHA and BETA, a train lost 5.0 minutes on average; delay was "
+                        + "added on 99% of 120 days, based on 1,500 train runs by 7 different trains."))
+                .body("daily", hasSize(40)).body("daily[0].trainRuns", is(2))
+                .body("daily[0].minutesPerTrainRun", is(5.0f));
+        // in the database but with no card: too small a sample, or flagged
+        as("viewer").get("/api/insights/cards/BBB/CCC").then().statusCode(404);
+        as("viewer").get("/api/insights/cards/CCC/AAA").then().statusCode(404);
+        as("viewer").get("/api/insights/cards/aaa/BBB").then().statusCode(400);
+    }
+
+    @Test
     void trainLookup() {
         as("viewer").get("/api/trains/00961").then().statusCode(200)
                 .body("train.name", is("TEST EXPRESS")).body("stops.code", contains("AAA", "BBB", "CCC"));

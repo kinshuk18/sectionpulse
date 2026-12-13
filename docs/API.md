@@ -10,8 +10,12 @@ Data is scraped third-party public data, not official CRIS/NTES/RTIS data.
 | GET `/api/zones` | VIEWER, CONTROLLER | JPA |
 | GET `/api/sections/{id}/series?from=&to=` | VIEWER, CONTROLLER | JPA |
 | GET `/api/trains?q=`, `/api/trains/{trainNo}` | VIEWER, CONTROLLER | JPA |
+| GET `/api/insights/concentration`, `/zones`, `/months` | VIEWER, CONTROLLER | `reports/officer_views.json` |
+| GET `/api/insights/cards/{from}/{to}` | VIEWER, CONTROLLER | `reports/section_cards.json` plus daily figures from Oracle; 404 if flagged or under 90 days / 100 train runs |
 | POST `/api/forecast` | VIEWER, CONTROLLER | model service; fallback if it fails |
 | POST `/api/admin/refresh` | CONTROLLER | `pkg_bottleneck.refresh_all` |
+
+**Summaries:** credible (not flagged) sections only, written by `python -m ml.officer_views` and read when the API starts, so restart it after rebuilding them. `INSIGHTS_DIR` sets the folder.
 
 **Fallback:** if the model service does not answer (connect 200 ms, read 500 ms), the response says `"source": "fallback"`, P50 is the current delay carried forward, and P90 is the larger of that and the historical P90.
 

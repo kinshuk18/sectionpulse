@@ -42,6 +42,34 @@ Trained on February to November 2025, tuned on December 2025, and scored once on
 
 A stretch is flagged when most of its added minutes sit next to a suspect reading, or when it adds nearly the same large amount every day. Flagged stretches are listed separately and never mixed into the main ranking. Not flagged does not mean proven. Evidence: [docs/DATA.md](docs/DATA.md#are-the-top-bottlenecks-real).
 
+## Summaries for a quick look
+
+Only sections not flagged as suspect are counted here (27,431 of them). "Added minutes" means delay added on a section, summed over every train run, less any time made up. Every figure is from `reports/officer_views.json` (`python -m ml.officer_views`).
+
+**Lost time is spread widely.** The top 10 sections hold 1.6% of all added minutes (48,537 train runs) and the top 20 hold 2.8% (134,160 train runs). It takes 2,000 sections to reach half, out of 17,112 that add delay on balance.
+
+| Top sections by added minutes | Minutes per train | Train runs |
+|---|---|---|
+| KHARAGPUR JN → SANTRAGACHI JN | 40.7 | 5,743 |
+| CHAKRADHARPUR → TATANAGAR JN | 76.6 | 2,648 |
+| NEW DELHI → KANPUR CENTRAL | 31.6 | 5,068 |
+
+**Months (pattern, not cause).** Across the top 10 sections, trains lost the most time on average in December 2025 (45.3 min), February 2025 (35.6 min) and February 2026 (35.1 min), and the least in April 2025 (19.8 min). The two Februaries are part months, and there is only one year of data.
+
+**Zones (a partial view).** Zones come from `stations.json`, which gives none for many stations. Only 45.4% of stations match, so 9,772 sections are placed and 17,659 are left out. The placed ones hold 26.5% of added minutes, and only 1 of the top 20 sections is among them.
+
+| Zone | Added minutes (placed sections only) | Sections placed |
+|---|---|---|
+| NR | 3,990,108 | 1,487 |
+| WR | 2,041,733 | 947 |
+| SWR | 2,011,105 | 821 |
+
+**Section card.** Selecting a section shows one sentence (average minutes lost, share of days, trains observed) and a day-by-day chart. There is no card under 90 days or 100 train runs: 26,228 sections have one and 1,203 do not.
+
+![Summary page](docs/img/summary.png)
+
+For a one-page explanation see [docs/HANDOUT.md](docs/HANDOUT.md); for a short demonstration, [docs/DEMO.md](docs/DEMO.md).
+
 ## How it is built
 
 ```mermaid
@@ -80,6 +108,7 @@ python3 -m venv .venv
 .venv/bin/python -m ml.build_dataset
 .venv/bin/python -m ml.train
 .venv/bin/python -m ml.bottlenecks
+.venv/bin/python -m ml.officer_views
 ```
 
 Start everything:

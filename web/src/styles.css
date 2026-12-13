@@ -30,6 +30,16 @@ tr.selected { background: #fff3d6; }
 .bar { height: 10px; background: #e34a33; display: inline-block; }
 .bar.negative { background: #4575b4; }
 .results { list-style: none; padding: 0; }
+.sentence { font-size: 1.15rem; }
+label.check { flex-direction: row; align-items: center; max-width: 16rem; }
+.days { display: block; width: 100%; height: 90px; background: #f6f7f9; }
+.days rect { fill: #e34a33; }
+.days rect.gain { fill: #4575b4; }
+.tag { font-size: 12px; font-weight: normal; background: #fff3d6; border: 1px solid #e0c074; border-radius: 4px;
+  padding: .1rem .4rem; }
+.scroll { overflow-x: auto; }
+#months .bar-row { grid-template-columns: 9rem 250px 1fr; }
+@media (max-width: 700px) { #months .bar-row { grid-template-columns: 8rem 1fr; } }
 @media (max-width: 700px) {
   table { display: block; overflow-x: auto; }
   .bar-row { grid-template-columns: 4.5rem 1fr; }

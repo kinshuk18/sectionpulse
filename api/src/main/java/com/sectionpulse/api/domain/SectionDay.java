@@ -26,7 +26,14 @@ public class SectionDay {
     @Column(name = "median_delay_added")
     private int medianDelayAdded;
 
+    @Column(name = "n_into_last_stop")
+    private int intoLastStop;
+    @Column(name = "sum_added_last_stop")
+    private int sumAddedIntoLastStop;
+
     public Key getId() { return id; }
+    public int getIntoLastStop() { return intoLastStop; }
+    public int getSumAddedIntoLastStop() { return sumAddedIntoLastStop; }
     public int getObservations() { return observations; }
     public int getObservationsAdding() { return observationsAdding; }
     public int getSumDelayAdded() { return sumDelayAdded; }

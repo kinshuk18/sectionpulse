@@ -28,7 +28,7 @@ def main():
         page.get_by_label("Username").fill("viewer")
         page.get_by_label("Password").fill(cfg["VIEWER_PASSWORD"])
         page.get_by_role("button", name="Sign in").click()
-        expect(page.locator("tbody tr")).to_have_count(50, timeout=20000)
+        expect(page.locator("tbody tr button").first).to_be_visible(timeout=20000)
         # short sections are a pixel long at country zoom, so count paths rather than test visibility
         expect(page.locator("path.leaflet-interactive")).not_to_have_count(0)
         page.wait_for_load_state("networkidle")
@@ -36,6 +36,16 @@ def main():
 
         page.locator("tbody tr button").first.click()
         expect(page.locator(".bar-row").first).to_be_visible(timeout=20000)
+        expect(page.locator(".sentence")).to_contain_text("minutes on average", timeout=20000)
+        expect(page.locator("svg.days rect")).not_to_have_count(0)
+        page.locator(".card", has=page.locator(".sentence")).screenshot(path=OUT / "section_card.png")
+
+        page.get_by_role("link", name="Summary").click()
+        expect(page.locator("#zones tbody tr")).not_to_have_count(0, timeout=20000)
+        expect(page.locator("#months .bar-row")).to_have_count(13)
+        page.screenshot(path=OUT / "summary.png")
+        page.get_by_role("button", name="Show card").first.click()
+        expect(page.locator("#concentration .sentence")).to_be_visible(timeout=20000)
 
         page.get_by_role("link", name="Train forecast").click()
         page.get_by_label("Train number or name").fill("12951")

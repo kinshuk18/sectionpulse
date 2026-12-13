@@ -43,6 +43,9 @@ def report_values(folder: Path = ROOT / "reports") -> list:
                 walk(x)
 
     for path in sorted(folder.glob("*.json")):
+        # one row for each of thousands of sections: almost any number would "match" it
+        if path.name == "section_cards.json":
+            continue
         walk(json.loads(path.read_text()))
     return values
 

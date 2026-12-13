@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Api, Bottleneck, DayPoint, RankingFilter } from './api';
 import { Auth } from './auth';
 import { BottleneckMap, drawable } from './bottleneck-map';
+import { SectionCard } from './section-card';
 
 /** Mean minutes added per observation for each month, from the daily series. */
 export function monthly(days: DayPoint[]): { month: string; mean: number; observations: number }[] {
@@ -16,9 +17,12 @@ export function monthly(days: DayPoint[]): { month: string; mean: number; observ
   return [...byMonth].map(([month, a]) => ({ month, mean: a.sum / a.n, observations: a.n }));
 }
 
+/** The same rule as the section card (card_rule in reports/officer_views.json). */
+export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
+
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, DecimalPipe, PercentPipe, BottleneckMap],
+  imports: [FormsModule, DecimalPipe, PercentPipe, BottleneckMap, SectionCard],
   template: `
     <form class="filters card" (ngSubmit)="load()">
       <label>From <input type="month" name="from" [(ngModel)]="filter.from" min="2025-02" max="2026-02" /></label>
@@ -39,6 +43,10 @@ export function monthly(days: DayPoint[]): { month: string; mean: number; observ
           <option [ngValue]="true">Likely artefacts only</option>
         </select>
       </label>
+      <label class="check">
+        <input type="checkbox" name="hideSmall" [(ngModel)]="hideSmall" /> Hide small samples (under 90 days or 100
+        train runs)
+      </label>
       <button type="submit" [disabled]="busy()">Apply</button>
       @if (auth.role() === 'CONTROLLER') {
         <button type="button" (click)="refresh()" [disabled]="busy()">Refresh ranking data</button>
@@ -52,12 +60,17 @@ export function monthly(days: DayPoint[]): { month: string; mean: number; observ
     <p class="note">
       Lines join the two stations directly; they are not track geometry.
       {{ missing() }} of {{ rows().length }} listed sections have no coordinates and are not drawn.
+      @if (hidden()) {
+        Also hidden for having under 100 train runs: {{ hidden() }}.
+      }
       Persistence is the share of days on which the section added delay. It says nothing about causes.
       Sections whose figures look like timetable or source-data artefacts are listed separately.
     </p>
 
     @if (selected(); as s) {
       <section class="card">
+        <h3>{{ s.fromName ?? s.fromCode }} → {{ s.toName ?? s.toCode }}</h3>
+        <app-section-card [from]="s.fromCode" [to]="s.toCode" />
         <h3>{{ s.fromCode }} → {{ s.toCode }}: mean minutes added by month</h3>
         @for (m of months(); track m.month) {
           <div class="bar-row">
@@ -105,6 +118,8 @@ export class Dashboard {
   readonly auth = inject(Auth);
 
   filter: RankingFilter = { from: '2025-02', to: '2026-02', zone: '', minDays: 30, limit: 50, flagged: false };
+  hideSmall = true;
+  readonly hidden = signal(0);
   readonly zones = signal<string[]>([]);
   readonly rows = signal<Bottleneck[]>([]);
   readonly selected = signal<Bottleneck | null>(null);
@@ -123,8 +138,11 @@ export class Dashboard {
     this.busy.set(true);
     this.message.set('');
     this.selected.set(null);
-    this.api.bottlenecks(this.filter).subscribe({
-      next: (rows) => {
+    const minDays = this.hideSmall ? Math.max(this.filter.minDays, SMALL_SAMPLE.days) : this.filter.minDays;
+    this.api.bottlenecks({ ...this.filter, minDays }).subscribe({
+      next: (all) => {
+        const rows = this.hideSmall ? all.filter((s) => s.observations >= SMALL_SAMPLE.trainRuns) : all;
+        this.hidden.set(all.length - rows.length);
         this.rows.set(rows);
         this.busy.set(false);
       },

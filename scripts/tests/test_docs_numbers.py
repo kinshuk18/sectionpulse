@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts import check_doc_numbers
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,3 +60,30 @@ def test_load_test_numbers():
     assert f"{load['latency_ms']['p(95)']:,.1f} ms" in README
     if "before" in runs:
         assert f"{runs['before']['latency_ms']['p(95)']:,.1f} ms" in README
+
+
+def test_summary_numbers_sit_next_to_the_right_claim():
+    v = report("officer_views")
+    c, z = v["concentration"], v["zones"]
+    for n in (10, 20):
+        top = c[f"top_{n}"]
+        assert f"{top['share']:.1%}" in README
+        assert f"{top['train_runs']:,} train runs" in README
+    for s in c["sections"][:3]:
+        row = f"| {s['from_name']} → {s['to_name']} | {s['minutes_per_train_run']:.1f} | {s['train_runs']:,} |"
+        assert row in README
+    for r in sorted(v["months"]["overall"], key=lambda r: -r["minutes_per_train_run"])[:3]:
+        assert f"{r['label']} ({r['minutes_per_train_run']:.1f} min)" in README
+    assert f"{z['station_match_rate']:.1%} of stations" in README
+    assert f"{z['sections_included']:,} sections are placed and {z['sections_left_out']:,} are left out" in README
+    assert f"only {z['top_20_sections_included']} of the top 20" in README
+    for r in z["zones"][:3]:
+        assert f"| {r['zone']} | {r['minutes']:,} | {r['sections']:,} |" in README
+    rule = v["card_rule"]
+    assert f"{rule['sections_with_card']:,} sections have one and {rule['sections_without_card']:,} do not" in README
+
+
+@pytest.mark.parametrize("name", ["HANDOUT.md", "DEMO.md"])
+def test_handout_and_demo_numbers_are_in_a_report(name):
+    text = (ROOT / "docs" / name).read_text()
+    assert check_doc_numbers.unmatched(text, check_doc_numbers.report_values()) == []

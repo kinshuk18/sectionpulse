@@ -1,0 +1,2350 @@
+{
+ "first_date_month": "2025-02",
+ "last_date_month": "2026-02",
+ "credible_sections": 27431,
+ "concentration": {
+  "sections_adding_delay": 17112,
+  "total_minutes": 89834625,
+  "total_train_runs": 19939387,
+  "top_10": {
+   "share": 0.0159,
+   "minutes": 1430400,
+   "train_runs": 48537
+  },
+  "top_20": {
+   "share": 0.0276,
+   "minutes": 2476095,
+   "train_runs": 134160
+  },
+  "sections_making_up_half": 2000,
+  "sections": [
+   {
+    "from_code": "KGP",
+    "to_code": "SRC",
+    "from_name": "KHARAGPUR JN",
+    "to_name": "SANTRAGACHI JN",
+    "minutes": 233529,
+    "train_runs": 5743,
+    "trains": 39,
+    "days": 365,
+    "share_of_days": 0.9918,
+    "minutes_per_train_run": 40.66
+   },
+   {
+    "from_code": "CKP",
+    "to_code": "TATA",
+    "from_name": "CHAKRADHARPUR",
+    "to_name": "TATANAGAR JN",
+    "minutes": 202834,
+    "train_runs": 2648,
+    "trains": 19,
+    "days": 365,
+    "share_of_days": 0.9973,
+    "minutes_per_train_run": 76.6
+   },
+   {
+    "from_code": "NDLS",
+    "to_code": "CNB",
+    "from_name": "NEW DELHI",
+    "to_name": "KANPUR CENTRAL",
+    "minutes": 160374,
+    "train_runs": 5068,
+    "trains": 22,
+    "days": 365,
+    "share_of_days": 0.9836,
+    "minutes_per_train_run": 31.64
+   },
+   {
+    "from_code": "JSG",
+    "to_code": "ROU",
+    "from_name": "JHARSUGUDA JN",
+    "to_name": "ROURKELA",
+    "minutes": 135787,
+    "train_runs": 3100,
+    "trains": 33,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 43.8
+   },
+   {
+    "from_code": "JBP",
+    "to_code": "KTE",
+    "from_name": "JABALPUR",
+    "to_name": "KATNI",
+    "minutes": 118786,
+    "train_runs": 6479,
+    "trains": 71,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 18.33
+   },
+   {
+    "from_code": "BLS",
+    "to_code": "KGP",
+    "from_name": "BALASORE",
+    "to_name": "KHARAGPUR JN",
+    "minutes": 118733,
+    "train_runs": 4980,
+    "trains": 46,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 23.84
+   },
+   {
+    "from_code": "TATA",
+    "to_code": "CKP",
+    "from_name": "TATANAGAR JN",
+    "to_name": "CHAKRADHARPUR",
+    "minutes": 118489,
+    "train_runs": 2758,
+    "trains": 21,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 42.96
+   },
+   {
+    "from_code": "AGC",
+    "to_code": "MTJ",
+    "from_name": "AGRA CANTT",
+    "to_name": "MATHURA JN",
+    "minutes": 115767,
+    "train_runs": 8985,
+    "trains": 50,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 12.88
+   },
+   {
+    "from_code": "CKP",
+    "to_code": "ROU",
+    "from_name": "CHAKRADHARPUR",
+    "to_name": "ROURKELA",
+    "minutes": 113900,
+    "train_runs": 2754,
+    "trains": 25,
+    "days": 365,
+    "share_of_days": 0.9918,
+    "minutes_per_train_run": 41.36
+   },
+   {
+    "from_code": "JJKR",
+    "to_code": "CTC",
+    "from_name": "JAJPUR K ROAD",
+    "to_name": "CUTTACK",
+    "minutes": 112201,
+    "train_runs": 6022,
+    "trains": 47,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 18.63
+   },
+   {
+    "from_code": "HWH",
+    "to_code": "BWN",
+    "from_name": "HOWRAH JN",
+    "to_name": "BARDDHAMAN JN",
+    "minutes": 110884,
+    "train_runs": 5267,
+    "trains": 24,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 21.05
+   },
+   {
+    "from_code": "CTC",
+    "to_code": "JJKR",
+    "from_name": "CUTTACK",
+    "to_name": "JAJPUR K ROAD",
+    "minutes": 108753,
+    "train_runs": 6235,
+    "trains": 51,
+    "days": 365,
+    "share_of_days": 0.9973,
+    "minutes_per_train_run": 17.44
+   },
+   {
+    "from_code": "BZA",
+    "to_code": "EE",
+    "from_name": "VIJAYAWADA JN",
+    "to_name": "ELURU",
+    "minutes": 106992,
+    "train_runs": 7431,
+    "trains": 58,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 14.4
+   },
+   {
+    "from_code": "TNA",
+    "to_code": "KYN",
+    "from_name": "THANE",
+    "to_name": "KALYAN JN",
+    "minutes": 105600,
+    "train_runs": 13786,
+    "trains": 61,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 7.66
+   },
+   {
+    "from_code": "GDR",
+    "to_code": "NLR",
+    "from_name": "GUDUR JN",
+    "to_name": "NELLORE",
+    "minutes": 105424,
+    "train_runs": 10234,
+    "trains": 80,
+    "days": 365,
+    "share_of_days": 0.9945,
+    "minutes_per_train_run": 10.3
+   },
+   {
+    "from_code": "VGLJ",
+    "to_code": "GWL",
+    "from_name": "V LAKSHMIBAI JHANSI",
+    "to_name": "GWALIOR",
+    "minutes": 103904,
+    "train_runs": 8923,
+    "trains": 56,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 11.64
+   },
+   {
+    "from_code": "BBS",
+    "to_code": "KUR",
+    "from_name": "BHUBANESWAR",
+    "to_name": "KHURDA ROAD JN",
+    "minutes": 102930,
+    "train_runs": 14947,
+    "trains": 114,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 6.89
+   },
+   {
+    "from_code": "MB",
+    "to_code": "BE",
+    "from_name": "MORADABAD",
+    "to_name": "BAREILLY",
+    "minutes": 101191,
+    "train_runs": 6060,
+    "trains": 55,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 16.7
+   },
+   {
+    "from_code": "BZA",
+    "to_code": "TEL",
+    "from_name": "VIJAYAWADA JN",
+    "to_name": "TENALI JN",
+    "minutes": 100096,
+    "train_runs": 7226,
+    "trains": 46,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 13.85
+   },
+   {
+    "from_code": "HWH",
+    "to_code": "KGP",
+    "from_name": "HOWRAH JN",
+    "to_name": "KHARAGPUR JN",
+    "minutes": 99921,
+    "train_runs": 5514,
+    "trains": 27,
+    "days": 365,
+    "share_of_days": 0.9973,
+    "minutes_per_train_run": 18.12
+   }
+  ]
+ },
+ "zones": {
+  "stations": 8185,
+  "stations_matched": 3715,
+  "station_match_rate": 0.4539,
+  "credible_sections": 27431,
+  "sections_included": 9772,
+  "sections_left_out": 17659,
+  "sections_included_share": 0.3562,
+  "minutes_included_share": 0.2645,
+  "top_20_sections_included": 1,
+  "left_out_station_not_matched": 17401,
+  "left_out_crosses_two_zones": 258,
+  "zones": [
+   {
+    "zone": "NR",
+    "sections": 1487,
+    "sections_adding_delay": 882,
+    "minutes": 3990108,
+    "train_runs": 1083689,
+    "minutes_per_train_run": 3.68,
+    "top_sections": [
+     {
+      "from_code": "DLI",
+      "to_code": "DSA",
+      "from_name": "DELHI",
+      "to_name": "DELHI SHAHDARA",
+      "minutes": 52704,
+      "train_runs": 10767,
+      "trains": 33,
+      "days": 365,
+      "share_of_days": 0.9918,
+      "minutes_per_train_run": 4.89
+     },
+     {
+      "from_code": "VVKP",
+      "to_code": "DKZ",
+      "from_name": "VIVEKANANDPURI",
+      "to_name": "DELHI KISHANGNJ",
+      "minutes": 46201,
+      "train_runs": 4592,
+      "trains": 13,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 10.06
+     },
+     {
+      "from_code": "JAT",
+      "to_code": "KTHU",
+      "from_name": "JAMMU TAWI",
+      "to_name": "KATHUA",
+      "minutes": 29200,
+      "train_runs": 3893,
+      "trains": 24,
+      "days": 365,
+      "share_of_days": 0.9288,
+      "minutes_per_train_run": 7.5
+     },
+     {
+      "from_code": "VVKP",
+      "to_code": "DBSI",
+      "from_name": "VIVEKANANDPURI",
+      "to_name": "DAYA BASTI",
+      "minutes": 29174,
+      "train_runs": 4592,
+      "trains": 13,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 6.35
+     },
+     {
+      "from_code": "KZI",
+      "to_code": "KQL",
+      "from_name": "KHANDRAWALI H",
+      "to_name": "KANDHLA",
+      "minutes": 27648,
+      "train_runs": 2752,
+      "trains": 8,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 10.05
+     }
+    ]
+   },
+   {
+    "zone": "WR",
+    "sections": 947,
+    "sections_adding_delay": 525,
+    "minutes": 2041733,
+    "train_runs": 658308,
+    "minutes_per_train_run": 3.1,
+    "top_sections": [
+     {
+      "from_code": "INDB",
+      "to_code": "DWX",
+      "from_name": "INDORE JN BG",
+      "to_name": "DEWAS",
+      "minutes": 54782,
+      "train_runs": 6753,
+      "trains": 35,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 8.11
+     },
+     {
+      "from_code": "BDTS",
+      "to_code": "BVI",
+      "from_name": "BANDRA TERMINUS",
+      "to_name": "BORIVALI",
+      "minutes": 42238,
+      "train_runs": 5007,
+      "trains": 55,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 8.44
+     },
+     {
+      "from_code": "BL",
+      "to_code": "VAPI",
+      "from_name": "VALSAD",
+      "to_name": "VAPI",
+      "minutes": 40236,
+      "train_runs": 9150,
+      "trains": 57,
+      "days": 365,
+      "share_of_days": 0.9945,
+      "minutes_per_train_run": 4.4
+     },
+     {
+      "from_code": "DDR",
+      "to_code": "BVI",
+      "from_name": "DADAR",
+      "to_name": "BORIVALI",
+      "minutes": 37073,
+      "train_runs": 3793,
+      "trains": 15,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 9.77
+     },
+     {
+      "from_code": "VAPI",
+      "to_code": "BVI",
+      "from_name": "VAPI",
+      "to_name": "BORIVALI",
+      "minutes": 34568,
+      "train_runs": 5758,
+      "trains": 45,
+      "days": 365,
+      "share_of_days": 0.8904,
+      "minutes_per_train_run": 6.0
+     }
+    ]
+   },
+   {
+    "zone": "SWR",
+    "sections": 821,
+    "sections_adding_delay": 496,
+    "minutes": 2011105,
+    "train_runs": 593558,
+    "minutes_per_train_run": 3.39,
+    "top_sections": [
+     {
+      "from_code": "DPJ",
+      "to_code": "HSRA",
+      "from_name": "DHARMAPURI",
+      "to_name": "HOSUR",
+      "minutes": 39643,
+      "train_runs": 2427,
+      "trains": 9,
+      "days": 365,
+      "share_of_days": 0.9945,
+      "minutes_per_train_run": 16.33
+     },
+     {
+      "from_code": "GNB",
+      "to_code": "NYH",
+      "from_name": "JNANA BHARATI",
+      "to_name": "NAYANDAHALLI",
+      "minutes": 27836,
+      "train_runs": 2190,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 12.71
+     },
+     {
+      "from_code": "BID",
+      "to_code": "KGI",
+      "from_name": "BIDADI",
+      "to_name": "KENGERI",
+      "minutes": 27257,
+      "train_runs": 3640,
+      "trains": 10,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 7.49
+     },
+     {
+      "from_code": "UBL",
+      "to_code": "GDG",
+      "from_name": "HUBBALLI JN",
+      "to_name": "GADAG JN",
+      "minutes": 27203,
+      "train_runs": 2584,
+      "trains": 18,
+      "days": 365,
+      "share_of_days": 0.9836,
+      "minutes_per_train_run": 10.53
+     },
+     {
+      "from_code": "BLRR",
+      "to_code": "CRLM",
+      "from_name": "BELANDUR ROAD",
+      "to_name": "KARAMELARAM",
+      "minutes": 23420,
+      "train_runs": 2027,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.8767,
+      "minutes_per_train_run": 11.55
+     }
+    ]
+   },
+   {
+    "zone": "WCR",
+    "sections": 439,
+    "sections_adding_delay": 313,
+    "minutes": 1865513,
+    "train_runs": 350311,
+    "minutes_per_train_run": 5.33,
+    "top_sections": [
+     {
+      "from_code": "JBP",
+      "to_code": "KTE",
+      "from_name": "JABALPUR",
+      "to_name": "KATNI",
+      "minutes": 118786,
+      "train_runs": 6479,
+      "trains": 71,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 18.33
+     },
+     {
+      "from_code": "KTE",
+      "to_code": "MYR",
+      "from_name": "KATNI",
+      "to_name": "MAIHAR",
+      "minutes": 67594,
+      "train_runs": 5719,
+      "trains": 53,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 11.82
+     },
+     {
+      "from_code": "MYR",
+      "to_code": "KTE",
+      "from_name": "MAIHAR",
+      "to_name": "KATNI",
+      "minutes": 54244,
+      "train_runs": 5720,
+      "trains": 51,
+      "days": 365,
+      "share_of_days": 0.9836,
+      "minutes_per_train_run": 9.48
+     },
+     {
+      "from_code": "STA",
+      "to_code": "MYR",
+      "from_name": "SATNA",
+      "to_name": "MAIHAR",
+      "minutes": 49222,
+      "train_runs": 6787,
+      "trains": 60,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 7.25
+     },
+     {
+      "from_code": "KTE",
+      "to_code": "JBP",
+      "from_name": "KATNI",
+      "to_name": "JABALPUR",
+      "minutes": 33282,
+      "train_runs": 6527,
+      "trains": 71,
+      "days": 365,
+      "share_of_days": 0.8329,
+      "minutes_per_train_run": 5.1
+     }
+    ]
+   },
+   {
+    "zone": "NWR",
+    "sections": 1179,
+    "sections_adding_delay": 784,
+    "minutes": 1863747,
+    "train_runs": 775597,
+    "minutes_per_train_run": 2.4,
+    "top_sections": [
+     {
+      "from_code": "JSM",
+      "to_code": "POK",
+      "from_name": "JAISALMER",
+      "to_name": "POKRAN",
+      "minutes": 32838,
+      "train_runs": 1142,
+      "trains": 4,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 28.75
+     },
+     {
+      "from_code": "MJ",
+      "to_code": "PMY",
+      "from_name": "MARWAR JN",
+      "to_name": "PALI MARWAR",
+      "minutes": 24082,
+      "train_runs": 3355,
+      "trains": 27,
+      "days": 365,
+      "share_of_days": 0.9342,
+      "minutes_per_train_run": 7.18
+     },
+     {
+      "from_code": "LGH",
+      "to_code": "LKS",
+      "from_name": "LALGARH JN",
+      "to_name": "LUNKARANSAR",
+      "minutes": 20317,
+      "train_runs": 2424,
+      "trains": 11,
+      "days": 365,
+      "share_of_days": 0.989,
+      "minutes_per_train_run": 8.38
+     },
+     {
+      "from_code": "LKS",
+      "to_code": "LGH",
+      "from_name": "LUNKARANSAR",
+      "to_name": "LALGARH JN",
+      "minutes": 19444,
+      "train_runs": 2063,
+      "trains": 10,
+      "days": 365,
+      "share_of_days": 0.9397,
+      "minutes_per_train_run": 9.43
+     },
+     {
+      "from_code": "NSD",
+      "to_code": "BJNR",
+      "from_name": "NASIRABAD",
+      "to_name": "BIJAINAGAR",
+      "minutes": 16155,
+      "train_runs": 2415,
+      "trains": 18,
+      "days": 365,
+      "share_of_days": 0.9726,
+      "minutes_per_train_run": 6.69
+     }
+    ]
+   },
+   {
+    "zone": "SCR",
+    "sections": 643,
+    "sections_adding_delay": 369,
+    "minutes": 1769992,
+    "train_runs": 419148,
+    "minutes_per_train_run": 4.22,
+    "top_sections": [
+     {
+      "from_code": "NED",
+      "to_code": "PAU",
+      "from_name": "H SAHIB NANDED",
+      "to_name": "PURNA JN",
+      "minutes": 45330,
+      "train_runs": 6636,
+      "trains": 43,
+      "days": 365,
+      "share_of_days": 0.9753,
+      "minutes_per_train_run": 6.83
+     },
+     {
+      "from_code": "KMT",
+      "to_code": "WL",
+      "from_name": "KHAMMAM",
+      "to_name": "WARANGAL",
+      "minutes": 38410,
+      "train_runs": 3891,
+      "trains": 29,
+      "days": 365,
+      "share_of_days": 0.9699,
+      "minutes_per_train_run": 9.87
+     },
+     {
+      "from_code": "SELU",
+      "to_code": "PTU",
+      "from_name": "SELU",
+      "to_name": "PARTUR",
+      "minutes": 37002,
+      "train_runs": 3130,
+      "trains": 15,
+      "days": 365,
+      "share_of_days": 0.9342,
+      "minutes_per_train_run": 11.82
+     },
+     {
+      "from_code": "PBN",
+      "to_code": "MVO",
+      "from_name": "PARBHANI JN",
+      "to_name": "MANWATH ROAD",
+      "minutes": 33642,
+      "train_runs": 2863,
+      "trains": 12,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 11.75
+     },
+     {
+      "from_code": "MDR",
+      "to_code": "KMT",
+      "from_name": "MADHIRA",
+      "to_name": "KHAMMAM",
+      "minutes": 27245,
+      "train_runs": 1971,
+      "trains": 11,
+      "days": 365,
+      "share_of_days": 0.9973,
+      "minutes_per_train_run": 13.82
+     }
+    ]
+   },
+   {
+    "zone": "ECR",
+    "sections": 460,
+    "sections_adding_delay": 333,
+    "minutes": 1750919,
+    "train_runs": 367796,
+    "minutes_per_train_run": 4.76,
+    "top_sections": [
+     {
+      "from_code": "MSDH",
+      "to_code": "RGH",
+      "from_name": "MASNADIH",
+      "to_name": "RAMGARHWA",
+      "minutes": 35635,
+      "train_runs": 1822,
+      "trains": 5,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 19.56
+     },
+     {
+      "from_code": "KKNH",
+      "to_code": "BYP",
+      "from_name": "KARUKHIRHARNAGAR H",
+      "to_name": "BAIJNATHPUR",
+      "minutes": 30376,
+      "train_runs": 2318,
+      "trains": 7,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 13.1
+     },
+     {
+      "from_code": "BHB",
+      "to_code": "DHT",
+      "from_name": "BADLA GHAT",
+      "to_name": "DHAMARA GHAT",
+      "minutes": 28428,
+      "train_runs": 2776,
+      "trains": 9,
+      "days": 365,
+      "share_of_days": 0.9918,
+      "minutes_per_train_run": 10.24
+     },
+     {
+      "from_code": "CTHT",
+      "to_code": "TIA",
+      "from_name": "CHATAR",
+      "to_name": "TILAYA",
+      "minutes": 24782,
+      "train_runs": 1348,
+      "trains": 4,
+      "days": 365,
+      "share_of_days": 0.9973,
+      "minutes_per_train_run": 18.38
+     },
+     {
+      "from_code": "MEE",
+      "to_code": "DMH",
+      "from_name": "METHAI F",
+      "to_name": "DAURAM MADHPURA",
+      "minutes": 23926,
+      "train_runs": 1953,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 12.25
+     }
+    ]
+   },
+   {
+    "zone": "NER",
+    "sections": 606,
+    "sections_adding_delay": 340,
+    "minutes": 1570805,
+    "train_runs": 395400,
+    "minutes_per_train_run": 3.97,
+    "top_sections": [
+     {
+      "from_code": "MIM",
+      "to_code": "JEA",
+      "from_name": "MANIRAM",
+      "to_name": "NAKAHA JUNGLE",
+      "minutes": 50909,
+      "train_runs": 2122,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.9041,
+      "minutes_per_train_run": 23.99
+     },
+     {
+      "from_code": "JEA",
+      "to_code": "MIM",
+      "from_name": "NAKAHA JUNGLE",
+      "to_name": "MANIRAM",
+      "minutes": 38756,
+      "train_runs": 3190,
+      "trains": 9,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 12.15
+     },
+     {
+      "from_code": "MUUA",
+      "to_code": "PPC",
+      "from_name": "MAHUAWA KHURD",
+      "to_name": "PIPRAICH",
+      "minutes": 29332,
+      "train_runs": 2137,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.9014,
+      "minutes_per_train_run": 13.73
+     },
+     {
+      "from_code": "CPJ",
+      "to_code": "BBW",
+      "from_name": "KAPTANGANJ JN",
+      "to_name": "BODARWAR",
+      "minutes": 28078,
+      "train_runs": 2137,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.9452,
+      "minutes_per_train_run": 13.14
+     },
+     {
+      "from_code": "UNLA",
+      "to_code": "PPC",
+      "from_name": "UNAULA",
+      "to_name": "PIPRAICH",
+      "minutes": 27413,
+      "train_runs": 2135,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.937,
+      "minutes_per_train_run": 12.84
+     }
+    ]
+   },
+   {
+    "zone": "SR",
+    "sections": 774,
+    "sections_adding_delay": 442,
+    "minutes": 1489271,
+    "train_runs": 567875,
+    "minutes_per_train_run": 2.62,
+    "top_sections": [
+     {
+      "from_code": "CAPE",
+      "to_code": "NCJ",
+      "from_name": "KANYAKUMARI",
+      "to_name": "NAGERCOIL JN",
+      "minutes": 21331,
+      "train_runs": 3417,
+      "trains": 19,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 6.24
+     },
+     {
+      "from_code": "QLD",
+      "to_code": "CLT",
+      "from_name": "QUILANDI",
+      "to_name": "KOZHIKODE",
+      "minutes": 19156,
+      "train_runs": 4276,
+      "trains": 15,
+      "days": 365,
+      "share_of_days": 0.9753,
+      "minutes_per_train_run": 4.48
+     },
+     {
+      "from_code": "VRLR",
+      "to_code": "ERL",
+      "from_name": "VIRANI ALUR",
+      "to_name": "ERANIEL",
+      "minutes": 19155,
+      "train_runs": 1408,
+      "trains": 4,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 13.6
+     },
+     {
+      "from_code": "NCJ",
+      "to_code": "ERL",
+      "from_name": "NAGERCOIL JN",
+      "to_name": "ERANIEL",
+      "minutes": 18568,
+      "train_runs": 1095,
+      "trains": 3,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 16.96
+     },
+     {
+      "from_code": "CLT",
+      "to_code": "QLD",
+      "from_name": "KOZHIKODE",
+      "to_name": "QUILANDI",
+      "minutes": 16127,
+      "train_runs": 4194,
+      "trains": 15,
+      "days": 365,
+      "share_of_days": 0.9918,
+      "minutes_per_train_run": 3.85
+     }
+    ]
+   },
+   {
+    "zone": "NFR",
+    "sections": 643,
+    "sections_adding_delay": 400,
+    "minutes": 1112960,
+    "train_runs": 247026,
+    "minutes_per_train_run": 4.51,
+    "top_sections": [
+     {
+      "from_code": "GUP",
+      "to_code": "GKJ",
+      "from_name": "GAURIPUR",
+      "to_name": "GOLAKGANJ JN",
+      "minutes": 25877,
+      "train_runs": 1676,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 15.44
+     },
+     {
+      "from_code": "SGUJ",
+      "to_code": "GLMA",
+      "from_name": "SILIGURI JN",
+      "to_name": "GULMA",
+      "minutes": 24172,
+      "train_runs": 1033,
+      "trains": 3,
+      "days": 365,
+      "share_of_days": 0.9918,
+      "minutes_per_train_run": 23.4
+     },
+     {
+      "from_code": "LKA",
+      "to_code": "LMG",
+      "from_name": "LANKA",
+      "to_name": "LUMDING JN",
+      "minutes": 23508,
+      "train_runs": 2708,
+      "trains": 10,
+      "days": 365,
+      "share_of_days": 0.8986,
+      "minutes_per_train_run": 8.68
+     },
+     {
+      "from_code": "MXN",
+      "to_code": "SLGR",
+      "from_name": "MARIANI JN",
+      "to_name": "SIMALUGURI JN",
+      "minutes": 22464,
+      "train_runs": 1372,
+      "trains": 10,
+      "days": 365,
+      "share_of_days": 0.9781,
+      "minutes_per_train_run": 16.37
+     },
+     {
+      "from_code": "FKG",
+      "to_code": "MXN",
+      "from_name": "FURKATING JN",
+      "to_name": "MARIANI JN",
+      "minutes": 21240,
+      "train_runs": 1319,
+      "trains": 9,
+      "days": 365,
+      "share_of_days": 0.9808,
+      "minutes_per_train_run": 16.1
+     }
+    ]
+   },
+   {
+    "zone": "KR",
+    "sections": 264,
+    "sections_adding_delay": 181,
+    "minutes": 753966,
+    "train_runs": 123589,
+    "minutes_per_train_run": 6.1,
+    "top_sections": [
+     {
+      "from_code": "MAO",
+      "to_code": "KRMI",
+      "from_name": "MADGAON",
+      "to_name": "KARMALI",
+      "minutes": 49929,
+      "train_runs": 2433,
+      "trains": 16,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 20.52
+     },
+     {
+      "from_code": "BYNR",
+      "to_code": "BTJL",
+      "from_name": "MOOKAMBIKA ROAD",
+      "to_name": "BHATKAL",
+      "minutes": 43596,
+      "train_runs": 2382,
+      "trains": 12,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 18.3
+     },
+     {
+      "from_code": "CHI",
+      "to_code": "RN",
+      "from_name": "CHIPLUN",
+      "to_name": "RATNAGIRI",
+      "minutes": 30547,
+      "train_runs": 1961,
+      "trains": 17,
+      "days": 365,
+      "share_of_days": 0.8795,
+      "minutes_per_train_run": 15.58
+     },
+     {
+      "from_code": "MNI",
+      "to_code": "KHED",
+      "from_name": "MANGAON",
+      "to_name": "KHED",
+      "minutes": 27268,
+      "train_runs": 981,
+      "trains": 5,
+      "days": 365,
+      "share_of_days": 0.9918,
+      "minutes_per_train_run": 27.8
+     },
+     {
+      "from_code": "MAO",
+      "to_code": "THVM",
+      "from_name": "MADGAON",
+      "to_name": "THIVIM",
+      "minutes": 24942,
+      "train_runs": 1301,
+      "trains": 14,
+      "days": 365,
+      "share_of_days": 0.9808,
+      "minutes_per_train_run": 19.17
+     }
+    ]
+   },
+   {
+    "zone": "ER",
+    "sections": 357,
+    "sections_adding_delay": 223,
+    "minutes": 752381,
+    "train_runs": 370102,
+    "minutes_per_train_run": 2.03,
+    "top_sections": [
+     {
+      "from_code": "SJJ",
+      "to_code": "TKLE",
+      "from_name": "SANJHA H",
+      "to_name": "TIKANI H",
+      "minutes": 19869,
+      "train_runs": 2134,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.8466,
+      "minutes_per_train_run": 9.31
+     },
+     {
+      "from_code": "SHBL",
+      "to_code": "GGLE",
+      "from_name": "SHIBLUN H",
+      "to_name": "GANGATIKURI",
+      "minutes": 19767,
+      "train_runs": 4370,
+      "trains": 13,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 4.52
+     },
+     {
+      "from_code": "MDVB",
+      "to_code": "MDLE",
+      "from_name": "MANDAR VIDYAPITH H",
+      "to_name": "MANDAR HILL",
+      "minutes": 16200,
+      "train_runs": 1456,
+      "trains": 4,
+      "days": 365,
+      "share_of_days": 0.8082,
+      "minutes_per_train_run": 11.13
+     },
+     {
+      "from_code": "LAP",
+      "to_code": "TKP",
+      "from_name": "LOHAPUR",
+      "to_name": "TAKIPUR",
+      "minutes": 15194,
+      "train_runs": 1665,
+      "trains": 7,
+      "days": 365,
+      "share_of_days": 0.9918,
+      "minutes_per_train_run": 9.13
+     },
+     {
+      "from_code": "SAPT",
+      "to_code": "JGD",
+      "from_name": "SUGAPAHARI",
+      "to_name": "JAGADISHPUR",
+      "minutes": 14347,
+      "train_runs": 2085,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 6.88
+     }
+    ]
+   },
+   {
+    "zone": "NCR",
+    "sections": 278,
+    "sections_adding_delay": 181,
+    "minutes": 723437,
+    "train_runs": 161380,
+    "minutes_per_train_run": 4.48,
+    "top_sections": [
+     {
+      "from_code": "MKP",
+      "to_code": "CKTD",
+      "from_name": "MANIKPUR JN",
+      "to_name": "CHITRAKOOTDHAM",
+      "minutes": 25409,
+      "train_runs": 1726,
+      "trains": 9,
+      "days": 365,
+      "share_of_days": 0.9973,
+      "minutes_per_train_run": 14.72
+     },
+     {
+      "from_code": "BNDA",
+      "to_code": "ATE",
+      "from_name": "BANDA JN",
+      "to_name": "ATARRA",
+      "minutes": 23574,
+      "train_runs": 2320,
+      "trains": 11,
+      "days": 365,
+      "share_of_days": 0.9945,
+      "minutes_per_train_run": 10.16
+     },
+     {
+      "from_code": "LUSA",
+      "to_code": "SKGH",
+      "from_name": "LUSA",
+      "to_name": "SAKTESGARH",
+      "minutes": 18006,
+      "train_runs": 1422,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.8959,
+      "minutes_per_train_run": 12.66
+     },
+     {
+      "from_code": "DBR",
+      "to_code": "SRJ",
+      "from_name": "DABHAURA",
+      "to_name": "SHANKARGARH",
+      "minutes": 17725,
+      "train_runs": 1902,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.9863,
+      "minutes_per_train_run": 9.32
+     },
+     {
+      "from_code": "MBA",
+      "to_code": "KURJ",
+      "from_name": "MAHOBA JN",
+      "to_name": "KHAJURAHO",
+      "minutes": 15421,
+      "train_runs": 1051,
+      "trains": 5,
+      "days": 357,
+      "share_of_days": 0.9664,
+      "minutes_per_train_run": 14.67
+     }
+    ]
+   },
+   {
+    "zone": "CR",
+    "sections": 288,
+    "sections_adding_delay": 179,
+    "minutes": 672115,
+    "train_runs": 183785,
+    "minutes_per_train_run": 3.66,
+    "top_sections": [
+     {
+      "from_code": "KNW",
+      "to_code": "BAU",
+      "from_name": "KHANDWA",
+      "to_name": "BURHANPUR",
+      "minutes": 28427,
+      "train_runs": 5400,
+      "trains": 28,
+      "days": 365,
+      "share_of_days": 0.9836,
+      "minutes_per_train_run": 5.26
+     },
+     {
+      "from_code": "ROHA",
+      "to_code": "PNVL",
+      "from_name": "ROHA",
+      "to_name": "PANVEL",
+      "minutes": 26806,
+      "train_runs": 1268,
+      "trains": 12,
+      "days": 365,
+      "share_of_days": 0.9945,
+      "minutes_per_train_run": 21.14
+     },
+     {
+      "from_code": "KRD",
+      "to_code": "STR",
+      "from_name": "KARAD",
+      "to_name": "SATARA",
+      "minutes": 16938,
+      "train_runs": 2263,
+      "trains": 18,
+      "days": 365,
+      "share_of_days": 0.8849,
+      "minutes_per_train_run": 7.48
+     },
+     {
+      "from_code": "KLMG",
+      "to_code": "PNVL",
+      "from_name": "KALAMBOLI GOODS",
+      "to_name": "PANVEL",
+      "minutes": 16364,
+      "train_runs": 2135,
+      "trains": 7,
+      "days": 365,
+      "share_of_days": 0.9945,
+      "minutes_per_train_run": 7.66
+     },
+     {
+      "from_code": "STR",
+      "to_code": "KRG",
+      "from_name": "SATARA",
+      "to_name": "KOREGAON",
+      "minutes": 16126,
+      "train_runs": 1975,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 8.17
+     }
+    ]
+   },
+   {
+    "zone": "SER",
+    "sections": 226,
+    "sections_adding_delay": 143,
+    "minutes": 655362,
+    "train_runs": 211864,
+    "minutes_per_train_run": 3.09,
+    "top_sections": [
+     {
+      "from_code": "KCV",
+      "to_code": "BTQ",
+      "from_name": "KRISHNA CH PURA",
+      "to_name": "BETNOTI",
+      "minutes": 65997,
+      "train_runs": 1514,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.8603,
+      "minutes_per_train_run": 43.59
+     },
+     {
+      "from_code": "MDN",
+      "to_code": "GKL",
+      "from_name": "MIDNAPORE",
+      "to_name": "GOKULPUR",
+      "minutes": 39944,
+      "train_runs": 2096,
+      "trains": 6,
+      "days": 365,
+      "share_of_days": 0.6219,
+      "minutes_per_train_run": 19.06
+     },
+     {
+      "from_code": "MYX",
+      "to_code": "IBL",
+      "from_name": "METYAL SOHAR",
+      "to_name": "INDRABIL",
+      "minutes": 19960,
+      "train_runs": 3562,
+      "trains": 10,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 5.6
+     },
+     {
+      "from_code": "DMA",
+      "to_code": "BURN",
+      "from_name": "DAMODAR JN",
+      "to_name": "BURNPUR",
+      "minutes": 18958,
+      "train_runs": 4167,
+      "trains": 12,
+      "days": 365,
+      "share_of_days": 0.9288,
+      "minutes_per_train_run": 4.55
+     },
+     {
+      "from_code": "SLB",
+      "to_code": "CDGR",
+      "from_name": "SALBONI",
+      "to_name": "CHANDRAKONA RD",
+      "minutes": 18178,
+      "train_runs": 4208,
+      "trains": 12,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 4.32
+     }
+    ]
+   },
+   {
+    "zone": "SECR",
+    "sections": 214,
+    "sections_adding_delay": 119,
+    "minutes": 562544,
+    "train_runs": 118893,
+    "minutes_per_train_run": 4.73,
+    "top_sections": [
+     {
+      "from_code": "DGBZ",
+      "to_code": "GBRI",
+      "from_name": "DONGRI BUZURG",
+      "to_name": "GOBARWAHI",
+      "minutes": 25839,
+      "train_runs": 1715,
+      "trains": 5,
+      "days": 365,
+      "share_of_days": 0.926,
+      "minutes_per_train_run": 15.07
+     },
+     {
+      "from_code": "AMDI",
+      "to_code": "DKU",
+      "from_name": "AMDI",
+      "to_name": "DUMRI KHURD",
+      "minutes": 23683,
+      "train_runs": 658,
+      "trains": 2,
+      "days": 350,
+      "share_of_days": 0.3314,
+      "minutes_per_train_run": 35.99
+     },
+     {
+      "from_code": "KEZ",
+      "to_code": "CAF",
+      "from_name": "KELZAR",
+      "to_name": "CHANDA FORT",
+      "minutes": 19446,
+      "train_runs": 1093,
+      "trains": 3,
+      "days": 365,
+      "share_of_days": 0.8904,
+      "minutes_per_train_run": 17.79
+     },
+     {
+      "from_code": "VNK",
+      "to_code": "SKY",
+      "from_name": "BINAIKI",
+      "to_name": "SHIKARA",
+      "minutes": 16178,
+      "train_runs": 1449,
+      "trains": 4,
+      "days": 365,
+      "share_of_days": 0.9973,
+      "minutes_per_train_run": 11.16
+     },
+     {
+      "from_code": "JONR",
+      "to_code": "PDE",
+      "from_name": "JEONARA PH",
+      "to_name": "PINDRAI",
+      "minutes": 15856,
+      "train_runs": 1449,
+      "trains": 4,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 10.94
+     }
+    ]
+   },
+   {
+    "zone": "ECOR",
+    "sections": 146,
+    "sections_adding_delay": 71,
+    "minutes": 175840,
+    "train_runs": 40845,
+    "minutes_per_train_run": 4.31,
+    "top_sections": [
+     {
+      "from_code": "BGPL",
+      "to_code": "SKND",
+      "from_name": "BAGHUAPAL",
+      "to_name": "SUKINDA ROAD",
+      "minutes": 12385,
+      "train_runs": 1089,
+      "trains": 3,
+      "days": 365,
+      "share_of_days": 1.0,
+      "minutes_per_train_run": 11.37
+     },
+     {
+      "from_code": "ARK",
+      "to_code": "SUP",
+      "from_name": "ARAKU",
+      "to_name": "SHRUNGAVARPUKTA",
+      "minutes": 12335,
+      "train_runs": 362,
+      "trains": 1,
+      "days": 362,
+      "share_of_days": 0.8867,
+      "minutes_per_train_run": 34.07
+     },
+     {
+      "from_code": "BDKT",
+      "to_code": "KDRP",
+      "from_name": "BADAKHANDIAITA",
+      "to_name": "KANDARPUR",
+      "minutes": 9072,
+      "train_runs": 714,
+      "trains": 2,
+      "days": 365,
+      "share_of_days": 0.9973,
+      "minutes_per_train_run": 12.71
+     },
+     {
+      "from_code": "TMKA",
+      "to_code": "BGPL",
+      "from_name": "TOMKA",
+      "to_name": "BAGHUAPAL",
+      "minutes": 7888,
+      "train_runs": 1089,
+      "trains": 3,
+      "days": 365,
+      "share_of_days": 0.9726,
+      "minutes_per_train_run": 7.24
+     },
+     {
+      "from_code": "RCTC",
+      "to_code": "KDRP",
+      "from_name": "RAGHUNATHPUR",
+      "to_name": "KANDARPUR",
+      "minutes": 6834,
+      "train_runs": 714,
+      "trains": 2,
+      "days": 365,
+      "share_of_days": 0.9918,
+      "minutes_per_train_run": 9.57
+     }
+    ]
+   }
+  ]
+ },
+ "months": {
+  "label": "Pattern, not cause.",
+  "statement": "Across these 10 sections, trains lost the most time on average in December 2025 (45.3 min), February 2025 (35.6 min), February 2026 (35.1 min); the least in April 2025 (19.8 min). February 2025 and February 2026 are part months.",
+  "overall": [
+   {
+    "month": "2025-02",
+    "label": "February 2025",
+    "train_runs": 2676,
+    "minutes_per_train_run": 35.59
+   },
+   {
+    "month": "2025-03",
+    "label": "March 2025",
+    "train_runs": 4045,
+    "minutes_per_train_run": 29.58
+   },
+   {
+    "month": "2025-04",
+    "label": "April 2025",
+    "train_runs": 4003,
+    "minutes_per_train_run": 19.75
+   },
+   {
+    "month": "2025-05",
+    "label": "May 2025",
+    "train_runs": 4141,
+    "minutes_per_train_run": 27.23
+   },
+   {
+    "month": "2025-06",
+    "label": "June 2025",
+    "train_runs": 4004,
+    "minutes_per_train_run": 24.36
+   },
+   {
+    "month": "2025-07",
+    "label": "July 2025",
+    "train_runs": 4134,
+    "minutes_per_train_run": 23.28
+   },
+   {
+    "month": "2025-08",
+    "label": "August 2025",
+    "train_runs": 4146,
+    "minutes_per_train_run": 24.4
+   },
+   {
+    "month": "2025-09",
+    "label": "September 2025",
+    "train_runs": 4046,
+    "minutes_per_train_run": 26.57
+   },
+   {
+    "month": "2025-10",
+    "label": "October 2025",
+    "train_runs": 4190,
+    "minutes_per_train_run": 30.98
+   },
+   {
+    "month": "2025-11",
+    "label": "November 2025",
+    "train_runs": 3927,
+    "minutes_per_train_run": 32.72
+   },
+   {
+    "month": "2025-12",
+    "label": "December 2025",
+    "train_runs": 4112,
+    "minutes_per_train_run": 45.3
+   },
+   {
+    "month": "2026-01",
+    "label": "January 2026",
+    "train_runs": 4167,
+    "minutes_per_train_run": 34.41
+   },
+   {
+    "month": "2026-02",
+    "label": "February 2026",
+    "train_runs": 946,
+    "minutes_per_train_run": 35.1
+   }
+  ],
+  "sections": [
+   {
+    "from_code": "KGP",
+    "to_code": "SRC",
+    "from_name": "KHARAGPUR JN",
+    "to_name": "SANTRAGACHI JN",
+    "minutes": 233529,
+    "train_runs": 5743,
+    "trains": 39,
+    "days": 365,
+    "share_of_days": 0.9918,
+    "minutes_per_train_run": 40.66,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 327,
+      "minutes_per_train_run": 54.03
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 482,
+      "minutes_per_train_run": 29.17
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 473,
+      "minutes_per_train_run": 18.66
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 478,
+      "minutes_per_train_run": 56.34
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 469,
+      "minutes_per_train_run": 39.43
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 490,
+      "minutes_per_train_run": 36.96
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 487,
+      "minutes_per_train_run": 21.83
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 488,
+      "minutes_per_train_run": 43.82
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 500,
+      "minutes_per_train_run": 48.22
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 447,
+      "minutes_per_train_run": 46.41
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 497,
+      "minutes_per_train_run": 49.97
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 492,
+      "minutes_per_train_run": 43.8
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 113,
+      "minutes_per_train_run": 54.81
+     }
+    ]
+   },
+   {
+    "from_code": "CKP",
+    "to_code": "TATA",
+    "from_name": "CHAKRADHARPUR",
+    "to_name": "TATANAGAR JN",
+    "minutes": 202834,
+    "train_runs": 2648,
+    "trains": 19,
+    "days": 365,
+    "share_of_days": 0.9973,
+    "minutes_per_train_run": 76.6,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 151,
+      "minutes_per_train_run": 75.28
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 222,
+      "minutes_per_train_run": 86.93
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 217,
+      "minutes_per_train_run": 45.09
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 225,
+      "minutes_per_train_run": 60.59
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 219,
+      "minutes_per_train_run": 62.18
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 225,
+      "minutes_per_train_run": 65.23
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 226,
+      "minutes_per_train_run": 78.34
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 223,
+      "minutes_per_train_run": 69.87
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 228,
+      "minutes_per_train_run": 66.39
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 215,
+      "minutes_per_train_run": 102.72
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 220,
+      "minutes_per_train_run": 100.68
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 226,
+      "minutes_per_train_run": 105.73
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 51,
+      "minutes_per_train_run": 76.49
+     }
+    ]
+   },
+   {
+    "from_code": "NDLS",
+    "to_code": "CNB",
+    "from_name": "NEW DELHI",
+    "to_name": "KANPUR CENTRAL",
+    "minutes": 160374,
+    "train_runs": 5068,
+    "trains": 22,
+    "days": 365,
+    "share_of_days": 0.9836,
+    "minutes_per_train_run": 31.64,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 276,
+      "minutes_per_train_run": 45.05
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 413,
+      "minutes_per_train_run": 23.36
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 420,
+      "minutes_per_train_run": 16.45
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 434,
+      "minutes_per_train_run": 19.81
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 420,
+      "minutes_per_train_run": 18.1
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 434,
+      "minutes_per_train_run": 15.2
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 434,
+      "minutes_per_train_run": 25.78
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 420,
+      "minutes_per_train_run": 13.08
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 433,
+      "minutes_per_train_run": 25.77
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 420,
+      "minutes_per_train_run": 19.06
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 434,
+      "minutes_per_train_run": 107.94
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 432,
+      "minutes_per_train_run": 47.56
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 98,
+      "minutes_per_train_run": 54.63
+     }
+    ]
+   },
+   {
+    "from_code": "JSG",
+    "to_code": "ROU",
+    "from_name": "JHARSUGUDA JN",
+    "to_name": "ROURKELA",
+    "minutes": 135787,
+    "train_runs": 3100,
+    "trains": 33,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 43.8,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 177,
+      "minutes_per_train_run": 69.72
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 263,
+      "minutes_per_train_run": 72.12
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 257,
+      "minutes_per_train_run": 30.89
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 266,
+      "minutes_per_train_run": 43.48
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 256,
+      "minutes_per_train_run": 28.77
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 263,
+      "minutes_per_train_run": 27.41
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 266,
+      "minutes_per_train_run": 23.51
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 261,
+      "minutes_per_train_run": 43.37
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 268,
+      "minutes_per_train_run": 54.42
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 252,
+      "minutes_per_train_run": 57.14
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 251,
+      "minutes_per_train_run": 57.78
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 262,
+      "minutes_per_train_run": 31.2
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 58,
+      "minutes_per_train_run": 20.09
+     }
+    ]
+   },
+   {
+    "from_code": "JBP",
+    "to_code": "KTE",
+    "from_name": "JABALPUR",
+    "to_name": "KATNI",
+    "minutes": 118786,
+    "train_runs": 6479,
+    "trains": 71,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 18.33,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 317,
+      "minutes_per_train_run": 27.9
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 525,
+      "minutes_per_train_run": 18.41
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 531,
+      "minutes_per_train_run": 17.91
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 566,
+      "minutes_per_train_run": 15.26
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 540,
+      "minutes_per_train_run": 15.28
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 543,
+      "minutes_per_train_run": 13.51
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 556,
+      "minutes_per_train_run": 16.33
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 535,
+      "minutes_per_train_run": 16.25
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 569,
+      "minutes_per_train_run": 20.91
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 542,
+      "minutes_per_train_run": 20.99
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 563,
+      "minutes_per_train_run": 20.94
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 564,
+      "minutes_per_train_run": 19.3
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 128,
+      "minutes_per_train_run": 21.99
+     }
+    ]
+   },
+   {
+    "from_code": "BLS",
+    "to_code": "KGP",
+    "from_name": "BALASORE",
+    "to_name": "KHARAGPUR JN",
+    "minutes": 118733,
+    "train_runs": 4980,
+    "trains": 46,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 23.84,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 278,
+      "minutes_per_train_run": 30.17
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 410,
+      "minutes_per_train_run": 19.5
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 413,
+      "minutes_per_train_run": 15.63
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 419,
+      "minutes_per_train_run": 16.65
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 410,
+      "minutes_per_train_run": 16.99
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 423,
+      "minutes_per_train_run": 16.13
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 421,
+      "minutes_per_train_run": 24.28
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 418,
+      "minutes_per_train_run": 20.15
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 432,
+      "minutes_per_train_run": 28.74
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 387,
+      "minutes_per_train_run": 32.71
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 427,
+      "minutes_per_train_run": 37.47
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 438,
+      "minutes_per_train_run": 29.16
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 104,
+      "minutes_per_train_run": 25.35
+     }
+    ]
+   },
+   {
+    "from_code": "TATA",
+    "to_code": "CKP",
+    "from_name": "TATANAGAR JN",
+    "to_name": "CHAKRADHARPUR",
+    "minutes": 118489,
+    "train_runs": 2758,
+    "trains": 21,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 42.96,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 155,
+      "minutes_per_train_run": 34.45
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 235,
+      "minutes_per_train_run": 39.8
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 225,
+      "minutes_per_train_run": 20.85
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 237,
+      "minutes_per_train_run": 37.55
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 226,
+      "minutes_per_train_run": 39.38
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 234,
+      "minutes_per_train_run": 39.23
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 237,
+      "minutes_per_train_run": 47.67
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 226,
+      "minutes_per_train_run": 45.16
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 238,
+      "minutes_per_train_run": 43.07
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 225,
+      "minutes_per_train_run": 51.3
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 228,
+      "minutes_per_train_run": 62.56
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 239,
+      "minutes_per_train_run": 52.13
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 53,
+      "minutes_per_train_run": 39.66
+     }
+    ]
+   },
+   {
+    "from_code": "AGC",
+    "to_code": "MTJ",
+    "from_name": "AGRA CANTT",
+    "to_name": "MATHURA JN",
+    "minutes": 115767,
+    "train_runs": 8985,
+    "trains": 50,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 12.88,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 506,
+      "minutes_per_train_run": 11.37
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 754,
+      "minutes_per_train_run": 13.01
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 744,
+      "minutes_per_train_run": 13.46
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 767,
+      "minutes_per_train_run": 15.86
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 741,
+      "minutes_per_train_run": 13.79
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 773,
+      "minutes_per_train_run": 11.04
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 771,
+      "minutes_per_train_run": 9.91
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 746,
+      "minutes_per_train_run": 8.34
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 768,
+      "minutes_per_train_run": 12.94
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 743,
+      "minutes_per_train_run": 9.09
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 746,
+      "minutes_per_train_run": 16.85
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 756,
+      "minutes_per_train_run": 16.94
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 170,
+      "minutes_per_train_run": 19.69
+     }
+    ]
+   },
+   {
+    "from_code": "CKP",
+    "to_code": "ROU",
+    "from_name": "CHAKRADHARPUR",
+    "to_name": "ROURKELA",
+    "minutes": 113900,
+    "train_runs": 2754,
+    "trains": 25,
+    "days": 365,
+    "share_of_days": 0.9918,
+    "minutes_per_train_run": 41.36,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 155,
+      "minutes_per_train_run": 37.33
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 236,
+      "minutes_per_train_run": 40.76
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 225,
+      "minutes_per_train_run": 23.38
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 236,
+      "minutes_per_train_run": 33.98
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 227,
+      "minutes_per_train_run": 43.37
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 233,
+      "minutes_per_train_run": 39.7
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 238,
+      "minutes_per_train_run": 40.83
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 226,
+      "minutes_per_train_run": 44.27
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 237,
+      "minutes_per_train_run": 46.22
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 223,
+      "minutes_per_train_run": 53.61
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 227,
+      "minutes_per_train_run": 54.46
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 238,
+      "minutes_per_train_run": 38.53
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 53,
+      "minutes_per_train_run": 36.87
+     }
+    ]
+   },
+   {
+    "from_code": "JJKR",
+    "to_code": "CTC",
+    "from_name": "JAJPUR K ROAD",
+    "to_name": "CUTTACK",
+    "minutes": 112201,
+    "train_runs": 6022,
+    "trains": 47,
+    "days": 365,
+    "share_of_days": 1.0,
+    "minutes_per_train_run": 18.63,
+    "months": [
+     {
+      "month": "2025-02",
+      "train_runs": 334,
+      "minutes_per_train_run": 21.88
+     },
+     {
+      "month": "2025-03",
+      "train_runs": 505,
+      "minutes_per_train_run": 22.26
+     },
+     {
+      "month": "2025-04",
+      "train_runs": 498,
+      "minutes_per_train_run": 19.44
+     },
+     {
+      "month": "2025-05",
+      "train_runs": 513,
+      "minutes_per_train_run": 14.34
+     },
+     {
+      "month": "2025-06",
+      "train_runs": 496,
+      "minutes_per_train_run": 12.69
+     },
+     {
+      "month": "2025-07",
+      "train_runs": 516,
+      "minutes_per_train_run": 16.53
+     },
+     {
+      "month": "2025-08",
+      "train_runs": 510,
+      "minutes_per_train_run": 14.61
+     },
+     {
+      "month": "2025-09",
+      "train_runs": 503,
+      "minutes_per_train_run": 20.23
+     },
+     {
+      "month": "2025-10",
+      "train_runs": 517,
+      "minutes_per_train_run": 18.09
+     },
+     {
+      "month": "2025-11",
+      "train_runs": 473,
+      "minutes_per_train_run": 18.96
+     },
+     {
+      "month": "2025-12",
+      "train_runs": 519,
+      "minutes_per_train_run": 21.14
+     },
+     {
+      "month": "2026-01",
+      "train_runs": 520,
+      "minutes_per_train_run": 21.42
+     },
+     {
+      "month": "2026-02",
+      "train_runs": 118,
+      "minutes_per_train_run": 31.64
+     }
+    ]
+   }
+  ]
+ },
+ "card_rule": {
+  "min_days": 90,
+  "min_train_runs": 100,
+  "sections_with_card": 26228,
+  "sections_without_card": 1203
+ }
+}

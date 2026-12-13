@@ -31,6 +31,9 @@ management:
         http.server.requests: true
 
 sectionpulse:
+  insights:
+    # officer_views.json and section_cards.json, written by ml/officer_views.py
+    dir: ${INSIGHTS_DIR:../reports}
   jwt:
     secret: ${JWT_SECRET}
     # short, because a token cannot be revoked before it expires

@@ -2,6 +2,7 @@ package com.sectionpulse.api.domain;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -25,7 +26,9 @@ public final class Repositories {
         List<TrainStop> findByTrainNoOrderByStationNo(String trainNo);
     }
 
-    public interface Sections extends JpaRepository<Section, Long> {}
+    public interface Sections extends JpaRepository<Section, Long> {
+        Optional<Section> findByFromCodeAndToCode(String fromCode, String toCode);
+    }
 
     public interface SectionDays extends JpaRepository<SectionDay, SectionDay.Key> {
         @Query("select d from SectionDay d where d.id.sectionId = :id "

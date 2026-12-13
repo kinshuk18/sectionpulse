@@ -11,6 +11,7 @@ import { Auth } from './auth';
       @if (auth.role()) {
         <nav>
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Bottlenecks</a>
+          <a routerLink="/summary" routerLinkActive="active">Summary</a>
           <a routerLink="/train" routerLinkActive="active">Train forecast</a>
           <span class="note">{{ auth.role() }}</span>
           <button type="button" (click)="logout()">Sign out</button>

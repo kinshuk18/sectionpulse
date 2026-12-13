@@ -1,28 +1,29 @@
-# STATUS (Phases 0-7 done; 2026-12-13)
+# STATUS (officer views added; 2026-12-13)
 
 ## Done
-- Phase 7 review: leakage, claims, security. Findings in docs/REVIEW.md (blocking fixed, rest open).
-- Forecast retrained: served model leaves suspect readings out. Test MAE 16.27 min (all) and
-  15.56 (clean) against 22.93 / 22.15 for "delay stays the same". P90 coverage 89.6% / 89.7%.
-- The served model is NOT more accurate than the one trained on all readings (15.90 / 15.54).
-- Bottlenecks: 28,497 ranked; 27,431 not flagged (14,347 add delay on most days); 1,066 flagged.
-- README rewritten for non-technical readers; scripts/check_doc_numbers.py checks every README
-  number against reports/*.json, in CI.
-- Tests: Python (etl, ml, scripts), API (JUnit + REST Assured on Oracle), web: all pass.
+- Summary page, section card, API /api/insights/*, README section, docs/HANDOUT.md, docs/DEMO.md.
+- Concentration: top 10 credible sections 1.6% of added minutes, top 20 2.8%.
+- Earlier: ETL, forecast (test MAE 16.27 vs 22.93 carry-forward), Oracle + PL/SQL, secured API, map.
 
 ## Broken / limits
-- Load p95 at 50 users: 2,526.4 ms before, 26.6 ms after the ranking cache (one repeated filter).
-- P90 under 90% on test; one winter test period; clean-test filter uses after-the-fact readings.
-- No TLS or token revocation; /actuator/prometheus open but unpublished. 870 stations unmapped.
-- No public link found for the CRIS use case; README names it without a link.
+- Zone view is very partial: 17,659 of 27,431 credible sections left out; only 1 of the top 20 placed.
+- Map zone column (second station file) and Summary zones (stations.json) come from different sources.
+- Monthly bars under the card include last-stop hops (card does not). "Section" is a stop-to-stop pair of a train, not a piece of track.
+- P90 under 90% on test; one winter test period. No TLS or token revocation. 870 stations unmapped.
+- Load p95 (26.6 ms, one repeated filter) was not re-run after this change.
 
-## Decisions
-- Kept the clean model as served (chosen before test results); its lower accuracy is stated.
-- Each session commits only its own paths (review vs latency work).
+## Decisions (taken without asking)
+- "Top" and "lost time" mean total added minutes (net, over all runs), not persistence rank.
+- Credible = 30+ days and not flagged. Concentration counts only sections that add delay on balance.
+- Solid zone match = exact code in stations.json with a zone, not contradicted by station_full_names;
+  both ends in the same zone. No fallback to other sources.
+- Small sample = under 90 days or under 100 train runs: no card, hidden from the map list by default.
+- Month view uses the top 10 by total minutes, weighted by train runs.
+- reports/section_cards.json (per-section aggregates) is committed and excluded from the number check.
 
 ## Run
-- docker compose up -d --build (UI :4200, Grafana :3000). Never run Spark while it is up.
-- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, then FORCE_RELOAD.
+- docker compose up -d --build (UI :4200). Grafana :3000 clashes with a local open-webui: set GRAFANA_PORT.
+- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, ml.officer_views; restart the API.
 
 ## Next
-- Load test with varied filters; resume bullets from reports/; Flutter only if ahead.
+- Rehearse docs/DEMO.md; decide on a better zone source; resume bullets from reports/.

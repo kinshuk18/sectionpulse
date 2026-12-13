@@ -78,6 +78,71 @@ export interface Forecast {
   targetStationCode: string | null;
 }
 
+export interface CardDay {
+  date: string;
+  trainRuns: number;
+  minutesPerTrainRun: number;
+}
+
+export interface SectionCardData {
+  sentence: string;
+  daily: CardDay[];
+}
+
+// the summaries keep the field names of reports/officer_views.json
+export interface SectionTotal {
+  from_code: string;
+  to_code: string;
+  from_name: string;
+  to_name: string;
+  minutes: number;
+  train_runs: number;
+  minutes_per_train_run: number;
+}
+
+interface Share {
+  share: number;
+  train_runs: number;
+}
+
+export interface Concentration {
+  sections_adding_delay: number;
+  sections_making_up_half: number;
+  total_train_runs: number;
+  top_10: Share;
+  top_20: Share;
+  sections: SectionTotal[];
+}
+
+export interface Zones {
+  station_match_rate: number;
+  credible_sections: number;
+  sections_included: number;
+  sections_left_out: number;
+  minutes_included_share: number;
+  top_20_sections_included: number;
+  zones: {
+    zone: string;
+    sections: number;
+    minutes: number;
+    minutes_per_train_run: number;
+    top_sections: SectionTotal[];
+  }[];
+}
+
+export interface MonthValue {
+  month: string;
+  train_runs: number;
+  minutes_per_train_run: number;
+}
+
+export interface Months {
+  label: string;
+  statement: string;
+  overall: (MonthValue & { label: string })[];
+  sections: (SectionTotal & { months: MonthValue[] })[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
@@ -111,6 +176,24 @@ export class Api {
 
   forecast(request: ForecastRequest) {
     return this.http.post<Forecast>('/api/forecast', request);
+  }
+
+  card(from: string, to: string) {
+    return this.http.get<SectionCardData>(
+      `/api/insights/cards/${encodeURIComponent(from)}/${encodeURIComponent(to)}`,
+    );
+  }
+
+  concentration() {
+    return this.http.get<Concentration>('/api/insights/concentration');
+  }
+
+  zoneRanking() {
+    return this.http.get<Zones>('/api/insights/zones');
+  }
+
+  months() {
+    return this.http.get<Months>('/api/insights/months');
   }
 
   refresh() {
