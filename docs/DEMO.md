@@ -1,6 +1,6 @@
 # Two-minute demonstration
 
-**Before starting:** run `docker compose up -d --build`, open `http://localhost:4200`, sign in as `viewer`, and keep the Summary page open once so that it is loaded. The map background needs an internet connection.
+**Before starting:** run `docker compose up -d --build web` (starts only what the demo needs), open `http://localhost:4200`, sign in as `viewer`, and keep the Summary page open once so that it is loaded. The map background needs an internet connection.
 
 ## Click by click
 
