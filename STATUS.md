@@ -8,8 +8,7 @@
 
 ## Broken / limits
 - Demo is a fixed snapshot: full year only, no date or zone filter, past runs instead of a live forecast.
-- Demo data changes only when the script is re-run locally and committed.
-- On phones the wide tables scroll sideways.
+- Demo data changes only when the script is re-run and committed. Wide tables scroll on phones.
 - Full system: zone view very partial; P90 under 90% on test; one winter test period; no TLS or token
   revocation; 870 stations unmapped; load p95 not re-run since the summary change.
 
@@ -26,6 +25,5 @@
 - Full system: docker compose up -d --build (UI :4200). Grafana :3000 clashes with a local open-webui.
 - Demo locally: cd web; npx ng serve --configuration development,demo (or build production,demo).
 - Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, ml.officer_views, export_demo.
-
 ## Next
 - Rehearse docs/DEMO.md; decide on a better zone source; resume bullets from reports/.
