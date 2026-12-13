@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from scripts import check_doc_numbers
+
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "README.md").read_text()
 
@@ -10,13 +12,32 @@ def report(name):
     return json.loads((ROOT / "reports" / f"{name}.json").read_text())
 
 
+def test_every_readme_number_is_in_a_report():
+    assert check_doc_numbers.unmatched(README, check_doc_numbers.report_values()) == []
+
+
+def test_checker_rounds_half_up_and_reads_percentages():
+    values = [10.665, 0.897, 2820.7]
+    assert check_doc_numbers.unmatched("MAE 10.67, coverage 89.7%, p95 2,821 ms", values) == []
+    assert check_doc_numbers.unmatched("MAE 10.68 and 12%", values) == ["10.68", "12%"]
+    # code, link targets and figures glued to letters are not claims
+    assert check_doc_numbers.unmatched("`port 8000` [x](a/b-77.md) P90 k6\n```\n99\n```", values) == []
+
+
 def test_forecast_numbers():
-    ml = report("ml_metrics")
-    overall = ml["test"]["overall"]
-    for key in ("mae_model_p50", "mae_carry_forward", "mae_historical_median"):
-        assert f"{overall[key]:.2f} min" in README
-    assert f"{ml['calibration']['test']['p90_coverage_before']:.1%}" in README
-    assert f"{ml['calibration']['test']['p90_coverage_after']:.1%}" in README
+    served = report("ml_metrics")["clean"]
+    for rows in ("test_all_rows", "test_not_suspect_rows"):
+        overall = served[rows]["overall"]
+        for key in ("mae_model_p50", "mae_carry_forward", "mae_historical_median"):
+            assert f"{overall[key]:.2f}" in README, (rows, key)
+        assert f"{overall['p90_coverage_model_calibrated']:.1%}" in README, rows
+
+
+def test_bottleneck_counts():
+    b = report("bottleneck_metrics")
+    for key in ("sections_ranked", "sections_not_flagged", "sections_flagged",
+                "not_flagged_adding_delay_on_most_days", "flagged_adding_delay_on_most_days"):
+        assert f"{b[key]:,}" in README, key
 
 
 def test_delay_meaning_evidence():
@@ -26,11 +47,12 @@ def test_delay_meaning_evidence():
 
 
 def test_unmatched_stations():
-    assert f"{report('etl_metrics')['stations_unmatched']} stations have no coordinates" in README
+    assert f"{report('etl_metrics')['stations_unmatched']} stations" in README
 
 
 def test_load_test_numbers():
-    load = report("load_metrics")
-    assert f"At {load['virtual_users']} virtual users" in README
-    assert f"p95 latency was {load['latency_ms']['p(95)']:,.0f} ms" in README
-    assert f"{load['requests_per_second']} requests per second" in README
+    runs = report("load_metrics")
+    # newest run quoted: after the ranking cache if measured, else the single earlier run
+    load = runs.get("after") or runs.get("earlier_run") or runs
+    assert f"{load['virtual_users']} simulated users" in README
+    assert f"{load['latency_ms']['p(95)']:,.0f} ms" in README

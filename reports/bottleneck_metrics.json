@@ -67,6 +67,8 @@
   "low_variance": 10
  },
  "sections_not_flagged": 27431,
+ "not_flagged_adding_delay_on_most_days": 14347,
+ "flagged_adding_delay_on_most_days": 1045,
  "top_20_of_all_sections_flagged": 18,
  "top_20": [
   {
@@ -112,7 +114,7 @@
    "n_obs": 52,
    "persistence": 1.0,
    "mean_added": 43.46153846153846,
-   "day_std": 16.255722706482757,
+   "day_std": 16.25572270648276,
    "cluster": 3,
    "contradicted_share": 0.02566371681415929,
    "artefact": null
@@ -136,7 +138,7 @@
    "n_obs": 153,
    "persistence": 1.0,
    "mean_added": 39.209150326797385,
-   "day_std": 24.92227226465538,
+   "day_std": 24.922272264655383,
    "cluster": 3,
    "contradicted_share": 0.0,
    "artefact": null
@@ -220,7 +222,7 @@
    "n_obs": 52,
    "persistence": 1.0,
    "mean_added": 31.673076923076923,
-   "day_std": 25.79782426264646,
+   "day_std": 25.797824262646465,
    "cluster": 3,
    "contradicted_share": 0.0,
    "artefact": null
@@ -232,7 +234,7 @@
    "n_obs": 207,
    "persistence": 1.0,
    "mean_added": 31.44927536231884,
-   "day_std": 12.50191758795699,
+   "day_std": 12.501917587956992,
    "cluster": 3,
    "contradicted_share": 0.0,
    "artefact": null
@@ -256,7 +258,7 @@
    "n_obs": 34,
    "persistence": 1.0,
    "mean_added": 30.735294117647058,
-   "day_std": 15.810102547439522,
+   "day_std": 15.810102547439524,
    "cluster": 3,
    "contradicted_share": 0.0,
    "artefact": null
@@ -330,7 +332,7 @@
    "n_obs": 1458,
    "persistence": 1.0,
    "mean_added": 67.04938271604938,
-   "day_std": 17.39766006144273,
+   "day_std": 17.397660061442725,
    "cluster": 3,
    "contradicted_share": 0.9982303781671628,
    "artefact": "clock"
@@ -366,7 +368,7 @@
    "n_obs": 1458,
    "persistence": 1.0,
    "mean_added": 59.839506172839506,
-   "day_std": 14.726190565801627,
+   "day_std": 14.726190565801625,
    "cluster": 3,
    "contradicted_share": 1.0,
    "artefact": "clock+low_variance"
@@ -438,7 +440,7 @@
    "n_obs": 1018,
    "persistence": 1.0,
    "mean_added": 53.37328094302554,
-   "day_std": 20.121426857194223,
+   "day_std": 20.121426857194216,
    "cluster": 3,
    "contradicted_share": 0.9631526768010575,
    "artefact": "clock"
@@ -474,7 +476,7 @@
    "n_obs": 730,
    "persistence": 1.0,
    "mean_added": 49.98082191780822,
-   "day_std": 14.821852226831846,
+   "day_std": 14.821852226831847,
    "cluster": 3,
    "contradicted_share": 0.9838113238556989,
    "artefact": "clock"
@@ -486,7 +488,7 @@
    "n_obs": 1087,
    "persistence": 1.0,
    "mean_added": 48.239190432382706,
-   "day_std": 12.57732003962207,
+   "day_std": 12.577320039622066,
    "cluster": 3,
    "contradicted_share": 0.9993135404153081,
    "artefact": "clock"
@@ -546,7 +548,7 @@
    "n_obs": 1041,
    "persistence": 1.0,
    "mean_added": 39.791546589817486,
-   "day_std": 12.802638346577806,
+   "day_std": 12.802638346577808,
    "cluster": 3,
    "contradicted_share": 0.9830937680879799,
    "artefact": "clock"
@@ -596,7 +598,7 @@
   },
   {
    "mean_added": 67.04938271604938,
-   "day_std": 17.39766006144273,
+   "day_std": 17.397660061442725,
    "contradicted_share": 0.9982303781671628,
    "artefact": "clock",
    "from_code": "RPRL",
@@ -755,7 +757,7 @@
   },
   {
    "mean_added": 59.839506172839506,
-   "day_std": 14.726190565801627,
+   "day_std": 14.726190565801625,
    "contradicted_share": 1.0,
    "artefact": "clock+low_variance",
    "from_code": "JAQ",
@@ -1001,7 +1003,7 @@
   },
   {
    "mean_added": 53.37328094302554,
-   "day_std": 20.121426857194223,
+   "day_std": 20.121426857194216,
    "contradicted_share": 0.9631526768010575,
    "artefact": "clock",
    "from_code": "RNTE",
@@ -1115,7 +1117,7 @@
   },
   {
    "mean_added": 49.98082191780822,
-   "day_std": 14.821852226831846,
+   "day_std": 14.821852226831847,
    "contradicted_share": 0.9838113238556989,
    "artefact": "clock",
    "from_code": "AJK",
@@ -1170,7 +1172,7 @@
   },
   {
    "mean_added": 48.239190432382706,
-   "day_std": 12.57732003962207,
+   "day_std": 12.577320039622066,
    "contradicted_share": 0.9993135404153081,
    "artefact": "clock",
    "from_code": "ARPL",

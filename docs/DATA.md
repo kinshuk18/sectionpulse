@@ -50,7 +50,7 @@ So a multi-day run is identified by (`date`, `train_no`).
 ### delay: unit, and arrival or departure (both inferred)
 **Neither is documented by the source.** The files do not say whether `delay` is measured on arrival or departure. What follows is this project's inference.
 
-- **Unit: minutes.** Integers, median 16. The largest value is 525,592, close to the 525,600 minutes in a year, which looks like a date-rollover error in the source.
+- **Unit: minutes.** Integers, median 16. The largest value is 525,592, close to the number of minutes in a 365-day year, which looks like a date-rollover error in the source.
 - **Reading used: departure delay before the last stop, arrival delay at the last stop.**
 
 Evidence (`reports/route_profile.json`, `by_position` and `intermediate_by_scheduled_halt`):
@@ -95,7 +95,7 @@ A section is one train's stop-to-next-stop pair, identified by (from_code, to_co
 
 ## ETL result
 
-`.venv/bin/python -m etl.pipeline`, local[6], 4 GB driver: 188.5 s, 569 MB under `data/processed/`.
+`.venv/bin/python -m etl.pipeline`, local[6], 4 GB driver: 188.5 s; output sizes are in `etl_metrics.json` (`output_bytes`).
 
 | | Count |
 |---|---|

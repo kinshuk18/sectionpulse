@@ -122,6 +122,9 @@ def main():
         "sections_flagged": flagged.num_rows,
         "sections_flagged_by_reason": {r: reasons.count(r) for r in sorted(set(reasons))},
         "sections_not_flagged": clean.num_rows,
+        # sections adding delay on more than half their days, split by flag
+        "not_flagged_adding_delay_on_most_days": int((clean["persistence"].to_numpy() > 0.5).sum()),
+        "flagged_adding_delay_on_most_days": int((flagged["persistence"].to_numpy() > 0.5).sum()),
         "top_20_of_all_sections_flagged": sum(r["artefact"] is not None for r in top),
         "top_20": clean.slice(0, 20).to_pylist(),
         "top_20_flagged": flagged.slice(0, 20).to_pylist(),

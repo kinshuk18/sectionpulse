@@ -1,47 +1,63 @@
 # SectionPulse
 
-Finds where trains lose time between stations, which sections are chronic bottlenecks, and predicts downstream delay with a P50/P90 range.
+## In plain words
 
-Related use case: the CRIS Centre of Excellence "mid-section detention of trains". SectionPulse is a station-to-station version built on public data.
+Trains often lose time between two stations, and some stretches of line cause trouble day after day. SectionPulse uses a year of public train-running records to find those stretches and show them on a map of India, ranked by how often they add delay. For a train already on its way, it also estimates how late it will be at a later station: a likely figure, and a figure it should stay within on nine days out of ten.
+
+The Centre of Excellence at CRIS has listed a use case called "mid-section detention of trains". SectionPulse is a small version of that idea, built only on public data, working station to station. It is a demonstration of method, not an operational tool.
 
 ## Data disclaimer
 
-- The data is scraped third-party public data (etrain.info, via a Kaggle dataset). It is **not** official CRIS, NTES or RTIS data.
-- The data has no cause field, so this project makes no claims about why delays happen.
-- Every number in this README comes from a script in this repo.
-- No synthetic data appears in results. The raw dataset is not committed because no licence is stated.
+The data is public, scraped from etrain.info by a third party and published on Kaggle.
+It is **not** official CRIS, NTES or RTIS data, and it has not been checked against them.
+It has no record of why a train was late, so nothing here says what causes delay.
 
-## Status
+## Results
 
-Built: data checks, PySpark ETL, delay forecasting and bottleneck ranking with a FastAPI service, an Oracle schema with a PL/SQL package, a JWT-secured Spring Boot API, an Angular + Leaflet UI, a docker compose stack with Prometheus and Grafana, a k6 load test and GitHub Actions CI.
+Every figure below is read from `reports/*.json`, written by the scripts in this repo; `python3 -m scripts.check_doc_numbers` checks that each one is there.
 
-- Data findings and ETL counts: [docs/DATA.md](docs/DATA.md)
-- Model results, baselines and limits: [docs/ML.md](docs/ML.md)
-- Oracle schema and tuning: [docs/DB.md](docs/DB.md)
-- API: [docs/API.md](docs/API.md)
-- Monitoring and load test: [docs/LOAD.md](docs/LOAD.md)
-- Web UI: [web/README.md](web/README.md)
+### Delay forecast against simple rules
 
-On the Jan-Feb 2026 test sample the P50 forecast has a mean absolute error of 15.90 min, against 22.93 min for "current delay carries forward" and 28.07 min for the historical median. P90 coverage is 86.2% uncalibrated and 89.7% after a shift fitted on December only, still just under its 90% target (`reports/ml_metrics.json`).
+Trained on February to November 2025, tuned on December 2025, and scored once on January to February 2026, which the model never saw. Error is the average gap in minutes between forecast and reported delay; lower is better.
 
-## Load test
-At 50 virtual users on one laptop (stack and load generator together), p95 latency was 2,821 ms at 21.6 requests per second with no failed requests (`reports/load_metrics.json`). The database (Oracle Free, 2 CPU threads) is the likely limit; see [docs/LOAD.md](docs/LOAD.md).
+| Test predictions | Count | SectionPulse | "Delay stays the same" | "Usual delay at that station" | Within the upper figure (target 90%) |
+|---|---|---|---|---|---|
+| all | 363,351 | **16.27** | 22.93 | 28.28 | 89.6% |
+| clean (no suspect reading used) | 328,336 | **15.56** | 22.15 | 27.97 | 89.7% |
 
-## Run the whole stack
-Needs Docker, a `.env` (copy `.env.example`, set your own values) and the built data: run the ETL and training steps below once.
+- On both rows the forecast beats both simple rules.
+- A **suspect reading** is a reported delay that would mean the train left a station before it left the previous one. The "clean" row leaves out predictions that use such a reading at either end. This is a check on the evaluation only: in live use nobody knows in advance which readings will turn out suspect.
+- The upper figure falls just short of its 90% target.
+- Leaving suspect readings out of training did not make the forecast more accurate. A model trained on all readings scores 15.90 on all predictions and 15.54 on clean ones. The served model is the one trained without suspect readings; both are in `reports/ml_metrics.json` ("clean" and "previous"). Details: [docs/ML.md](docs/ML.md).
 
-    docker compose up -d --build
+### Stretches that lose time
 
-The first start loads Oracle, then the UI is at http://localhost:4200 and Grafana at http://localhost:3000. After rebuilding the data: `docker compose run --rm -e FORCE_RELOAD=1 loader`.
+| Stretches between two stops with at least 30 days of data | Count |
+|---|---|
+| ranked | 28,497 |
+| **not flagged** | **27,431** |
+| of which add delay on more than half of their days | 14,347 |
+| **flagged as likely errors in the source data** | **1,066** |
+| of which add delay on more than half of their days | 1,045 |
 
-## Limitations
-- **Arrival or departure delay is inferred, not documented.** The source does not say which it records. This project reads it as departure delay before the last stop and arrival delay at it, because 41.6% of last-stop values are negative against 0.055% at intermediate stops. Arrival delay with early values floored to 0 cannot be ruled out ([evidence](docs/DATA.md#delay-unit-and-arrival-or-departure-both-inferred)).
-- **Some source readings are wrong.** Many sections that looked like the worst bottlenecks come from a station reporting near-zero delay between late neighbours. They are flagged `likely timetable artefact` and ranked separately ([evidence](docs/DATA.md#are-the-top-bottlenecks-real)). Unflagged does not mean proven. The forecast is trained and scored on the same readings.
-- P90 is slightly under its 90% target on test, and only one winter test period was used.
-- **Not done: TLS.** Everything runs over plain HTTP, for local use only.
-- **Not done: token revocation.** A JWT stays valid until it expires (15 minutes); signing out only discards it in the browser.
-- The login rate limit is per client address and in memory.
-- 870 stations have no coordinates and are not drawn; the coordinate file is old and not independently checked.
+A stretch is flagged when most of its added minutes sit next to a suspect reading, or when it adds nearly the same large amount every day. Flagged stretches are listed separately and never mixed into the main ranking. Not flagged does not mean proven. Evidence: [docs/DATA.md](docs/DATA.md#are-the-top-bottlenecks-real).
+
+## How it is built
+
+```mermaid
+flowchart LR
+  K[Kaggle CSV files<br/>scraped from etrain.info] --> E[PySpark ETL<br/>clean, order stops,<br/>delay added per section]
+  S[datameet station<br/>coordinates] --> E
+  E --> P[(Parquet files)]
+  P --> M[LightGBM P50 / P90<br/>forecast + bottleneck ranking]
+  P --> L[Loader]
+  L --> O[(Oracle Database Free<br/>partitioned tables,<br/>PL/SQL ranking package)]
+  M --> F[FastAPI model service]
+  O --> A[Spring Boot API<br/>JWT roles VIEWER / CONTROLLER]
+  F --> A
+  A --> W[Angular + Leaflet UI<br/>behind nginx]
+  A --> PR[Prometheus] --> G[Grafana]
+```
 
 ## Screenshots
 
@@ -49,19 +65,43 @@ The first start loads Oracle, then the UI is at http://localhost:4200 and Grafan
 
 ![Train forecast with P50 and P90](docs/img/forecast.png)
 
-## Run the ETL
+## How to run it
 
-Needs Java 17, 21 or 25, Python 3.11+, the four dataset CSVs and `stations.json` (from datameet/railways) in `data/raw/`.
+Needs Docker, Python, Java (versions in [docs/DATA.md](docs/DATA.md) and [docs/API.md](docs/API.md)), the four Kaggle CSV files and `stations.json` from datameet/railways in `data/raw/`, and a `.env` copied from `.env.example` with your own passwords.
 
-    python3 -m venv .venv
-    .venv/bin/pip install -r etl/requirements.txt
-    .venv/bin/python -m pytest etl/tests
-    .venv/bin/python -m etl.pipeline
+Build the data and models once (do not run this while the Docker stack is up):
 
-## Train and serve
+```
+python3 -m venv .venv
+.venv/bin/pip install -r etl/requirements.txt -r ml/requirements.txt
+.venv/bin/python -m etl.pipeline
+.venv/bin/python -m ml.build_dataset
+.venv/bin/python -m ml.train
+.venv/bin/python -m ml.bottlenecks
+```
 
-    .venv/bin/pip install -r ml/requirements.txt
-    .venv/bin/python -m ml.build_dataset
-    .venv/bin/python -m ml.train
-    .venv/bin/python -m ml.bottlenecks
-    .venv/bin/uvicorn ml.serve:app --port 8000
+Start everything:
+
+```
+docker compose up -d --build
+```
+
+The UI is at `http://localhost:4200` and Grafana at `http://localhost:3000`. After rebuilding the data: `docker compose run --rm -e FORCE_RELOAD=1 loader`. Component guides: [docs/DATA.md](docs/DATA.md), [docs/ML.md](docs/ML.md), [docs/DB.md](docs/DB.md), [docs/API.md](docs/API.md), [docs/LOAD.md](docs/LOAD.md), [web/README.md](web/README.md). Review findings: [docs/REVIEW.md](docs/REVIEW.md).
+
+## Limitations
+
+- **No cause data.** The source does not say why a train was late, so SectionPulse ranks where time is lost, never why.
+- **Arrival or departure is inferred.** The source does not say which it records. This project reads it as departure delay, because 41.6% of values at the last stop are negative against 0.055% at stops in between. That cannot be fully proven ([evidence](docs/DATA.md#delay-unit-and-arrival-or-departure-both-inferred)).
+- **Suspect readings.** Some stations report a delay that contradicts their neighbours. They are flagged, never edited. The forecast is scored against the source's figures, not against where the train really was.
+- **Upper-figure coverage is just under 90%** on the test period, and only one winter period of about five weeks was tested.
+- **Slow under load.** With 50 simulated users on one laptop, 95% of requests finished within 2,821 ms. This was measured before the ranking cache was added and has not been measured again.
+- **No TLS.** Everything runs over plain HTTP, for local use only. Tokens cannot be revoked before they expire.
+- **Missing map points.** 870 stations have no coordinates in the old station file and are not drawn.
+
+## With RTIS data, this would change as follows
+
+- **Frequent position reports instead of one reading per station.** Time lost could be placed inside a stretch, between stations, which is what "mid-section detention" means. Today a stop at a signal and slow running look the same.
+- **Official timetable and running data.** The suspect-reading flags exist only because the scraped figures contradict each other. Official data would remove most of that doubt, and the arrival-or-departure question would not arise.
+- **Live forecasts.** The forecast could update as each position arrives, rather than at the last station passed.
+- **Causes, if paired with control-office records.** Only with a cause field could the tool begin to say why time is lost; RTIS position data alone would still not say that.
+- **Real scale and security.** National live data would need proper load testing on server hardware, TLS, token revocation and audit logs.
