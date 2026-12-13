@@ -14,6 +14,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PAGES = [("home", "#/"), ("map", "#/map"), ("summary", "#/summary"), ("forecast", "#/train")]
+# text that only the right page shows: a hash-only change returns before Angular has drawn it
+EXPECT = {"home": "How to read each tab", "map": "Where do trains lose time?", "summary": "Top 20 stretches",
+          "forecast": "Forecasts against what happened"}
 WIDTHS = {"desktop": (1440, 900), "phone": (390, 844)}
 
 OVERFLOW_JS = """() => {
@@ -45,6 +48,7 @@ def main(base: str, out: Path) -> int:
             )
             for name, hash_ in PAGES:
                 page.goto(base + hash_)
+                page.get_by_text(EXPECT[name], exact=True).first.wait_for(timeout=20000)
                 page.wait_for_load_state("networkidle")
                 if name == "map":
                     page.locator("table button.link").first.click()  # open the first stretch

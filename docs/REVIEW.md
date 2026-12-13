@@ -50,5 +50,5 @@ Open:
 
 ## 5. Other
 
-- Fixed: employer-specific wording removed from tracked files. Open: older commits still contain it (`git log --all -S CRIS` lists 11 commits; `--grep CRIS` lists none). History was not rewritten.
+- Fixed: employer-specific wording removed from tracked files. Open: older commits still contain it (`git log --all -S` with the removed name lists 11 commits; `--grep` lists none). History was not rewritten.
 - Open: P90 coverage is under 90% on test, and only one winter period of about five weeks was tested.
