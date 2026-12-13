@@ -5,6 +5,7 @@ import { Api, Bottleneck, DayPoint, RankingFilter } from './api';
 import { Auth } from './auth';
 import { BottleneckMap, LOSS_BANDS, drawable } from './bottleneck-map';
 import { DEMO } from './mode';
+import { Ranking, SORT_OPTIONS, SortKey, rank, shortMonth, totalHours } from './plain';
 import { SectionCard } from './section-card';
 import { Stations } from './stations';
 
@@ -54,9 +55,16 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
         <input type="number" name="minDays" [(ngModel)]="filter.minDays" [min]="demo ? 90 : 1" max="400" />
         <span class="help">Leaves out stretches with too few days of records to judge.</span>
       </label>
+      <label>Sort by
+        <select name="sortBy" [ngModel]="ranking.sortBy()" (ngModelChange)="sortBy($event)">
+          @for (o of sortOptions; track o.key) {
+            <option [value]="o.key">{{ o.label }}</option>
+          }
+        </select>
+        <span class="help">The same order is used on the Summary page.</span>
+      </label>
       <label>Show top … stretches
         <input type="number" name="limit" [(ngModel)]="filter.limit" min="1" max="500" />
-        <span class="help">Ranked by how often the stretch lost time.</span>
       </label>
       @if (!demo) {
         <label>List
@@ -114,7 +122,7 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
         <h4>Average minutes lost per train, by month</h4>
         @for (m of months(); track m.month) {
           <div class="bar-row">
-            <span>{{ m.month }}</span>
+            <span>{{ label(m.month) }}</span>
             <span class="bar" [class.negative]="m.mean < 0" [style.width.px]="barWidth(m.mean)"></span>
             <span>{{ m.mean | number: '1.1-1' }} min ({{ m.observations | number }} train runs)</span>
           </div>
@@ -126,8 +134,8 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
     <table>
       <thead>
         <tr>
-          <th>#</th><th>Stretch (from → to)</th>@if (!demo) {<th>Zone</th>}<th>Days it lost time</th>
-          <th>Minutes lost per train</th><th>Days seen</th><th>Train runs</th>@if (!demo) {<th>Cluster</th><th>Flag</th>}
+          <th>#</th><th>Stretch (from → to)</th>@if (!demo) {<th>Zone</th>}<th>Total hours lost</th>
+          <th>Minutes lost per train</th><th>Train runs</th><th class="secondary">Days it lost time</th><th class="secondary">Days seen</th>@if (!demo) {<th>Cluster</th><th>Flag</th>}
         </tr>
       </thead>
       <tbody>
@@ -142,10 +150,11 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
             @if (!demo) {
               <td>{{ s.zone }}</td>
             }
-            <td>{{ s.persistence | percent: '1.0-1' }}</td>
+            <td>{{ hours(s) | number: '1.0-0' }}</td>
             <td>{{ s.meanDelayAdded | number: '1.1-1' }}</td>
-            <td>{{ s.days }}</td>
             <td>{{ s.observations | number }}</td>
+            <td class="secondary">{{ s.persistence | percent: '1.0-1' }}</td>
+            <td class="secondary">{{ s.days }}</td>
             @if (!demo) {
               <td>{{ s.cluster ?? '-' }}</td>
             }
@@ -166,12 +175,19 @@ export class Dashboard {
   readonly stations = inject(Stations);
   readonly demo = DEMO;
   readonly bands = LOSS_BANDS;
+  readonly ranking = inject(Ranking);
+  readonly sortOptions = SORT_OPTIONS;
+  readonly hours = totalHours;
+  readonly label = shortMonth;
+  /** Every stretch that passed the filters, before ranking and the top-N cut. */
+  private readonly loaded = signal<Bottleneck[]>([]);
+  private readonly shown = signal(50);
 
   filter: RankingFilter = { from: '2025-02', to: '2026-02', zone: '', minDays: DEMO ? SMALL_SAMPLE.days : 30, limit: 50, flagged: false };
   hideSmall = true;
   readonly hidden = signal(0);
   readonly zones = signal<string[]>([]);
-  readonly rows = signal<Bottleneck[]>([]);
+  readonly rows = computed(() => rank(this.loaded(), this.ranking.sortBy()).slice(0, this.shown()));
   readonly selected = signal<Bottleneck | null>(null);
   readonly days = signal<DayPoint[]>([]);
   readonly busy = signal(false);
@@ -189,19 +205,25 @@ export class Dashboard {
     this.message.set('');
     this.selected.set(null);
     const minDays = this.hideSmall ? Math.max(this.filter.minDays, SMALL_SAMPLE.days) : this.filter.minDays;
-    this.api.bottlenecks({ ...this.filter, minDays }).subscribe({
+    // the API's ceiling, then the shared ranking and the top-N cut happen here
+    this.api.bottlenecks({ ...this.filter, minDays, limit: 500 }).subscribe({
       next: (all) => {
         const rows = this.hideSmall ? all.filter((s) => s.observations >= SMALL_SAMPLE.trainRuns) : all;
         this.hidden.set(all.length - rows.length);
-        this.rows.set(rows);
+        this.loaded.set(rows);
+        this.shown.set(this.filter.limit);
         this.busy.set(false);
       },
       error: (e) => {
-        this.rows.set([]);
+        this.loaded.set([]);
         this.busy.set(false);
         this.message.set(e.status === 400 ? 'Check the filter values.' : 'Could not load the ranking.');
       },
     });
+  }
+
+  sortBy(key: SortKey): void {
+    this.ranking.sortBy.set(key);
   }
 
   /** Opens the stretch, or closes it when it is already open. Only one is open at a time. */

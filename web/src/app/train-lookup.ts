@@ -1,12 +1,14 @@
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Forecast, TrainDetail, TrainSummary } from './api';
+import { Headline } from './headline';
+import { late } from './plain';
 import { Stations } from './stations';
 
 @Component({
   selector: 'app-train-lookup',
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, PercentPipe],
   template: `
     <form class="filters card" (ngSubmit)="search()">
       <label>Train number or name
@@ -55,9 +57,9 @@ import { Stations } from './stations';
         <section class="card forecast" aria-live="polite">
           <h3>Delay at {{ f.targetStationCode ? stations.label(f.targetStationCode) : 'the chosen stop' }}</h3>
           <p class="big">
-            Likely delay {{ f.p50 | number: '1.0-0' }} min
+            Likely delay {{ late(f.p50) }}
             @if (f.p90 !== null) {
-              <span>· Could be as high as {{ f.p90 | number: '1.0-0' }} min</span>
+              <span>· Could be as high as {{ late(f.p90) }}</span>
             }
           </p>
           <p class="note"><strong>The forecast uses only what was known at that station.</strong></p>
@@ -67,13 +69,22 @@ import { Stations } from './stations';
             </p>
           } @else {
             <p class="note">
-              From the model. On test data the actual delay was at or below "could be as high as" in 89.6% of cases,
-              just under the 90% aimed for.
+              From the model.
+              @if (headline.figures(); as h) {
+                On test data the actual delay was at or below "could be as high as" in
+                {{ h.test.p90_coverage_model_calibrated | percent: '1.1-1' }} of cases, against 90% aimed for.
+              }
             </p>
           }
+          <p class="big-ish">Simple guess (delay stays the same): {{ late(f.carryForward) }}</p>
           <p class="note">
-            Carry-forward baseline {{ f.carryForward }} min · historical median
-            {{ f.historicalMedian ?? 'n/a' }} min from {{ f.historyRuns }} runs.
+            Usual delay at that station (median of {{ f.historyRuns }} runs):
+            {{ f.historicalMedian === null ? 'not known' : late(f.historicalMedian) }}.
+            @if (headline.figures(); as h) {
+              On all test data the model was off by {{ h.test.mae_model_p50 | number: '1.2-2' }} min on average, against
+              {{ h.test.mae_carry_forward | number: '1.2-2' }} min for the simple guess and
+              {{ h.test.mae_historical_median | number: '1.2-2' }} min for the usual delay.
+            }
           </p>
         </section>
       }
@@ -106,6 +117,8 @@ export class TrainLookup {
   current = 1;
   target = 2;
   delay = 0;
+  readonly late = late;
+  readonly headline = inject(Headline);
   readonly results = signal<TrainSummary[]>([]);
   readonly detail = signal<TrainDetail | null>(null);
   readonly forecast = signal<Forecast | null>(null);

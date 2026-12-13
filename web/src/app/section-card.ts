@@ -1,6 +1,24 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Api, CardDay, SectionCardData } from './api';
+import { shortMonth } from './plain';
 import { Stations } from './stations';
+
+/** A label at the first day of each month in the chart, as a share of the chart width. */
+export function monthTicks(days: CardDay[]): { left: number; label: string }[] {
+  if (!days.length) return [];
+  const at = (iso: string) => Math.round(Date.parse(iso) / 86_400_000);
+  const first = at(days[0].date);
+  const width = at(days[days.length - 1].date) - first + 1;
+  const ticks: { left: number; label: string }[] = [];
+  const [y0, m0] = days[0].date.split('-').map(Number);
+  for (let y = y0, m = m0; ; m === 12 ? ((m = 1), y++) : m++) {
+    const iso = `${y}-${String(m).padStart(2, '0')}-01`;
+    const x = at(iso) - first;
+    if (x >= width) break;
+    if (x >= 0) ticks.push({ left: (x / width) * 100, label: shortMonth(iso.slice(0, 7)) });
+  }
+  return ticks;
+}
 
 export const CHART_HEIGHT = 80;
 
@@ -34,6 +52,15 @@ export function bars(days: CardDay[]) {
   template: `
     @if (card(); as c) {
       <p class="sentence">{{ sentence() }}</p>
+      <div class="chart">
+        <span class="y-label">minutes lost per train</span>
+        <div class="plot">
+          <span class="y-tick top">{{ chart().max.toFixed(0) }}</span>
+          @if (chart().min < 0 && chart().zero < 68) {
+            <span class="y-tick bottom">{{ chart().min.toFixed(0) }}</span>
+          }
+          <!-- the svg is 90 px tall for 80 units, so a unit is 90 / 80 px -->
+          <span class="zero" [style.top.px]="(chart().zero * 90) / 80"><span class="y-tick">0</span></span>
       <svg
         class="days"
         [attr.viewBox]="'0 0 ' + chart().width + ' 80'"
@@ -47,10 +74,17 @@ export function bars(days: CardDay[]) {
           </rect>
         }
       </svg>
+          <div class="x-axis">
+            @for (t of ticks(); track t.label) {
+              <span [style.left.%]="t.left">{{ t.label }}</span>
+            }
+          </div>
+        </div>
+      </div>
       <p class="note">
         Each bar is one day: average minutes lost per train, from {{ c.daily[0]?.date }} to
-        {{ c.daily[c.daily.length - 1]?.date }}. Tallest bar {{ chart().max.toFixed(0) }} min. Bars below the
-        line are days when trains made up time. A pattern, not a cause. Scraped public data, not official.
+        {{ c.daily[c.daily.length - 1]?.date }}. Bars below the dashed zero line are days when trains made up
+        time. A pattern, not a cause. Scraped public data, not official.
       </p>
     } @else if (message()) {
       <p class="note">{{ message() }}</p>
@@ -74,6 +108,7 @@ export class SectionCard {
     return `Between ${from} and ${to}, ` + text.slice(m[0].length);
   });
   readonly chart = computed(() => bars(this.card()?.daily ?? []));
+  readonly ticks = computed(() => monthTicks(this.card()?.daily ?? []));
 
   constructor() {
     effect((onCleanup) => {

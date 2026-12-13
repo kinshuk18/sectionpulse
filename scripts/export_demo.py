@@ -49,13 +49,21 @@ def sentence(card: list, from_name: str, to_name: str) -> str:
 
 
 def ranked_sections(sections: pa.Table) -> list:
-    """Credible sections (not flagged) with a large enough sample, in the API's ranking order."""
+    """Credible sections (not flagged) with a large enough sample: the top MAX_SECTIONS by each of the page's
+    three orders (total minutes lost, minutes per train run, share of days), so that any order the page offers
+    shows the true top of the list. The page sorts them itself."""
     keep = pc.and_(pc.is_null(sections["artefact"]),
                    pc.and_(pc.greater_equal(sections["n_days"], CARD_MIN_DAYS),
                            pc.greater_equal(sections["n_obs"], CARD_MIN_RUNS)))
     rows = sections.filter(keep).to_pylist()
+    orders = [lambda r: -r["mean_added"] * r["n_obs"], lambda r: -r["mean_added"], lambda r: -r["persistence"]]
+    keep_keys = set()
+    for order in orders:
+        top = sorted(rows, key=lambda r: (order(r), r["from_code"], r["to_code"]))[:MAX_SECTIONS]
+        keep_keys |= {(r["from_code"], r["to_code"]) for r in top}
+    rows = [r for r in rows if (r["from_code"], r["to_code"]) in keep_keys]
     rows.sort(key=lambda r: (-r["persistence"], -r["mean_added"], r["from_code"], r["to_code"]))
-    return rows[:MAX_SECTIONS]
+    return rows
 
 
 def daily_rows(pairs: set) -> tuple:

@@ -16,6 +16,7 @@ import { DEMO } from './mode';
     }
     <header>
       <strong>SectionPulse</strong>
+      <span class="tagline">Where trains lose time, and how late they may be</span>
       @if (demo || auth.role()) {
         <nav>
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>

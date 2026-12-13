@@ -27,8 +27,9 @@ export class DemoApi extends Api {
     return of<string[]>([]);
   }
 
+  /** Every stretch in the snapshot that passes the day filter; the page ranks and cuts it. */
   override bottlenecks(f: RankingFilter) {
-    return this.ranking.pipe(map((all) => all.filter((s) => s.days >= f.minDays).slice(0, f.limit)));
+    return this.ranking.pipe(map((all) => all.filter((s) => s.days >= f.minDays)));
   }
 
   /** One entry per month, dated the 1st: the page only ever adds the days up by month. */

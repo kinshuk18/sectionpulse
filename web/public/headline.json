@@ -1,0 +1,22 @@
+{
+ "recordsAnalysed": 36539359,
+ "recordsIn": 38428703,
+ "stretchesRanked": 28497,
+ "credibleStretches": 27431,
+ "flaggedStretches": 1066,
+ "testPeriod": "2026-01-01..2026-02-07",
+ "test": {
+  "n": 363351,
+  "mae_model_p50": 16.274,
+  "mae_carry_forward": 22.927,
+  "mae_historical_median": 28.283,
+  "p90_coverage_model_calibrated": 0.8965
+ },
+ "testClean": {
+  "n": 328336,
+  "mae_model_p50": 15.563,
+  "mae_carry_forward": 22.153,
+  "mae_historical_median": 27.967,
+  "p90_coverage_model_calibrated": 0.8973
+ }
+}

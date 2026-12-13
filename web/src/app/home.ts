@@ -1,11 +1,30 @@
-import { Component } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Headline } from './headline';
 import { DEMO } from './mode';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, DecimalPipe],
   template: `
+    @if (headline.figures(); as h) {
+      <section class="headline" aria-label="Headline figures">
+        <div class="card">
+          <span class="figure">{{ h.recordsAnalysed / 1e6 | number: '1.1-1' }} million</span>
+          station records analysed ({{ h.recordsAnalysed | number }}, Feb 2025 to Feb 2026)
+        </div>
+        <div class="card">
+          <span class="figure">{{ h.credibleStretches | number }}</span>
+          credible stretches ranked ({{ h.flaggedStretches | number }} more flagged as likely source-data errors)
+        </div>
+        <div class="card">
+          <span class="figure">{{ h.test.mae_model_p50 | number: '1.1-1' }} vs {{ h.test.mae_carry_forward | number: '1.1-1' }} min</span>
+          average forecast error against the simple guess "delay stays the same", on
+          {{ h.test.n | number }} test forecasts
+        </div>
+      </section>
+    }
     <section class="card home">
       <h2>Where do trains lose time between stations?</h2>
       <p class="lead">
@@ -83,4 +102,5 @@ import { DEMO } from './mode';
 })
 export class Home {
   readonly demo = DEMO;
+  readonly headline = inject(Headline);
 }

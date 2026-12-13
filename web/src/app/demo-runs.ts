@@ -1,7 +1,8 @@
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { late } from './plain';
 import { Stations } from './stations';
 
 export interface DemoRun {
@@ -14,7 +15,13 @@ export interface DemoRun {
 
 export interface DemoForecasts {
   testPeriod: string;
-  test: { n: number; mae_model_p50: number; mae_carry_forward: number };
+  test: {
+    n: number;
+    mae_model_p50: number;
+    mae_carry_forward: number;
+    mae_historical_median: number;
+    p90_coverage_model_calibrated: number;
+  };
   runs: DemoRun[];
 }
 
@@ -28,6 +35,13 @@ export function withinRange(run: DemoRun): { within: number; total: number } {
   return { within: run.stops.filter((s) => s[4] <= s[3]).length, total: run.stops.length };
 }
 
+/** Stops where the likely delay was nearer the actual than "the delay stays the same". */
+export function closerThanGuess(run: DemoRun): { closer: number; total: number } {
+  const guess = run.current[2];
+  const closer = run.stops.filter((s) => Math.abs(s[2] - s[4]) < Math.abs(guess - s[4])).length;
+  return { closer, total: run.stops.length };
+}
+
 export function matching(runs: DemoRun[], query: string): DemoRun[] {
   const q = query.trim().toLowerCase();
   return q ? runs.filter((r) => `${r.trainNo} ${r.name ?? ''}`.toLowerCase().includes(q)) : runs;
@@ -35,7 +49,7 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
 
 @Component({
   selector: 'app-demo-runs',
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, PercentPipe],
   template: `
     @if (message()) {
       <p class="error" role="alert">{{ message() }}</p>
@@ -49,11 +63,7 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
           reported.
         </p>
         <p class="note">
-          On all {{ d.test.n | number }} test predictions the "likely delay" was off by
-          {{ d.test.mae_model_p50 | number: '1.2-2' }} min on average, against
-          {{ d.test.mae_carry_forward | number: '1.2-2' }} min for assuming the delay stays the same. The actual
-          delay was at or below "could be as high as" in 89.6% of test cases, just under the 90% aimed for. One run
-          here can be far from that.
+          One run here can be far from the overall figures, which are shown beside each run below.
         </p>
         <p class="note">
           <strong>The forecast uses only what was known at that station.</strong> Later delays were not used to make
@@ -80,28 +90,41 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
           <h3>{{ r.trainNo }} {{ r.name }}, run of {{ r.date }}</h3>
           <p>
             Forecast made at {{ stations.label(r.current[1]) }} (stop {{ r.current[0] }}), where the train was
-            {{ r.current[2] }} min late.
+            {{ r.current[2] < 0 ? late(r.current[2]) : r.current[2] + ' min late' }}.
           </p>
           @if (range(); as k) {
-            <p class="big-ish"><strong>{{ k.within }} of {{ k.total }} stops fell within the range.</strong></p>
+            <p class="big-ish">
+              <strong>This run: {{ k.within }} of {{ k.total }} stops fell within the range.</strong>
+              All {{ d.test.n | number }} test forecasts: {{ d.test.p90_coverage_model_calibrated | percent: '1.1-1' }}
+              within the range (target 90%).
+            </p>
+          }
+          @if (closer(); as k) {
+            <p class="big-ish">
+              <strong>Our estimate was closer than the simple guess at {{ k.closer }} of {{ k.total }} stops.</strong>
+              All test forecasts: off by {{ d.test.mae_model_p50 | number: '1.2-2' }} min on average, against
+              {{ d.test.mae_carry_forward | number: '1.2-2' }} min for the simple guess.
+            </p>
           }
           <table>
             <thead>
-              <tr><th>Stop</th><th>Likely delay</th><th>Could be as high as</th><th>Actual</th></tr>
+              <tr><th>Stop</th><th>Likely delay</th><th>Could be as high as</th><th>Simple guess (delay stays the same)</th><th>Actual</th></tr>
             </thead>
             <tbody>
               @for (s of r.stops; track s[0]) {
                 <tr>
                   <td>{{ s[0] }}. {{ stations.label(s[1]) }}</td>
-                  <td>{{ s[2] | number: '1.0-0' }}</td>
-                  <td>{{ s[3] | number: '1.0-0' }}</td>
-                  <td [class.over]="s[4] > s[3]">{{ s[4] }}{{ s[4] > s[3] ? ' ▲' : '' }}</td>
+                  <td [class.early]="s[2] < -0.5">{{ late(s[2]) }}</td>
+                  <td [class.early]="s[3] < -0.5">{{ late(s[3]) }}</td>
+                  <td [class.early]="r.current[2] < 0">{{ late(r.current[2]) }}</td>
+                  <td [class.over]="s[4] > s[3]" [class.early]="s[4] < 0">{{ late(s[4]) }}{{ s[4] > s[3] ? ' ▲' : '' }}</td>
                 </tr>
               }
             </tbody>
           </table>
           <p class="legend-line">
-            All figures are minutes late. <span class="over">▲</span> = actual was worse than our upper estimate
+            Figures are minutes late; "early" means ahead of time. The simple guess assumes the delay at the last
+            stop passed stays the same. <span class="over">▲</span> = actual was worse than our upper estimate
             ("could be as high as"). Within the range means the actual was at or below that upper estimate.
           </p>
         </section>
@@ -121,6 +144,12 @@ export class DemoRuns {
   readonly run = computed(() => {
     const picked = this.picked();
     return picked && this.found().includes(picked) ? picked : (this.found()[0] ?? null);
+  });
+
+  readonly late = late;
+  readonly closer = computed(() => {
+    const r = this.run();
+    return r ? closerThanGuess(r) : null;
   });
 
   readonly range = computed(() => {

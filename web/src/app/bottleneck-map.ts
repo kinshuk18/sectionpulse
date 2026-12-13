@@ -51,10 +51,8 @@ export class BottleneckMap implements OnDestroy {
         // canvas with a wide click margin, so that thin lines are still easy to click or tap
         renderer: L.canvas({ tolerance: 8 }),
       });
-      // whole zoom levels only (fractional ones leave seams between tiles): zoom 5 on wide screens, else fit
-      const el = this.host().nativeElement;
-      if (el.clientWidth >= 900 && el.clientHeight >= 560) this.map.setView([22.8, 82.5], 5);
-      else this.map.fitBounds(INDIA);
+      // the whole of India on load (whole zoom levels only: fractional ones leave seams between tiles)
+      this.map.fitBounds(INDIA);
       // Esri World Light Gray: English labels, free to use with attribution, no key. (CARTO tiles now
       // answer "API key required".) The labels are a separate layer drawn on top of the plain base.
       const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
