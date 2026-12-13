@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Api, Bottleneck, DayPoint, RankingFilter } from './api';
 import { Auth } from './auth';
 import { BottleneckMap, drawable } from './bottleneck-map';
+import { DEMO } from './mode';
 import { SectionCard } from './section-card';
 
 /** Mean minutes added per observation for each month, from the daily series. */
@@ -25,28 +26,38 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
   imports: [FormsModule, DecimalPipe, PercentPipe, BottleneckMap, SectionCard],
   template: `
     <form class="filters card" (ngSubmit)="load()">
-      <label>From <input type="month" name="from" [(ngModel)]="filter.from" min="2025-02" max="2026-02" /></label>
-      <label>To <input type="month" name="to" [(ngModel)]="filter.to" min="2025-02" max="2026-02" /></label>
-      <label>Zone
-        <select name="zone" [(ngModel)]="filter.zone">
-          <option value="">All</option>
-          @for (z of zones(); track z) {
-            <option [value]="z">{{ z }}</option>
-          }
-        </select>
-      </label>
-      <label>Min days <input type="number" name="minDays" [(ngModel)]="filter.minDays" min="1" max="400" /></label>
+      @if (!demo) {
+        <label>From <input type="month" name="from" [(ngModel)]="filter.from" min="2025-02" max="2026-02" /></label>
+      }
+      @if (!demo) {
+        <label>To <input type="month" name="to" [(ngModel)]="filter.to" min="2025-02" max="2026-02" /></label>
+      }
+      @if (!demo) {
+        <label>Zone
+          <select name="zone" [(ngModel)]="filter.zone">
+            <option value="">All</option>
+            @for (z of zones(); track z) {
+              <option [value]="z">{{ z }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label>Min days <input type="number" name="minDays" [(ngModel)]="filter.minDays" [min]="demo ? 90 : 1" max="400" /></label>
       <label>Rows <input type="number" name="limit" [(ngModel)]="filter.limit" min="1" max="500" /></label>
-      <label>List
-        <select name="flagged" [(ngModel)]="filter.flagged">
-          <option [ngValue]="false">Sections not flagged</option>
-          <option [ngValue]="true">Likely artefacts only</option>
-        </select>
-      </label>
-      <label class="check">
-        <input type="checkbox" name="hideSmall" [(ngModel)]="hideSmall" /> Hide small samples (under 90 days or 100
-        train runs)
-      </label>
+      @if (!demo) {
+        <label>List
+          <select name="flagged" [(ngModel)]="filter.flagged">
+            <option [ngValue]="false">Sections not flagged</option>
+            <option [ngValue]="true">Likely artefacts only</option>
+          </select>
+        </label>
+      }
+      @if (!demo) {
+        <label class="check">
+          <input type="checkbox" name="hideSmall" [(ngModel)]="hideSmall" /> Hide small samples (under 90 days or 100
+          train runs)
+        </label>
+      }
       <button type="submit" [disabled]="busy()">Apply</button>
       @if (auth.role() === 'CONTROLLER') {
         <button type="button" (click)="refresh()" [disabled]="busy()">Refresh ranking data</button>
@@ -64,7 +75,12 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
         Also hidden for having under 100 train runs: {{ hidden() }}.
       }
       Persistence is the share of days on which the section added delay. It says nothing about causes.
-      Sections whose figures look like timetable or source-data artefacts are listed separately.
+      @if (demo) {
+        Sections whose figures look like timetable or source-data artefacts are left out. This snapshot holds the
+        top 500 of the rest with 90+ days and 100+ train runs, over February 2025 to February 2026.
+      } @else {
+        Sections whose figures look like timetable or source-data artefacts are listed separately.
+      }
     </p>
 
     @if (selected(); as s) {
@@ -86,8 +102,8 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
     <table>
       <thead>
         <tr>
-          <th>#</th><th>Section</th><th>Zone</th><th>Persistence</th><th>Mean added (min)</th>
-          <th>Days</th><th>Observations</th><th>Cluster</th><th>Flag</th>
+          <th>#</th><th>Section</th>@if (!demo) {<th>Zone</th>}<th>Persistence</th><th>Mean added (min)</th>
+          <th>Days</th><th>Observations</th>@if (!demo) {<th>Cluster</th><th>Flag</th>}
         </tr>
       </thead>
       <tbody>
@@ -98,13 +114,19 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
               <button type="button" class="link" (click)="select(s)">{{ s.fromCode }} → {{ s.toCode }}</button>
               <div class="note">{{ s.fromName }} → {{ s.toName }}</div>
             </td>
-            <td>{{ s.zone }}</td>
+            @if (!demo) {
+              <td>{{ s.zone }}</td>
+            }
             <td>{{ s.persistence | percent: '1.0-1' }}</td>
             <td>{{ s.meanDelayAdded | number: '1.1-1' }}</td>
             <td>{{ s.days }}</td>
             <td>{{ s.observations }}</td>
-            <td>{{ s.cluster ?? '-' }}</td>
-            <td>{{ s.artefact ?? '-' }}</td>
+            @if (!demo) {
+              <td>{{ s.cluster ?? '-' }}</td>
+            }
+            @if (!demo) {
+              <td>{{ s.artefact ?? '-' }}</td>
+            }
           </tr>
         } @empty {
           <tr><td colspan="9">{{ busy() ? 'Loading…' : 'No sections match.' }}</td></tr>
@@ -116,8 +138,9 @@ export const SMALL_SAMPLE = { days: 90, trainRuns: 100 };
 export class Dashboard {
   private readonly api = inject(Api);
   readonly auth = inject(Auth);
+  readonly demo = DEMO;
 
-  filter: RankingFilter = { from: '2025-02', to: '2026-02', zone: '', minDays: 30, limit: 50, flagged: false };
+  filter: RankingFilter = { from: '2025-02', to: '2026-02', zone: '', minDays: DEMO ? SMALL_SAMPLE.days : 30, limit: 50, flagged: false };
   hideSmall = true;
   readonly hidden = signal(0);
   readonly zones = signal<string[]>([]);

@@ -1,20 +1,30 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './auth';
+import { DEMO } from './mode';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  host: { '[class.demo]': 'demo' },
   template: `
+    @if (demo) {
+      <div class="demo-banner" role="note">
+        Public demo: read-only snapshot. Data scraped from etrain.info, not official CRIS/NTES/RTIS data.
+        Patterns, not causes.
+      </div>
+    }
     <header>
       <strong>SectionPulse</strong>
-      @if (auth.role()) {
+      @if (demo || auth.role()) {
         <nav>
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Bottlenecks</a>
           <a routerLink="/summary" routerLinkActive="active">Summary</a>
           <a routerLink="/train" routerLinkActive="active">Train forecast</a>
-          <span class="note">{{ auth.role() }}</span>
-          <button type="button" (click)="logout()">Sign out</button>
+          @if (!demo) {
+            <span class="note">{{ auth.role() }}</span>
+            <button type="button" (click)="logout()">Sign out</button>
+          }
         </nav>
       }
     </header>
@@ -27,6 +37,7 @@ import { Auth } from './auth';
 })
 export class App {
   readonly auth = inject(Auth);
+  readonly demo = DEMO;
   private readonly router = inject(Router);
 
   logout(): void {

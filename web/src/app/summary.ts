@@ -1,6 +1,7 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { Api, Concentration, Months, SectionTotal, Zones } from './api';
+import { DEMO } from './mode';
 import { SectionCard } from './section-card';
 
 @Component({
@@ -137,7 +138,8 @@ export class Summary {
   constructor() {
     const error = () => this.message.set('Could not load the summary.');
     this.api.concentration().subscribe({ next: (c) => this.concentration.set(c), error });
-    this.api.zoneRanking().subscribe({ next: (z) => this.zones.set(z), error });
+    // no zone view in the public demo: the zones stay empty, so its block is not drawn
+    if (!DEMO) this.api.zoneRanking().subscribe({ next: (z) => this.zones.set(z), error });
     this.api.months().subscribe({ next: (m) => this.months.set(m), error });
   }
 

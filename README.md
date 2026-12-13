@@ -1,5 +1,11 @@
 # SectionPulse
 
+**Live demo (read-only, works on a phone): https://kinshuk18.github.io/sectionpulse/**
+
+The demo is a fixed snapshot of this project's outputs, with no login and no server. The full system (Oracle database, secured API, monitoring) runs with `docker compose` (see [How to run it](#how-to-run-it)).
+
+![Public demo](docs/img/demo.png)
+
 ## In plain words
 
 Trains often lose time between two stations, and some stretches of line cause trouble day after day. SectionPulse uses a year of public train-running records to find those stretches and show them on a map of India, ranked by how often they add delay. For a train already on its way, it also estimates how late it will be at a later station: a likely figure, and a figure it should stay within on nine days out of ten.
@@ -95,7 +101,7 @@ flowchart LR
 
 ## How to run it
 
-The raw dataset is not redistributed, because no licence is stated: download it yourself from Kaggle. This repository holds only code and aggregate results (`reports/*.json`, query plans, screenshots), never raw rows, processed data or trained models.
+The raw dataset is not redistributed, because no licence is stated: download it yourself from Kaggle. This repository holds code and results (`reports/*.json`, query plans, screenshots) and the demo snapshot in `web/public/demo/`. The snapshot is aggregates plus one small excerpt: the reported delays of a random sample of test-period runs, shown beside the model's forecasts. It holds no full dataset, processed data or trained models. It is rebuilt with `.venv/bin/python -m scripts.export_demo`.
 
 Needs Docker, Python, Java (versions in [docs/DATA.md](docs/DATA.md) and [docs/API.md](docs/API.md)), the four Kaggle CSV files and `stations.json` from datameet/railways in `data/raw/`, and a `.env` copied from `.env.example` with your own passwords.
 

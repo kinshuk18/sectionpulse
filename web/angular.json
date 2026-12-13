@@ -21,7 +21,10 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": [
+                  "demo/**"
+                ]
               }
             ],
             "styles": [
@@ -52,6 +55,24 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "demo": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "src/app/mode.ts",
+                  "with": "src/app/mode.demo.ts"
+                },
+                {
+                  "replace": "src/app/app.config.ts",
+                  "with": "src/app/app.config.demo.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

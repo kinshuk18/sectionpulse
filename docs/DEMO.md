@@ -1,5 +1,7 @@
 # Two-minute demonstration
 
+**Public demo (no setup):** https://kinshuk18.github.io/sectionpulse/ is a read-only snapshot with no login, no zone view and past test runs in place of the live forecast. The full system (Oracle, secured API, monitoring) runs with `docker compose`; the script below is for that.
+
 **Before starting:** run `docker compose up -d --build web` (starts only what the demo needs), open `http://localhost:4200`, sign in as `viewer`, and keep the Summary page open once so that it is loaded. The map background needs an internet connection.
 
 ## Click by click

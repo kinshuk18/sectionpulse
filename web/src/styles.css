@@ -44,3 +44,25 @@ label.check { flex-direction: row; align-items: center; max-width: 16rem; }
   table { display: block; overflow-x: auto; }
   .bar-row { grid-template-columns: 4.5rem 1fr; }
 }
+
+/* public demo only */
+.demo-banner { background: #fff3d6; border-bottom: 1px solid #e0c074; padding: .5rem 1.2rem; font-size: 13px;
+  text-align: center; }
+.demo td.over { color: #a30000; font-weight: 600; }
+.demo .forecast table td, .demo .forecast table th { padding: .35rem .4rem; }
+@media (max-width: 700px) {
+  .demo header { gap: .5rem; padding: .6rem .8rem; }
+  .demo main { padding: .6rem; }
+  .demo .map { height: 320px; }
+  .demo .card { padding: .7rem; }
+  .demo .filters label, .demo select { width: 100%; max-width: 100%; }
+  .demo input { max-width: 100%; }
+  /* label and value on one line, the bar at full length underneath */
+  .demo #months .bar-row, .demo .bar-row { grid-template-columns: 8rem minmax(0, 1fr); row-gap: .1rem; margin-bottom: .4rem; }
+  .demo .bar-row > span:last-child { grid-column: 2; grid-row: 1; }
+  .demo .bar-row > .bar { grid-column: 1 / -1; grid-row: 2; max-width: 100%; }
+  /* a card opened inside the wide table stays within the screen */
+  .demo td app-section-card { display: block; position: sticky; left: 0; width: calc(100vw - 3.8rem); }
+  .demo th, .demo td { padding: .35rem .4rem; }
+  .demo .sentence { font-size: 1rem; }
+}
