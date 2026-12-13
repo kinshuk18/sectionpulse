@@ -26,3 +26,6 @@ dist/
 .angular/
 .idea/
 .pytest_cache/
+
+# personal resume notes, never committed
+RESUME_KIT.md
