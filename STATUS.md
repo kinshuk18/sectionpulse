@@ -1,29 +1,31 @@
-# STATUS (officer views added; 2026-12-13)
+# STATUS (public demo live; 2026-12-13)
 
 ## Done
-- Summary page, section card, API /api/insights/*, README section, docs/HANDOUT.md, docs/DEMO.md.
-- Concentration: top 10 credible sections 1.6% of added minutes, top 20 2.8%.
-- Earlier: ETL, forecast (test MAE 16.27 vs 22.93 carry-forward), Oracle + PL/SQL, secured API, map.
+- Demo: https://kinshuk18.github.io/sectionpulse/ (GitHub Pages, workflow pages.yml). CI and pages green.
+- scripts/export_demo.py -> web/public/demo/: 500 sections, 507 cards, 200 test runs, 2,847 forecasts, 2.67 MB.
+- Angular `demo` configuration: no login, banner, no zone view, checked at 390 px width.
+- Earlier: summary page, section cards, forecast (test MAE 16.27 vs 22.93), Oracle + PL/SQL, secured API.
 
 ## Broken / limits
-- Zone view is very partial: 17,659 of 27,431 credible sections left out; only 1 of the top 20 placed.
-- Map zone column (second station file) and Summary zones (stations.json) come from different sources.
-- Monthly bars under the card include last-stop hops (card does not). "Section" is a stop-to-stop pair of a train, not a piece of track.
-- P90 under 90% on test; one winter test period. No TLS or token revocation. 870 stations unmapped.
-- Load p95 (26.6 ms, one repeated filter) was not re-run after this change.
+- Demo is a fixed snapshot: full year only, no date or zone filter, past runs instead of a live forecast.
+- Demo data changes only when the script is re-run locally and committed.
+- On phones the wide tables scroll sideways.
+- Full system: zone view very partial; P90 under 90% on test; one winter test period; no TLS or token
+  revocation; 870 stations unmapped; load p95 not re-run since the summary change.
 
 ## Decisions (taken without asking)
-- "Top" and "lost time" mean total added minutes (net, over all runs), not persistence rank.
-- Credible = 30+ days and not flagged. Concentration counts only sections that add delay on balance.
-- Solid zone match = exact code in stations.json with a zone, not contradicted by station_full_names;
-  both ends in the same zone. No fallback to other sources.
-- Small sample = under 90 days or under 100 train runs: no card, hidden from the map list by default.
-- Month view uses the top 10 by total minutes, weighted by train runs.
-- reports/section_cards.json (per-section aggregates) is committed and excluded from the number check.
+- Demo sections: not flagged, 90+ days and 100+ train runs, top 500 by persistence.
+- Forecast runs: random (seed 7) from test runs with 5+ stops; forecast made at a random first-half stop;
+  suspect readings not filtered out, so the sample is not picked to look good.
+- The snapshot includes reported delays for those 200 runs (a small excerpt of the scraped data, needed
+  to show actuals). README wording changed to say so. Remove forecasts.json if that is not wanted.
+- Hash URLs (#/summary) so that reload works on Pages. Normal build leaves the snapshot files out.
+- NOTES.md is gitignored, so its new section is local only.
 
 ## Run
-- docker compose up -d --build (UI :4200). Grafana :3000 clashes with a local open-webui: set GRAFANA_PORT.
-- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, ml.officer_views; restart the API.
+- Full system: docker compose up -d --build (UI :4200). Grafana :3000 clashes with a local open-webui.
+- Demo locally: cd web; npx ng serve --configuration development,demo (or build production,demo).
+- Data rebuild: etl.pipeline, ml.build_dataset, ml.train, ml.bottlenecks, ml.officer_views, export_demo.
 
 ## Next
 - Rehearse docs/DEMO.md; decide on a better zone source; resume bullets from reports/.
