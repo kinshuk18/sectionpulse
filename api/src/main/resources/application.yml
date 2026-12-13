@@ -6,7 +6,12 @@ spring:
     username: ${DB_USER:${APP_USER}}
     password: ${DB_PASSWORD:${APP_USER_PASSWORD}}
     hikari:
-      maximum-pool-size: 10
+      # Oracle Free runs on at most 2 CPU threads: more sessions than about two per thread only
+      # queue inside Oracle (resmgr:cpu quantum). Waiting in the pool is cheaper and visible.
+      maximum-pool-size: ${DB_POOL_SIZE:4}
+      minimum-idle: ${DB_POOL_SIZE:4}
+      # fail a request after 3 s without a connection instead of the 30 s default
+      connection-timeout: 3000
   jpa:
     open-in-view: false
     hibernate:
@@ -35,8 +40,12 @@ sectionpulse:
     window-seconds: 60
   model:
     url: ${MODEL_URL:http://localhost:8000}
-    connect-timeout-ms: 500
-    read-timeout-ms: 1500
+    # the model answers in about 14 ms under load; past these limits the API answers with the fallback
+    connect-timeout-ms: 200
+    read-timeout-ms: 500
+  ranking:
+    # how long one filter's ranking is served from memory
+    cache-ttl-seconds: ${RANKING_CACHE_TTL_SECONDS:60}
   users:
     viewer-password: ${VIEWER_PASSWORD}
     controller-password: ${CONTROLLER_PASSWORD}

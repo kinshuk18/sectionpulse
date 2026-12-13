@@ -6,14 +6,16 @@ Data is scraped third-party public data, not official CRIS/NTES/RTIS data.
 | Endpoint | Role | Source |
 |---|---|---|
 | POST `/api/auth/login` | public | BCrypt check, returns a 15-minute HS256 JWT; 429 after 5 failures a minute |
-| GET `/api/bottlenecks?from=&to=&minDays=&zone=&limit=&flagged=` | VIEWER, CONTROLLER | `pkg_bottleneck.rank_sections`; `flagged=true` lists only likely artefacts |
+| GET `/api/bottlenecks?from=&to=&minDays=&zone=&limit=&page=&flagged=` | VIEWER, CONTROLLER | `pkg_bottleneck.rank_sections`, cached; `flagged=true` lists only likely artefacts |
 | GET `/api/zones` | VIEWER, CONTROLLER | JPA |
 | GET `/api/sections/{id}/series?from=&to=` | VIEWER, CONTROLLER | JPA |
 | GET `/api/trains?q=`, `/api/trains/{trainNo}` | VIEWER, CONTROLLER | JPA |
 | POST `/api/forecast` | VIEWER, CONTROLLER | model service; fallback if it fails |
 | POST `/api/admin/refresh` | CONTROLLER | `pkg_bottleneck.refresh_all` |
 
-**Fallback:** if the model service does not answer (connect 500 ms, read 1.5 s), the response says `"source": "fallback"`, P50 is the current delay carried forward, and P90 is the larger of that and the historical P90.
+**Fallback:** if the model service does not answer (connect 200 ms, read 500 ms), the response says `"source": "fallback"`, P50 is the current delay carried forward, and P90 is the larger of that and the historical P90.
+
+**Paging and cache:** `limit` is the page size (1 to 500, default 50) and `page` starts at 0. `X-Total-Count` is the number of rows that can be paged through, at most 500. The API keeps each filter's ranking in memory (Caffeine) for 60 s (`RANKING_CACHE_TTL_SECONDS`), so after a data reload an old ranking can be served for up to that long. A refresh through this API clears it at once.
 
 **Accounts:** `viewer` and `controller`, with passwords from `.env`.
 

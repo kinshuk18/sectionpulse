@@ -1,63 +1,446 @@
 {
- "date": "2026-12-13",
- "tool": "grafana/k6:2.4.0",
- "virtual_users": 50,
- "hold_at_peak": "2m",
- "think_time_seconds": 1,
- "requests": 3265,
- "requests_per_second": 21.6,
- "failed_share": 0,
- "forecast_fallbacks": 0,
- "latency_ms": {
-  "med": 1030.3,
-  "p(90)": 2598.9,
-  "p(95)": 2820.7,
-  "p(99)": 3794.6,
-  "max": 5177.3
- },
- "latency_ms_by_endpoint": {
-  "ranking": {
-   "med": 1660.2,
-   "p(90)": 2814.9,
-   "p(95)": 3004.6,
-   "p(99)": 3936.8,
+ "earlier_run": {
+  "date": "2026-12-13",
+  "tool": "grafana/k6:2.4.0",
+  "virtual_users": 50,
+  "hold_at_peak": "2m",
+  "think_time_seconds": 1,
+  "requests": 3265,
+  "requests_per_second": 21.6,
+  "failed_share": 0,
+  "forecast_fallbacks": 0,
+  "latency_ms": {
+   "med": 1030.3,
+   "p(90)": 2598.9,
+   "p(95)": 2820.7,
+   "p(99)": 3794.6,
    "max": 5177.3
   },
-  "series": {
-   "med": 809.0,
-   "p(90)": 1763.4,
-   "p(95)": 2519.0,
-   "p(99)": 3017.3,
-   "max": 4272.4
+  "latency_ms_by_endpoint": {
+   "ranking": {
+    "med": 1660.2,
+    "p(90)": 2814.9,
+    "p(95)": 3004.6,
+    "p(99)": 3936.8,
+    "max": 5177.3
+   },
+   "series": {
+    "med": 809.0,
+    "p(90)": 1763.4,
+    "p(95)": 2519.0,
+    "p(99)": 3017.3,
+    "max": 4272.4
+   },
+   "train": {
+    "med": 1438.5,
+    "p(90)": 2825.1,
+    "p(95)": 3065.6,
+    "p(99)": 3925.5,
+    "max": 4264.8
+   },
+   "forecast": {
+    "med": 309.6,
+    "p(90)": 1299.6,
+    "p(95)": 1397.6,
+    "p(99)": 1565.9,
+    "max": 2732.0
+   }
   },
-  "train": {
-   "med": 1438.5,
-   "p(90)": 2825.1,
-   "p(95)": 3065.6,
-   "p(99)": 3925.5,
-   "max": 4264.8
+  "machine": {
+   "cpu_threads": 12,
+   "memory_gib": 15.3,
+   "system": "Linux",
+   "note": "load generator and stack on one machine"
   },
-  "forecast": {
-   "med": 309.6,
-   "p(90)": 1299.6,
-   "p(95)": 1397.6,
-   "p(99)": 1565.9,
-   "max": 2732.0
+  "cpu_percent_one_sample_at_80s": {
+   "model": 3.01,
+   "web": 1.47,
+   "api": 11.58,
+   "grafana": 0.16,
+   "prometheus": 0.0,
+   "oracle": 171.19
+  },
+  "thresholds_passed": true
+ },
+ "before": {
+  "date": "2026-12-13",
+  "tool": "grafana/k6:2.4.0",
+  "virtual_users": 50,
+  "hold_at_peak": "2m",
+  "think_time_seconds": 1,
+  "requests": 3758,
+  "requests_per_second": 24.8,
+  "failed_share": 0,
+  "forecast_fallbacks": 0,
+  "latency_ms": {
+   "med": 448.0,
+   "p(90)": 1858.2,
+   "p(95)": 2526.4,
+   "p(99)": 3078.2,
+   "max": 4035.5
+  },
+  "latency_ms_by_endpoint": {
+   "ranking": {
+    "med": 1332.5,
+    "p(90)": 2430.7,
+    "p(95)": 2637.5,
+    "p(99)": 3014.7,
+    "max": 3951.4
+   },
+   "series": {
+    "med": 405.4,
+    "p(90)": 1686.0,
+    "p(95)": 2123.5,
+    "p(99)": 2761.5,
+    "max": 3876.4
+   },
+   "train": {
+    "med": 593.4,
+    "p(90)": 2601.8,
+    "p(95)": 2950.1,
+    "p(99)": 3824.5,
+    "max": 4035.5
+   },
+   "forecast": {
+    "med": 247.1,
+    "p(90)": 1206.2,
+    "p(95)": 1430.2,
+    "p(99)": 1714.4,
+    "max": 2707.4
+   }
+  },
+  "machine": {
+   "cpu_threads": 12,
+   "memory_gib": 15.3,
+   "system": "Linux",
+   "note": "load generator and stack on one machine"
+  },
+  "cpu_percent_one_sample_at_80s": {
+   "grafana": 0.05,
+   "api": 49.95,
+   "model": 7.18,
+   "web": 2.24,
+   "prometheus": 0.0,
+   "oracle": 184.72
+  },
+  "thresholds_passed": true,
+  "profile": {
+   "api_timers": {
+    "hikaricp_connections_acquire_seconds": {
+     "calls": 6278,
+     "mean_ms": 297.66
+    },
+    "hikaricp_connections_usage_seconds": {
+     "calls": 6278,
+     "mean_ms": 179.62
+    },
+    "http_server_requests_seconds /actuator/health": {
+     "calls": 27,
+     "mean_ms": 673.01
+    },
+    "http_server_requests_seconds /actuator/prometheus": {
+     "calls": 31,
+     "mean_ms": 17.1
+    },
+    "http_server_requests_seconds /api/auth/login": {
+     "calls": 1,
+     "mean_ms": 340.69
+    },
+    "http_server_requests_seconds /api/bottlenecks": {
+     "calls": 918,
+     "mean_ms": 1243.66
+    },
+    "http_server_requests_seconds /api/forecast": {
+     "calls": 1128,
+     "mean_ms": 382.03
+    },
+    "http_server_requests_seconds /api/sections/{id}/series": {
+     "calls": 956,
+     "mean_ms": 711.67
+    },
+    "http_server_requests_seconds /api/trains/{trainNo}": {
+     "calls": 755,
+     "mean_ms": 1010.88
+    },
+    "sectionpulse_model_call_seconds": {
+     "calls": 1128,
+     "mean_ms": 13.69
+    },
+    "sectionpulse_ranking_db_seconds": {
+     "calls": 918,
+     "mean_ms": 1239.64
+    },
+    "sectionpulse_serialize_seconds /actuator/health": {
+     "calls": 27,
+     "mean_ms": 0.47
+    },
+    "sectionpulse_serialize_seconds /api/auth/login": {
+     "calls": 1,
+     "mean_ms": 1.21
+    },
+    "sectionpulse_serialize_seconds /api/bottlenecks": {
+     "calls": 918,
+     "mean_ms": 0.94
+    },
+    "sectionpulse_serialize_seconds /api/forecast": {
+     "calls": 1128,
+     "mean_ms": 0.43
+    },
+    "sectionpulse_serialize_seconds /api/sections/{id}/series": {
+     "calls": 956,
+     "mean_ms": 0.76
+    },
+    "sectionpulse_serialize_seconds /api/trains/{trainNo}": {
+     "calls": 755,
+     "mean_ms": 0.53
+    },
+    "spring_data_repository_invocations_seconds AppUserRepository findByUsername": {
+     "calls": 1,
+     "mean_ms": 3.39
+    },
+    "spring_data_repository_invocations_seconds SectionDays series": {
+     "calls": 956,
+     "mean_ms": 356.58
+    },
+    "spring_data_repository_invocations_seconds Sections findById": {
+     "calls": 956,
+     "mean_ms": 33.03
+    },
+    "spring_data_repository_invocations_seconds Stations findAllById": {
+     "calls": 755,
+     "mean_ms": 54.81
+    },
+    "spring_data_repository_invocations_seconds TrainStops findByTrainNoOrderByStationNo": {
+     "calls": 1883,
+     "mean_ms": 361.74
+    },
+    "spring_data_repository_invocations_seconds Trains findById": {
+     "calls": 755,
+     "mean_ms": 40.69
+    }
+   },
+   "oracle_statements": {
+    "ranking (PL/SQL package query)": {
+     "executions": 918,
+     "mean_ms": 730.54,
+     "mean_cpu_ms": 303.36,
+     "buffer_gets": 110769
+    },
+    "train: train row": {
+     "executions": 755,
+     "mean_ms": 0.14,
+     "mean_cpu_ms": 0.12,
+     "buffer_gets": 3
+    },
+    "train: route": {
+     "executions": 1883,
+     "mean_ms": 0.59,
+     "mean_cpu_ms": 0.21,
+     "buffer_gets": 17
+    },
+    "train: station names": {
+     "executions": 755,
+     "mean_ms": 0.32,
+     "mean_cpu_ms": 0.27,
+     "buffer_gets": 32
+    }
+   },
+   "active_sessions_mean": 4.24,
+   "active_session_share": {
+    "on CPU": 0.51,
+    "resmgr:cpu quantum": 0.483,
+    "Allocate UGA memory from OS": 0.004,
+    "Free private memory to OS": 0.003
+   }
   }
  },
- "machine": {
-  "cpu_threads": 12,
-  "memory_gib": 15.3,
-  "system": "Linux",
-  "note": "load generator and stack on one machine"
- },
- "cpu_percent_one_sample_at_80s": {
-  "model": 3.01,
-  "web": 1.47,
-  "api": 11.58,
-  "grafana": 0.16,
-  "prometheus": 0.0,
-  "oracle": 171.19
- },
- "thresholds_passed": true
+ "after": {
+  "date": "2026-12-13",
+  "tool": "grafana/k6:2.4.0",
+  "virtual_users": 50,
+  "hold_at_peak": "2m",
+  "think_time_seconds": 1,
+  "requests": 6685,
+  "requests_per_second": 44.1,
+  "failed_share": 0,
+  "forecast_fallbacks": 1,
+  "latency_ms": {
+   "med": 11.8,
+   "p(90)": 22.0,
+   "p(95)": 26.6,
+   "p(99)": 36.0,
+   "max": 666.0
+  },
+  "latency_ms_by_endpoint": {
+   "ranking": {
+    "med": 4.4,
+    "p(90)": 8.1,
+    "p(95)": 10.2,
+    "p(99)": 16.0,
+    "max": 274.4
+   },
+   "series": {
+    "med": 11.7,
+    "p(90)": 20.6,
+    "p(95)": 25.1,
+    "p(99)": 34.3,
+    "max": 95.8
+   },
+   "train": {
+    "med": 11.3,
+    "p(90)": 21.7,
+    "p(95)": 25.9,
+    "p(99)": 34.6,
+    "max": 115.3
+   },
+   "forecast": {
+    "med": 17.4,
+    "p(90)": 26.7,
+    "p(95)": 30.4,
+    "p(99)": 37.6,
+    "max": 666.0
+   }
+  },
+  "machine": {
+   "cpu_threads": 12,
+   "memory_gib": 15.3,
+   "system": "Linux",
+   "note": "load generator and stack on one machine"
+  },
+  "cpu_percent_one_sample_at_80s": {
+   "api": 43.37,
+   "model": 7.74,
+   "grafana": 0.11,
+   "web": 4.72,
+   "prometheus": 0.0,
+   "oracle": 11.93
+  },
+  "thresholds_passed": true,
+  "profile": {
+   "api_timers": {
+    "hikaricp_connections_acquire_seconds": {
+     "calls": 9305,
+     "mean_ms": 0.01
+    },
+    "hikaricp_connections_usage_seconds": {
+     "calls": 9305,
+     "mean_ms": 2.39
+    },
+    "http_server_requests_seconds /actuator/health": {
+     "calls": 30,
+     "mean_ms": 4.16
+    },
+    "http_server_requests_seconds /actuator/prometheus": {
+     "calls": 31,
+     "mean_ms": 17.68
+    },
+    "http_server_requests_seconds /api/auth/login": {
+     "calls": 1,
+     "mean_ms": 498.01
+    },
+    "http_server_requests_seconds /api/bottlenecks": {
+     "calls": 1724,
+     "mean_ms": 4.03
+    },
+    "http_server_requests_seconds /api/forecast": {
+     "calls": 1959,
+     "mean_ms": 16.84
+    },
+    "http_server_requests_seconds /api/sections/{id}/series": {
+     "calls": 1721,
+     "mean_ms": 11.17
+    },
+    "http_server_requests_seconds /api/trains/{trainNo}": {
+     "calls": 1280,
+     "mean_ms": 11.22
+    },
+    "sectionpulse_model_call_seconds": {
+     "calls": 1959,
+     "mean_ms": 10.37
+    },
+    "sectionpulse_ranking_db_seconds": {
+     "calls": 3,
+     "mean_ms": 252.31
+    },
+    "sectionpulse_serialize_seconds /actuator/health": {
+     "calls": 30,
+     "mean_ms": 0.39
+    },
+    "sectionpulse_serialize_seconds /api/auth/login": {
+     "calls": 1,
+     "mean_ms": 1.45
+    },
+    "sectionpulse_serialize_seconds /api/bottlenecks": {
+     "calls": 1724,
+     "mean_ms": 0.63
+    },
+    "sectionpulse_serialize_seconds /api/forecast": {
+     "calls": 1959,
+     "mean_ms": 0.36
+    },
+    "sectionpulse_serialize_seconds /api/sections/{id}/series": {
+     "calls": 1721,
+     "mean_ms": 0.63
+    },
+    "sectionpulse_serialize_seconds /api/trains/{trainNo}": {
+     "calls": 1280,
+     "mean_ms": 0.4
+    },
+    "spring_data_repository_invocations_seconds AppUserRepository findByUsername": {
+     "calls": 1,
+     "mean_ms": 3.02
+    },
+    "spring_data_repository_invocations_seconds SectionDays series": {
+     "calls": 1721,
+     "mean_ms": 6.28
+    },
+    "spring_data_repository_invocations_seconds Sections findById": {
+     "calls": 1721,
+     "mean_ms": 1.42
+    },
+    "spring_data_repository_invocations_seconds Stations findAllById": {
+     "calls": 1280,
+     "mean_ms": 3.18
+    },
+    "spring_data_repository_invocations_seconds TrainStops findByTrainNoOrderByStationNo": {
+     "calls": 3239,
+     "mean_ms": 3.16
+    },
+    "spring_data_repository_invocations_seconds Trains findById": {
+     "calls": 1280,
+     "mean_ms": 1.45
+    }
+   },
+   "oracle_statements": {
+    "ranking (PL/SQL package query)": {
+     "executions": 3,
+     "mean_ms": 198.18,
+     "mean_cpu_ms": 196.9,
+     "buffer_gets": 110891
+    },
+    "train: train row": {
+     "executions": 1280,
+     "mean_ms": 0.16,
+     "mean_cpu_ms": 0.13,
+     "buffer_gets": 3
+    },
+    "train: route": {
+     "executions": 3238,
+     "mean_ms": 0.27,
+     "mean_cpu_ms": 0.23,
+     "buffer_gets": 17
+    },
+    "train: station names": {
+     "executions": 1280,
+     "mean_ms": 0.36,
+     "mean_cpu_ms": 0.25,
+     "buffer_gets": 32
+    }
+   },
+   "active_sessions_mean": 0.06,
+   "active_session_share": {
+    "on CPU": 1.0
+   }
+  }
+ }
 }

@@ -1,6 +1,8 @@
 """Run infra/k6/load.js against the running compose stack and write reports/load_metrics.json.
 
-.venv/bin/python -m scripts.load_test            (USERS=50 HOLD=2m by default)
+.venv/bin/python -m scripts.load_test after      (USERS=50 HOLD=2m by default; "before" or "after")
+
+While k6 runs, scripts/profile_api.py records where the server spent the time.
 
 The load generator runs on the same machine as the whole stack, so this is a laptop figure.
 """
@@ -8,6 +10,7 @@ import json
 import os
 import platform
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -15,6 +18,7 @@ from datetime import date
 from pathlib import Path
 
 from db.common import ROOT, env
+from scripts.profile_api import Profiler
 
 K6_IMAGE = "grafana/k6:2.4.0"
 
@@ -48,18 +52,24 @@ def report(summary: dict, users: int, hold: str) -> dict:
 
 
 def main():
+    label = sys.argv[1] if len(sys.argv) > 1 else ""
+    if label not in ("before", "after"):
+        raise SystemExit("say which run this is: before or after")
     users, hold = int(os.environ.get("USERS", "50")), os.environ.get("HOLD", "2m")
     with tempfile.TemporaryDirectory() as out:
         os.chmod(out, 0o777)  # k6 runs as its own user inside the container
         cpu: dict = {}
         sampler = threading.Thread(target=lambda: (time.sleep(80), cpu.update(container_cpu())), daemon=True)
         sampler.start()  # 80 s in: past the 20 s ramp, inside the default 2 min hold
+        profiler = Profiler()
+        profiler.start()
         done = subprocess.run(
             ["docker", "run", "--rm", "--network", "sectionpulse_default",
              "-v", f"{ROOT / 'infra' / 'k6'}:/scripts:ro", "-v", f"{out}:/out",
              "-e", "VIEWER_PASSWORD", "-e", f"USERS={users}", "-e", f"HOLD={hold}",
              K6_IMAGE, "run", "/scripts/load.js"],
             env=os.environ | {"VIEWER_PASSWORD": env()["VIEWER_PASSWORD"]})
+        profile = profiler.stop()
         summary = Path(out) / "summary.json"
         if not summary.exists():
             raise SystemExit(f"k6 produced no summary (exit {done.returncode})")
@@ -70,7 +80,11 @@ def main():
                          "system": platform.system(), "note": "load generator and stack on one machine"}
     result["cpu_percent_one_sample_at_80s"] = cpu
     result["thresholds_passed"] = done.returncode == 0
-    (ROOT / "reports" / "load_metrics.json").write_text(json.dumps(result, indent=1) + "\n")
+    result["profile"] = profile
+    path = ROOT / "reports" / "load_metrics.json"
+    runs = json.loads(path.read_text())
+    runs = runs if "before" in runs or "after" in runs else {"earlier_run": runs}
+    path.write_text(json.dumps(runs | {label: result}, indent=1) + "\n")
     print(json.dumps(result, indent=1))
 
 

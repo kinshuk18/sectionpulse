@@ -153,6 +153,14 @@ class ApiIT {
     }
 
     @Test
+    void rankingIsPaged() {
+        as("viewer").queryParam("limit", 1).queryParam("page", 1).get("/api/bottlenecks").then().statusCode(200)
+                .header("X-Total-Count", "2").body("fromCode", contains("BBB"));
+        as("viewer").queryParam("page", 7).get("/api/bottlenecks").then().statusCode(200).body("$", hasSize(0));
+        as("viewer").queryParam("page", -1).get("/api/bottlenecks").then().statusCode(400);
+    }
+
+    @Test
     void sectionSeriesIsInclusive() {
         as("viewer").queryParam("from", "2025-05-01").queryParam("to", "2025-05-03").get("/api/sections/1/series")
                 .then().statusCode(200).body("fromCode", is("AAA")).body("days", hasSize(3))
