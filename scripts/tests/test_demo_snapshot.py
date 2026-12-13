@@ -32,7 +32,8 @@ def test_size_is_under_ten_megabytes():
 
 def test_only_credible_sections_with_a_large_enough_sample():
     ranking = load(DEMO / "ranking.json")
-    assert 0 < len(ranking) <= 500
+    # the top 500 by each of the page's three orders, so at most 1,500 rows
+    assert 500 <= len(ranking) <= 1500
     for s in ranking:
         assert s["artefact"] is None and s["days"] >= 90 and s["observations"] >= 100
         assert (DEMO / "cards" / f"{s['fromCode']}_{s['toCode']}.json").is_file()
@@ -50,3 +51,12 @@ def test_summaries_are_the_reports():
     for name in ("concentration", "months"):
         assert load(DEMO / f"{name}.json") == views[name]
     assert not (DEMO / "zones.json").exists()
+
+
+def test_each_order_shows_its_true_top():
+    """Every order the page offers finds its own top 20 in the snapshot (scripts/export_demo.ranked_sections)."""
+    ranking = load(DEMO / "ranking.json")
+    views = load(ROOT / "reports" / "officer_views.json")["concentration"]["sections"]
+    listed = {(s["fromCode"], s["toCode"]) for s in ranking}
+    big = [(v["from_code"], v["to_code"]) for v in views if v["train_runs"] >= 100][:10]
+    assert all(k in listed for k in big), [k for k in big if k not in listed]
