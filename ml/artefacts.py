@@ -55,12 +55,9 @@ def near_contradiction(linked: np.ndarray, backwards: np.ndarray) -> np.ndarray:
     return near & linked
 
 
-def clock_shares(stops: pa.Table, schedule: dict, counts: dict | None = None) -> pa.Table:
-    """Per (from_code, to_code): share of positive added minutes next to a contradiction.
-
-    stops: date, train_no, station_no, station_code, delay_min. Hops into a train's last stop
-    are left out, as in the ranking.
-    """
+def _ordered_clock(stops: pa.Table, schedule: dict):
+    """Stops in run order with scheduled time plus reported delay (NaN where the timetable cannot
+    say). linked[i]: row i+1 is the next stop of the same run."""
     day = stops["date"].cast(pa.int32()).to_numpy().astype("int64")
     train = stops["train_no"].cast(pa.int32()).to_numpy().astype("int64")
     seq = stops["station_no"].to_numpy().astype("int64")
@@ -77,6 +74,30 @@ def clock_shares(stops: pa.Table, schedule: dict, counts: dict | None = None) ->
     clock = np.array([np.nan if v is None else v for v in sched], "float64")[inverse] + delay
 
     linked = np.r_[np.diff(key) == 1, False]
+    return order, key, train, seq, code_id, names, delay, clock, linked
+
+
+def suspect_readings(stops: pa.Table, schedule: dict) -> pa.Table:
+    """(date, train_no, station_no) of every suspect reading.
+
+    A reading is suspect if the hop from the previous stop of its run, or to the next one, goes
+    backwards in scheduled time plus reported delay. Both ends are marked, because the check
+    cannot say which of the two is wrong. A hop that cannot be judged marks nothing. Only the
+    row's own run, its two neighbouring stops and the timetable are used.
+    """
+    order, *_, clock, linked = _ordered_clock(stops, schedule)
+    backwards = linked & (np.r_[np.diff(clock), np.nan] < 0)
+    suspect = backwards | np.r_[False, backwards[:-1]]
+    return stops.select(["date", "train_no", "station_no"]).take(pa.array(order[suspect]))
+
+
+def clock_shares(stops: pa.Table, schedule: dict, counts: dict | None = None) -> pa.Table:
+    """Per (from_code, to_code): share of positive added minutes next to a contradiction.
+
+    stops: date, train_no, station_no, station_code, delay_min. Hops into a train's last stop
+    are left out, as in the ranking.
+    """
+    _, key, train, seq, code_id, names, delay, clock, linked = _ordered_clock(stops, schedule)
     step = np.r_[np.diff(clock), np.nan]
     near = near_contradiction(linked, linked & (step < 0))
     if counts is not None:

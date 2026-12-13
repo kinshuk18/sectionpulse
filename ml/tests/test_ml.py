@@ -17,13 +17,19 @@ from etl.session import get_spark  # noqa: E402
 from ml import artefacts, serve  # noqa: E402
 from ml.bottlenecks import section_stats  # noqa: E402
 from ml.calibration import conformal_shift  # noqa: E402
-from ml.build_dataset import add_context, history_by_month, make_pairs  # noqa: E402
+from ml.build_dataset import add_context, flag_suspect, history_by_month, make_pairs  # noqa: E402
 from ml.features import FEATURES, RAW, feature_matrix  # noqa: E402
 
 
 @pytest.fixture(scope="module")
-def built():
-    spark = get_spark("ml-test", cores=2)
+def spark():
+    session = get_spark("ml-test", cores=2)
+    yield session
+    session.stop()
+
+
+@pytest.fixture(scope="module")
+def built(spark):
     # delay = 10*month + station_no, so every value says when it was recorded
     rows = [(date(2025, m, d), "00961", s, f"S{s}", 10 * m + s)
             for m in (2, 3, 4, 12) for d in (10, 11) for s in range(1, 6)]
@@ -33,9 +39,7 @@ def built():
     months = [date(2025, m, 1) for m in (2, 3, 4, 12)]
     hist = history_by_month(stops, months, date(2025, 4, 1))
     ex = add_context(make_pairs(stops, last), stops, hist)
-    out = ([r.asDict() for r in hist.collect()], [r.asDict() for r in ex.collect()])
-    yield out
-    spark.stop()
+    return [r.asDict() for r in hist.collect()], [r.asDict() for r in ex.collect()]
 
 
 def test_history_never_includes_own_or_later_month(built):
@@ -169,3 +173,39 @@ def test_service_applies_the_fitted_shift(client, tmp_path):
     predictor.p90_shift = 30.0
     after = predictor.predict("00961", date(2026, 1, 5), {2: 12}, 4)
     assert after["p50"] == before["p50"] and after["p90"] == 12 - 5 + 30
+
+
+def suspects(delays_by_day, times=("10:00", "10:05", "10:10", "10:15", "10:20")):
+    sched = artefacts.schedule_minutes(sched_rows(list(times)))
+    found = artefacts.suspect_readings(stop_table(delays_by_day), sched).to_pylist()
+    return sorted((r["date"].day, r["station_no"]) for r in found)
+
+
+def test_suspect_reading_marks_both_ends_of_a_backwards_hop_only():
+    # S3 says on time between two hour-late readings: S2 -> S3 goes back in time
+    assert suspects([(1, [60, 60, 0, 60, 60])]) == [(1, 2), (1, 3)]
+    assert suspects([(1, [0, 0, 0, 60, 60])]) == []        # a sustained rise is possible
+    assert suspects([(1, [30, 27, 24, 21, 18])]) == []     # recovering slower than the timetable runs is possible
+    assert suspects([(1, [60, 60, 60, 60, 0])]) == [(1, 4), (1, 5)]  # into the last stop too
+
+
+def test_suspect_reading_uses_only_its_own_run_and_a_judgeable_hop():
+    # day 1 ends late, day 2 starts on time: no link between them; input order does not matter
+    assert suspects([(2, [0, 0, 0, 0, 0]), (1, [90, 90, 90, 90, 90])]) == []
+    assert suspects([(2, [60, 60, 0, 60, 60]), (1, [0, 0, 0, 0, 0])]) == [(2, 2), (2, 3)]
+    assert suspects([(1, [60, 60, 0, 60, 60])], times=("10:00", "10:05", "", "10:15", "10:20")) == []
+
+
+def test_examples_are_flagged_when_any_reading_they_use_is_suspect(spark):
+    keys = spark.createDataFrame([(date(2025, 3, 1), "00961", 3)],
+                                 "date date, train_no string, station_no int")
+    rows = [(n, date(2025, 3, 1), "00961", cur, tgt) for n, cur, tgt in (
+        ("current", 3, 5), ("target", 2, 3), ("previous", 4, 5), ("third", 6, 7), ("clean", 5, 7))]
+    rows.append(("other run", date(2025, 3, 2), "00961", 3, 5))
+    examples = spark.createDataFrame(rows, "name string, date date, train_no string, seq_cur int, seq_tgt int")
+    got = {r["name"]: r["suspect"] for r in flag_suspect(examples, keys).collect()}
+    assert got == {"current": True, "target": True, "previous": True, "third": True, "clean": False,
+                   "other run": False}
+
+    origin = spark.createDataFrame([(date(2025, 3, 1), "00961", 1)], "date date, train_no string, station_no int")
+    assert all(r["suspect"] for r in flag_suspect(examples.where("name != 'other run'"), origin).collect())

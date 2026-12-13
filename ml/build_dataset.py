@@ -2,20 +2,29 @@
 
 .venv/bin/python -m ml.build_dataset
 
+Two variants are written, with the same sampled examples and the same `suspect` column
+(ml/artefacts.py, suspect_readings):
+  data/processed/ml/               history leaves suspect readings out (the served model)
+  data/processed/ml_with_suspect/  history uses every reading (kept for comparison)
+
 History (median and P90 delay per train and stop) for a run in month m uses only runs from
 months before m. Validation and test runs use history frozen at the end of the train period.
 Examples are a sample: per run, one "k stops ahead" pair and one "to destination" pair.
 """
+import csv
 import json
 import shutil
 import time
 from datetime import date
 from pathlib import Path
 
+import numpy as np
+import pyarrow.parquet as pq
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
 from etl.session import ROOT, TMP, get_spark
+from ml import artefacts
 
 TRAIN_END = date(2025, 12, 1)   # train: before this
 TEST_START = date(2026, 1, 1)   # validation: December 2025; test: from this date on
@@ -83,43 +92,89 @@ def add_context(pairs: DataFrame, stops: DataFrame, hist: DataFrame) -> DataFram
             .join(tgt, ["month_start", "train_no", "seq_tgt"], "left"))
 
 
+def flag_suspect(examples: DataFrame, suspect: DataFrame) -> DataFrame:
+    """Adds `suspect`: true if any reading the example uses (current, target, the two lags or
+    the origin) is a suspect reading. Every example is kept."""
+    used = [F.col("seq_cur"), F.col("seq_tgt"), F.col("seq_cur") - 1, F.col("seq_cur") - 3, F.lit(1)]
+    out, flags = examples, []
+    for i, seq in enumerate(used):
+        name = f"_s{i}"
+        hit = suspect.select("date", "train_no", F.col("station_no").alias(f"{name}_seq"), F.lit(True).alias(name))
+        out = out.withColumn(f"{name}_seq", seq.cast("int")).join(hit, ["date", "train_no", f"{name}_seq"], "left")
+        out = out.drop(f"{name}_seq")
+        flags.append(F.coalesce(F.col(name), F.lit(False)))
+    any_flag = flags[0]
+    for f in flags[1:]:
+        any_flag = any_flag | f
+    return out.withColumn("suspect", any_flag).drop(*[f"_s{i}" for i in range(len(used))])
+
+
 def split_column():
     return (F.when(F.col("date") < F.lit(TRAIN_END), "train")
             .when(F.col("date") < F.lit(TEST_START), "val").otherwise("test"))
 
 
-def run(spark: SparkSession, stops_path: Path, out: Path) -> dict:
+def run(spark: SparkSession, stops_path: Path, suspect_path: Path, out: Path, drop_from_history: bool) -> dict:
     t0 = time.time()
     stops = spark.read.parquet(str(stops_path)).select("date", "train_no", "station_no", "station_code", "delay_min")
+    suspect = spark.read.parquet(str(suspect_path))
+    usable = stops.join(suspect, ["date", "train_no", "station_no"], "left_anti") if drop_from_history else stops
     last = stops.groupBy("train_no").agg(F.max("station_no").alias("n_stops"))
     months = [r["m"] for r in stops.select(F.trunc("date", "month").alias("m")).distinct().orderBy("m").collect()]
-    hist = history_by_month(stops, months, TRAIN_END)
+    hist = history_by_month(usable, months, TRAIN_END)
     hist_path = str(out / "history_by_month")
     hist.write.mode("overwrite").parquet(hist_path)
     hist = spark.read.parquet(hist_path)
 
-    ex = add_context(make_pairs(stops, last), stops, hist).drop("month_start").withColumn("split", split_column())
+    # pairs are picked from all stops, so both variants sample exactly the same examples
+    ex = add_context(make_pairs(stops, last), stops, hist).drop("month_start")
+    ex = flag_suspect(ex, suspect).withColumn("split", split_column())
     ex.repartition("split").write.mode("overwrite").partitionBy("split").parquet(str(out / "examples"))
 
     # what the service needs: history frozen at the end of the train period, plus the route
-    serving = history(stops, TRAIN_END)
+    serving = history(usable, TRAIN_END)
     codes = stops.groupBy("train_no", "station_no").agg(F.first("station_code").alias("station_code"))
     (codes.join(serving, ["train_no", "station_no"], "left").join(F.broadcast(last), "train_no")
      .coalesce(1).write.mode("overwrite").parquet(str(out / "serving_history")))
-    global_median = (stops.where(F.col("date") < F.lit(TRAIN_END))
+    global_median = (usable.where(F.col("date") < F.lit(TRAIN_END))
                      .agg(F.percentile_approx("delay_min", 0.5, 10000)).first()[0])
-    counts = {r["split"]: r["count"] for r in
-              spark.read.parquet(str(out / "examples")).groupBy("split").count().collect()}
-    meta = {"global_median_train": global_median, "examples": counts,
+    rows = (spark.read.parquet(str(out / "examples")).groupBy("split")
+            .agg(F.count(F.lit(1)).alias("n"), F.sum(F.col("suspect").cast("int")).alias("s")).collect())
+    meta = {"global_median_train": global_median, "examples": {r["split"]: r["n"] for r in rows},
+            "suspect_examples": {r["split"]: r["s"] for r in rows},
             "build_seconds": round(time.time() - t0, 1)}
     (out / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     return meta
 
 
+def write_suspect(stops_path: Path, schedule_path: Path, out: Path) -> dict:
+    """Suspect reading keys as Parquet, with how many readings each split has."""
+    with open(schedule_path, encoding="utf-8", newline="") as f:
+        schedule = artefacts.schedule_minutes(list(csv.DictReader(f)))
+    stops = pq.read_table(stops_path, columns=["date", "train_no", "station_no", "station_code", "delay_min"])
+    suspect = artefacts.suspect_readings(stops, schedule)
+    out.mkdir(parents=True, exist_ok=True)
+    pq.write_table(suspect, out / "part-0.parquet")
+
+    def by_split(table):
+        days = table["date"].to_numpy().astype("datetime64[D]")
+        train, test = days < np.datetime64(TRAIN_END), days >= np.datetime64(TEST_START)
+        return {"train": int(train.sum()), "val": int((~train & ~test).sum()), "test": int(test.sum())}
+
+    return {"readings": by_split(stops), "suspect_readings": by_split(suspect)}
+
+
 def main():
+    processed = ROOT / "data" / "processed"
+    counts = write_suspect(processed / "stops", ROOT / "data" / "raw" / "combined_schedule.csv",
+                           processed / "suspect")
+    (processed / "suspect_counts.json").write_text(json.dumps(counts, indent=1) + "\n")
+    print(json.dumps(counts), flush=True)
     spark = get_spark("ml-dataset")
     try:
-        print(json.dumps(run(spark, ROOT / "data" / "processed" / "stops", ROOT / "data" / "processed" / "ml")))
+        for name, drop in (("ml", True), ("ml_with_suspect", False)):
+            print(name, json.dumps(run(spark, processed / "stops", processed / "suspect", processed / name, drop)),
+                  flush=True)
     finally:
         spark.stop()
         shutil.rmtree(TMP, ignore_errors=True)
