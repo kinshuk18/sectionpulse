@@ -18,6 +18,8 @@
 - Unchanged: P90 coverage just under 90%, p95 flatters real use, no TLS, zone view partial.
 
 ## Decisions (taken without asking)
+- A1: forecast page default is unchanged: 2026-01-01 · 15091, the earliest date (tie with 61128 broken by train number).
+- A2: "2,000 stretches reach half" is real, not a cap: scripts/check_half.py on full data, top 1,999 = 49.9965%, top 2,000 = 50.0086%.
 - Coverage shown to two decimals (89.65%, 89.73%): 0.8965 read as 89.6% or 89.7% depending on rounding.
 - Demo snapshot keeps the top 500 for each of the three orders (1,248 stretches) so each order is true.
 - API gets `sort=share|total|perTrain`; changing the PL/SQL package was left for later (risk, time).
