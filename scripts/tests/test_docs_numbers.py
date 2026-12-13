@@ -32,7 +32,7 @@ def test_forecast_numbers():
         overall = served[rows]["overall"]
         for key in ("mae_model_p50", "mae_carry_forward", "mae_historical_median"):
             assert f"{overall[key]:.2f}" in README, (rows, key)
-        assert f"{overall['p90_coverage_model_calibrated']:.1%}" in README, rows
+        assert f"{overall['p90_coverage_model_calibrated']:.2%}" in README, rows
 
 
 def test_bottleneck_counts():

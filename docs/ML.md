@@ -32,7 +32,7 @@ P90 coverage is shown before and after the December shift.
 
 | All test examples | n | P50 model | Current delay carries forward | Historical median | P90 before | P90 after |
 |---|---|---|---|---|---|---|
-| all | 363,351 | 16.27 | 22.93 | 28.28 | 86.2% | 89.6% |
+| all | 363,351 | 16.27 | 22.93 | 28.28 | 86.2% | 89.65% |
 | destination | 186,305 | 20.57 | 30.06 | 31.14 | 86.6% | 89.6% |
 | 1 stop ahead | 38,076 | 6.39 | 8.21 | 23.14 | 86.9% | 92.1% |
 | 2 stops ahead | 37,715 | 8.95 | 11.42 | 23.81 | 85.8% | 90.3% |
@@ -42,7 +42,7 @@ P90 coverage is shown before and after the December shift.
 
 | Clean test examples | n | P50 model | Current delay carries forward | Historical median | P90 before | P90 after |
 |---|---|---|---|---|---|---|
-| all | 328,336 | 15.56 | 22.15 | 27.97 | 86.1% | 89.7% |
+| all | 328,336 | 15.56 | 22.15 | 27.97 | 86.1% | 89.73% |
 | destination | 166,886 | 20.09 | 29.30 | 31.16 | 86.1% | 89.2% |
 | 1 stop ahead | 35,036 | 5.36 | 7.23 | 22.37 | 87.6% | 92.9% |
 | 2 stops ahead | 34,385 | 8.08 | 10.64 | 23.07 | 86.2% | 90.8% |
@@ -79,6 +79,9 @@ Test coverage is still under 90%. The shift was not retuned to close the gap, si
 **Artefacts.** 1,066 ranked sections are flagged `likely timetable artefact` and ranked separately, including 18 of the 20 that would otherwise top the list. See "Are the top bottlenecks real?" in [DATA.md](DATA.md). The clusters are still computed over all ranked sections.
 
 ## Service
-    .venv/bin/uvicorn ml.serve:app --port 8000
+
+```
+.venv/bin/uvicorn ml.serve:app --port 8000
+```
 
 `POST /predict` with `train_no`, `run_date`, `observed` (stop number and delay for stops passed) and an optional `target_station_no`. `GET /trains/{train_no}/stops` lists the route.

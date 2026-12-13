@@ -2,6 +2,8 @@
 
 python3 -m scripts.check_doc_numbers                 README.md (fails on any unmatched number)
 python3 -m scripts.check_doc_numbers docs/ML.md ...  other files
+python3 -m scripts.check_doc_numbers --all           README, docs/*.md, the web app's page text and
+                                                     web/public/headline.json
 
 What counts as a number: any figure in prose or tables, such as 15.90, 86.2%, 2,821 or 2026.
 Skipped: fenced code blocks (commands and the diagram), inline code, link targets, and figures
@@ -78,8 +80,36 @@ def unmatched(markdown: str, values: list) -> list:
     return [t + ("%" if p else "") for t, p in numbers(markdown) if not matches(t, p, values)]
 
 
+# Settings, not measurements: the card rule (90 days, 100 train runs), the colour bands, the
+# 90% target, the 500-row ceiling and the top-10/20 labels. Each is named where it is set.
+WEB_SETTINGS = {"8", "12", "20", "90", "90%", "100", "500", "10", "1", "2", "3"}
+
+
+def web_text() -> str:
+    """The words of every page template, without Angular expressions, tags or attributes."""
+    out = []
+    for path in sorted((ROOT / "web" / "src" / "app").glob("*.ts")):
+        if path.name.endswith(".spec.ts"):
+            continue
+        for template in re.findall(r"template: `(.*?)`,", path.read_text(), flags=re.S):
+            text = re.sub(r"\{\{.*?\}\}", " ", template, flags=re.S)
+            text = re.sub(r"<[^>]*>", " ", text, flags=re.S)
+            out.append(text)
+    return "\n".join(out)
+
+
 def main(argv=None):
-    files = (argv if argv is not None else sys.argv[1:]) or ["README.md"]
+    args = argv if argv is not None else sys.argv[1:]
+    if "--all" in args:
+        from scripts.export_headline import OUT, headline
+        failed = main(["README.md"] + [str(p.relative_to(ROOT)) for p in sorted((ROOT / "docs").glob("*.md"))
+                                        if p.name not in ("LOAD.md", "API.md", "REVIEW.md")])
+        bad = [t for t in unmatched(web_text(), report_values()) if t not in WEB_SETTINGS]
+        print(f"web page text: {'all numbers found' if not bad else 'not in reports: ' + ', '.join(sorted(set(bad)))}")
+        stale = json.loads(OUT.read_text()) != headline()
+        print("web/public/headline.json: " + ("OUT OF DATE" if stale else "matches reports"))
+        return 1 if failed or bad or stale else 0
+    files = args or ["README.md"]
     values = report_values()
     failed = False
     for name in files:

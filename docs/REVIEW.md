@@ -1,63 +1,54 @@
-# Phase 7 review (13 Dec 2026)
+# Independent review (final, 13 Dec 2026)
 
-A fresh review of leakage, claims and security, assuming nothing earlier was correct. **Blocking** findings were fixed in this review. **Open** findings are known and not fixed.
+A sceptical second pass over leakage, figures and security, assuming the earlier review (Phase 7) could be wrong. Each finding is marked **fixed** (changed and re-tested in this pass or in Phase 7) or **open** (known, not fixed).
 
 ## 1. Leakage
 
-Evidence from the code:
+Code evidence, re-read line by line:
 
-| Check | Where | Result |
+| Check | Code | Result |
 |---|---|---|
-| Time split by run start date: train before 2025-12-01, validation December 2025, test from 2026-01-01 | `ml/build_dataset.py` `TRAIN_END`, `TEST_START`, `split_column` | correct |
-| History for a run in month m uses only dates before m; validation and test use history frozen at 2025-11-30 | `history_by_month`: `cutoff = min(m, train_end)`, `history()` filters `date < before` | correct, tested (`test_history_never_includes_own_or_later_month`) |
-| Lag features are earlier stops of the same run only | `add_context`: `station_no + 1`, `+ 3` joined onto `seq_cur`; origin is stop 1 | correct |
-| Early stopping uses December only | `ml/train.py` `train_variant`: `valid_sets=[dva]` (December) | correct |
-| P90 shift fitted on December only | `train_variant`: `conformal_shift(y_va, p90_va)` runs before test is loaded | correct |
-| Suspect-reading rule uses no test result and no model error | `ml/artefacts.py` `suspect_readings`: reads only the run's own delays and the timetable; it has no threshold to tune | correct, tested (`test_suspect_reading_*`) |
-| Served history | `serving_history` built with `history(usable, TRAIN_END)` | correct |
+| Time split by run start date: train before 2025-12-01, validation December 2025, test from 2026-01-01 | `ml/build_dataset.py`: `TRAIN_END = date(2025, 12, 1)`, `TEST_START = date(2026, 1, 1)`, `split_column()` uses `date < TRAIN_END` then `date < TEST_START` | correct |
+| History features (median and P90 per train and stop) use only the past | `history()` filters `date < before`; `history_by_month()` uses `cutoff = min(m, train_end)`, so a month never sees itself; validation and test use history frozen at `TRAIN_END` | correct; tested by `test_history_never_includes_own_or_later_month` |
+| Lag features are earlier stops of the same run | `add_context()`: delays at `station_no + 1` and `station_no + 3` joined onto `seq_cur` (one and three stops back), origin is stop 1 | correct |
+| Model fitted on train rows only | `ml/train.py` `train_variant()`: `lgb.Dataset(x_tr, …)`; `valid_sets=[dva]` is December | correct (December also stops boosting, see open item) |
+| P90 calibrated on December only | `train_variant()`: `conformal_shift(y_va, p90_va)` runs before `load(data, "test", …)` is called; `ml/calibration.py` takes only the arrays it is given | correct |
+| Global fallback median from train only | `build_dataset.py`: `global_median` filters `date < TRAIN_END` | correct |
+| Suspect-reading rule never uses test results | `ml/artefacts.py` `suspect_readings()`: a hop that goes backwards in timetable time plus reported delay; reads only the run's own neighbouring readings and the timetable; no threshold, no model output, no metric | correct; tested (`test_suspect_reading_*`) |
 
 Open:
-- **The clean-test filter uses information from after the prediction** (the target reading and the next stop). It is an evaluation lens only; a live system could not know which forecasts are "clean". Stated in README and ML.md.
-- The route length (`n_stops`) is taken from the whole year, test included. Treated as timetable knowledge; a timetable change in Jan-Feb would leak slightly.
+- The "clean" test row selects predictions using readings from after the forecast (the target and the next stop). It is an evaluation lens only and is labelled so in README and ML.md.
+- `n_stops` (route length) comes from the whole year, test included. It is timetable knowledge; a timetable change in Jan-Feb 2026 would leak slightly.
 - December does both early stopping and calibration, so the calibration set is not fully held out.
-- The bottleneck flag thresholds (`ml/artefacts.py`) were chosen after looking at the whole-year top 20. They affect the ranking, not the forecast.
+- The bottleneck flag thresholds were chosen after looking at the whole-year top 20. They affect the ranking, not the forecast.
 
-## 2. Claims
+## 2. Figures
 
-`scripts/check_doc_numbers.py` (new) checks that every number in a Markdown file appears in `reports/*.json`. It runs in CI for README.md (`scripts/tests/test_docs_numbers.py`). The headline figures are also paired with their exact report keys.
+`python3 -m scripts.check_doc_numbers --all` now checks README, the docs, the words of every web page template and `web/public/headline.json` against `reports/*.json`. It passes.
 
-Blocking (fixed):
-- **Reports and docs were out of step with the code.** The working tree trained a new "clean" model, but `reports/ml_metrics.json`, README, ML.md and the UI described the earlier model. Retrained (`python -m ml.train`, 10:48) and every figure rewritten from the new report.
-- **CI would have failed.** The old `test_docs_numbers.py` read report keys the new `ml_metrics.json` no longer has. Rewritten.
-- **The served model is not more accurate, and the docs now say so.** 16.27 min on all test examples against 15.90 for the model trained on all readings; 15.56 against 15.54 on clean ones.
-- **UI hard-coded "89.7%"** P90 coverage; the served model gives 89.6% (`web/src/app/train-lookup.ts`).
-- **"569 MB" in DATA.md was in no report.** Replaced by a pointer to `output_bytes`. A derived figure ("525,600 minutes") was reworded.
-- **Load test p95 was out of date** (2,821 ms, before the ranking cache). Re-measured by the latency work: 2,526.4 ms before and 26.6 ms after the cache, at 50 users. README states that the test repeats one ranking filter, so the cache almost always hits.
-- **Credible and flagged bottleneck counts were not separable.** `ml/bottlenecks.py` now writes `not_flagged_adding_delay_on_most_days` (14,347) and `flagged_adding_delay_on_most_days` (1,045). The rerun changed nothing else beyond float rounding in the last digit.
-
-Checked, no problem found: no cause claims, no claim of official data, every built feature exists (Oracle package, JWT roles, Grafana, k6, CI), README and UI footer carry the data disclaimer.
-
-Open:
-- The checker proves a figure exists in some report, not that it sits next to the right label; only headline figures are paired by key.
-- Ports, HTTP codes, timeouts and versions in docs/API.md and docs/LOAD.md are configuration, not measurements, and are not in reports.
+- **Fixed: coverage was shown two ways.** The served model's test coverage is stored as 0.8965. README printed 89.6% (Python float formatting) and Phase 7 had changed the UI to match, while Angular's own rounding gives 89.7%; the checker accepted both. README, ML.md and the UI now show 89.65% (and 89.73% clean), and the paired test checks two decimals.
+- **Fixed: figures typed into page templates.** The full app's forecast page had the test error and coverage written in by hand. Both builds now read `web/public/headline.json`, written from reports by `scripts/export_headline.py`; `--check` fails if it is stale.
+- **Fixed: Map and Summary used different rankings.** Map ranked by share of days, Summary by total minutes. Both now use one shared order with a "Sort by" control (default total hours lost). The demo snapshot holds the top 500 for each order (1,248 stretches), so in the demo every order shows its true top. The API takes `sort=share|total|perTrain` (`SectionController.sorted`, `SortTest`; checked live: `sort=bogus` is 400).
+- **Open: in the full app the other orders re-sort only the package's top 500 by share of days.** `rank_sections` in `db/sql/03_package.sql` orders by share of days and allows at most 500 rows, and `RankingService` caches that list. Checked live: with `sort=total` the top row is Jharsuguda Jn → Rourkela (2,263 hours), while Kharagpur Jn → Santragachi Jn (3,892 hours, share of days 99.2%) is outside the package's 500. The fix is an order parameter in the PL/SQL package; not done in this pass.
+- **Fixed:** an indented code block in ML.md made a port number count as a figure; it is now fenced.
+- Open: the checker proves a figure exists in some report, not that it sits beside the right label; only headline figures are paired by key (`scripts/tests/test_docs_numbers.py`).
+- Open: API.md, LOAD.md and this file hold ports, HTTP codes and settings, not measurements, and are left out of `--all`.
 
 ## 3. Security
 
-Checked, no problem found:
-- **Secrets:** `git log --all` has no `.env`, data, model or key file; no password, secret or token value in any diff. `.env` is gitignored. `scripts/check_tracked.py` runs in CI. CI uses throwaway `ci-only-*` database passwords.
-- **Roles on each endpoint** (`SecurityConfig`): login public; `/api/admin/**` CONTROLLER only; every other `/api/**` VIEWER or CONTROLLER; anything else denied. REST Assured tests: no token 401, bad or expired token 401, VIEWER refresh 403, CONTROLLER refresh 204.
-- **Rate limit:** 5 failed logins per client per 60 s, then 429 (`LoginRateLimiter`, `LoginRateLimitIT`).
-- **CORS:** none configured, so browsers block cross-origin calls; the UI is same-origin behind nginx.
-- **Default passwords:** compose refuses to start without each password (`:?set in .env`). The API refuses `change-me*` values, passwords under 12 characters and JWT secrets under 32 bytes. Ports bind to 127.0.0.1 only.
+- Checked: roles on each endpoint (`SecurityConfig`): login public; `/api/admin/**` CONTROLLER only; other `/api/**` VIEWER or CONTROLLER; everything else denied.
+- Checked live (this pass, `scripts/role_check.py` on the running compose stack): VIEWER signs in and sees the ranking, has no refresh button, and `POST /api/admin/refresh` with its token returns 403; CONTROLLER sees the button and the same call returns 204; no console errors in either session.
+- Checked: login rate limit, 5 failed logins per client per 60 s, then 429 (`LoginRateLimiter`, `LoginRateLimitIT`).
+- Checked: no secrets tracked (`scripts/check_tracked.py` passes; `.env` gitignored; CI uses throwaway passwords). Compose refuses to start without each password (`:?set in .env`); the API refuses `change-me*`, passwords under 12 characters and JWT secrets under 32 bytes.
+- Open: Oracle and Grafana themselves accept the `change-me` placeholders from `.env.example`; only the API rejects them.
+- Open: no general request rate limit (only failed logins); the login limit is in memory and per address.
+- Open: no TLS, no token revocation (15-minute tokens), token in `sessionStorage`; `/actuator/prometheus` and Swagger are open and rely on the API port not being published.
 
-Open:
-- No TLS; no token revocation (15-minute tokens).
-- `/actuator/prometheus` and Swagger UI are open in `SecurityConfig`; this relies on the API port not being published (nginx forwards `/api/` only).
-- The login limit is in memory and per address, so guessing spread over many addresses is not stopped.
-- The token is kept in `sessionStorage`, which any injected script can read.
+## 4. Performance
 
-## 4. Other open items
-- Load: the 26.6 ms p95 flatters real use (one repeated filter; cache and pool change not measured apart; one laptop).
-- Screenshots were retaken with the served model (blocking item above, fixed).
-- The P50 model reached 1,497 of 1,500 rounds.
-- P90 coverage is under 90% on test, and only one winter period was tested.
+- Latest real p95 in `reports/load_metrics.json` ("after"): 26.6 ms at 50 virtual users, against 2,526.4 ms before the ranking cache. Open: it flatters real use, because the test repeats one ranking filter on one laptop.
+
+## 5. Other
+
+- Fixed: employer-specific wording removed from tracked files. Open: older commits still contain it (`git log --all -S CRIS` lists 11 commits; `--grep CRIS` lists none). History was not rewritten.
+- Open: P90 coverage is under 90% on test, and only one winter period of about five weeks was tested.

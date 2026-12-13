@@ -28,8 +28,8 @@ Trained on February to November 2025, tuned on December 2025, and scored once on
 
 | Test predictions | Count | SectionPulse | "Delay stays the same" | "Usual delay at that station" | Within the upper figure (target 90%) |
 |---|---|---|---|---|---|
-| all | 363,351 | **16.27** | 22.93 | 28.28 | 89.6% |
-| clean (no suspect reading used) | 328,336 | **15.56** | 22.15 | 27.97 | 89.7% |
+| all | 363,351 | **16.27** | 22.93 | 28.28 | 89.65% |
+| clean (no suspect reading used) | 328,336 | **15.56** | 22.15 | 27.97 | 89.73% |
 
 - On both rows the forecast beats both simple rules.
 - A **suspect reading** is a reported delay that would mean the train left a station before it left the previous one. The "clean" row leaves out predictions that use such a reading at either end. This is a check on the evaluation only: in live use nobody knows in advance which readings will turn out suspect.

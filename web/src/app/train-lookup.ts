@@ -72,7 +72,7 @@ import { Stations } from './stations';
               From the model.
               @if (headline.figures(); as h) {
                 On test data the actual delay was at or below "could be as high as" in
-                {{ h.test.p90_coverage_model_calibrated | percent: '1.1-1' }} of cases, against 90% aimed for.
+                {{ h.test.p90_coverage_model_calibrated | percent: '1.2-2' }} of cases, against 90% aimed for.
               }
             </p>
           }

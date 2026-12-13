@@ -27,6 +27,8 @@ export interface RankingFilter {
   minDays: number;
   limit: number;
   flagged: boolean;
+  /** Server-side order before the limit: share of days (default), total minutes or minutes per train. */
+  sort?: 'share' | 'total' | 'perTrain';
 }
 
 export interface DayPoint {
@@ -154,6 +156,7 @@ export class Api {
       .set('minDays', f.minDays)
       .set('limit', f.limit)
       .set('flagged', f.flagged);
+    if (f.sort) params = params.set('sort', f.sort);
     if (f.zone) params = params.set('zone', f.zone);
     return this.http.get<Bottleneck[]>('/api/bottlenecks', { params });
   }

@@ -95,7 +95,7 @@ export function matching(runs: DemoRun[], query: string): DemoRun[] {
           @if (range(); as k) {
             <p class="big-ish">
               <strong>This run: {{ k.within }} of {{ k.total }} stops fell within the range.</strong>
-              All {{ d.test.n | number }} test forecasts: {{ d.test.p90_coverage_model_calibrated | percent: '1.1-1' }}
+              All {{ d.test.n | number }} test forecasts: {{ d.test.p90_coverage_model_calibrated | percent: '1.2-2' }}
               within the range (target 90%).
             </p>
           }

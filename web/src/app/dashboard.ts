@@ -206,7 +206,7 @@ export class Dashboard {
     this.selected.set(null);
     const minDays = this.hideSmall ? Math.max(this.filter.minDays, SMALL_SAMPLE.days) : this.filter.minDays;
     // the API's ceiling, then the shared ranking and the top-N cut happen here
-    this.api.bottlenecks({ ...this.filter, minDays, limit: 500 }).subscribe({
+    this.api.bottlenecks({ ...this.filter, minDays, limit: 500, sort: this.ranking.sortBy() }).subscribe({
       next: (all) => {
         const rows = this.hideSmall ? all.filter((s) => s.observations >= SMALL_SAMPLE.trainRuns) : all;
         this.hidden.set(all.length - rows.length);
@@ -222,8 +222,10 @@ export class Dashboard {
     });
   }
 
+  /** A new order asks the API again. It re-sorts the package's top 500 by share of days (docs/REVIEW.md). */
   sortBy(key: SortKey): void {
     this.ranking.sortBy.set(key);
+    this.load();
   }
 
   /** Opens the stretch, or closes it when it is already open. Only one is open at a time. */

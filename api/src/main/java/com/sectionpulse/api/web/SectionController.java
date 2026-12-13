@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -54,14 +55,31 @@ public class SectionController {
             @RequestParam(required = false) @Pattern(regexp = "[A-Z]{1,8}") String zone,
             @RequestParam(defaultValue = "50") @Min(1) @Max(500) int limit,
             @RequestParam(defaultValue = "false") boolean flagged,
-            @RequestParam(defaultValue = "0") @Min(0) @Max(499) int page) {
+            @RequestParam(defaultValue = "0") @Min(0) @Max(499) int page,
+            @RequestParam(defaultValue = "share") @Pattern(regexp = "share|total|perTrain") String sort) {
         if (from.isAfter(to)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "from must not be after to");
         }
-        List<BottleneckDao.Bottleneck> all = rankings.rank(from.atDay(1), to.atDay(1), minDays, zone, flagged);
+        List<BottleneckDao.Bottleneck> all = sorted(rankings.rank(from.atDay(1), to.atDay(1), minDays, zone, flagged), sort);
         int first = Math.min(page * limit, all.size());
         return ResponseEntity.ok().header("X-Total-Count", String.valueOf(all.size()))
                 .body(all.subList(first, Math.min(first + limit, all.size())));
+    }
+
+    /**
+     * share: the PL/SQL package's order (share of days with delay), unchanged. total: minutes lost over the
+     * period (minutes per train times train runs). perTrain: minutes per train. Ties by station codes.
+     */
+    static List<BottleneckDao.Bottleneck> sorted(List<BottleneckDao.Bottleneck> rows, String sort) {
+        Comparator<BottleneckDao.Bottleneck> key = switch (sort) {
+            case "total" -> Comparator.comparingDouble(b -> -b.meanDelayAdded() * b.observations());
+            case "perTrain" -> Comparator.comparingDouble(b -> -b.meanDelayAdded());
+            default -> null;
+        };
+        if (key == null) return rows;
+        return rows.stream()
+                .sorted(key.thenComparing(BottleneckDao.Bottleneck::fromCode).thenComparing(BottleneckDao.Bottleneck::toCode))
+                .toList();
     }
 
     @GetMapping("/zones")

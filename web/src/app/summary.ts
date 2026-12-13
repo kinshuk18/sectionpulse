@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Bottleneck, Concentration, Months, Zones } from './api';
 import { SMALL_SAMPLE } from './dashboard';
-import { Ranking, SORT_OPTIONS, plainText, rank, shortMonth, totalHours } from './plain';
+import { Ranking, SORT_OPTIONS, SortKey, plainText, rank, shortMonth, totalHours } from './plain';
 import { DEMO } from './mode';
 import { SectionCard } from './section-card';
 import { Stations } from './stations';
@@ -38,7 +38,7 @@ import { Stations } from './stations';
       <h3>Top {{ rows().length }} stretches</h3>
       <form class="filters">
         <label>Sort by
-          <select name="sortBy" [ngModel]="ranking.sortBy()" (ngModelChange)="ranking.sortBy.set($event)">
+          <select name="sortBy" [ngModel]="ranking.sortBy()" (ngModelChange)="sortBy($event)">
             @for (o of sortOptions; track o.key) {
               <option [value]="o.key">{{ o.label }}</option>
             }
@@ -191,12 +191,25 @@ export class Summary {
     // no zone view in the public demo: the zones stay empty, so its block is not drawn
     if (!DEMO) this.api.zoneRanking().subscribe({ next: (z) => this.zones.set(z), error });
     this.api.months().subscribe({ next: (m) => this.months.set(m), error });
+    this.load();
+  }
+
+  /** The Map page's default filters, in the chosen order (the API re-sorts the package's top 500). */
+  load(): void {
     this.api
-      .bottlenecks({ from: '2025-02', to: '2026-02', zone: '', minDays: SMALL_SAMPLE.days, limit: 500, flagged: false })
+      .bottlenecks({
+        from: '2025-02', to: '2026-02', zone: '', minDays: SMALL_SAMPLE.days, limit: 500, flagged: false,
+        sort: this.ranking.sortBy(),
+      })
       .subscribe({
         next: (all) => this.loaded.set(all.filter((s) => s.observations >= SMALL_SAMPLE.trainRuns)),
-        error,
+        error: () => this.message.set('Could not load the ranking.'),
       });
+  }
+
+  sortBy(key: SortKey): void {
+    this.ranking.sortBy.set(key);
+    this.load();
   }
 
   /** One card open at a time: opening another closes the first, and a second click closes it. */
